@@ -6,6 +6,7 @@ import {
   PlusCircle,
   Search,
   Filter,
+  Eye,
   Edit2,
   Trash2,
   AlertCircle,
@@ -13,8 +14,9 @@ import {
   BookOpen,
 } from "lucide-react";
 import { AdminLayoutWrapper } from "@/components/admin/AdminLayoutWrapper";
+import { BlogPreviewModal } from "@/components/admin/BlogPreviewModal";
 import { Blog } from "@/lib/types";
-import { BLOG_CATEGORIES } from "@/lib/blog-constants";
+import { BLOG_CATEGORIES, estimateReadingTime } from "@/lib/blog-constants";
 
 export function BlogListPage() {
   const [blogs, setBlogs] = useState<Blog[]>([]);
@@ -24,6 +26,7 @@ export function BlogListPage() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [previewBlog, setPreviewBlog] = useState<Blog | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   useEffect(() => {
@@ -270,6 +273,16 @@ export function BlogListPage() {
 
                       <td className="px-5 py-4 whitespace-nowrap text-right">
                         <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setPreviewBlog(blog)}
+                            className="p-1.5 rounded-lg text-[#009FE3] hover:bg-sky-50 transition-colors cursor-pointer"
+                            title="Preview Article"
+                            aria-label={`Preview ${blog.title}`}
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+
                           <Link
                             href={`/admin/blogs/${blog.id}`}
                             className="p-1.5 rounded-lg text-slate-400 hover:text-[#009FE3] hover:bg-sky-50 transition-colors"
@@ -296,6 +309,26 @@ export function BlogListPage() {
           )}
         </div>
       </div>
+
+      {/* Article Preview Modal */}
+      <BlogPreviewModal
+        open={Boolean(previewBlog)}
+        onClose={() => setPreviewBlog(null)}
+        title={previewBlog?.title || ""}
+        slug={previewBlog?.slug}
+        status={previewBlog?.status || "draft"}
+        category={previewBlog?.category || BLOG_CATEGORIES[0]}
+        readTime={
+          previewBlog?.readTime ||
+          (previewBlog ? estimateReadingTime(previewBlog.content) : "5 min read")
+        }
+        author={previewBlog?.author || "IGNOU EduKyu Editorial Team"}
+        coverImage={previewBlog?.coverImage}
+        excerpt={previewBlog?.excerpt}
+        content={previewBlog?.content || ""}
+        tags={previewBlog?.tags || []}
+        showPublicLink
+      />
 
       {/* Delete Confirmation Modal */}
       {deleteId && (

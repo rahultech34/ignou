@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminFromRequest } from "@/lib/auth";
 import { addMediaItem } from "@/lib/admin-data";
+import { saveMediaFile } from "@/lib/media-storage";
 import path from "path";
-import fs from "fs/promises";
 import crypto from "crypto";
 
 export async function POST(request: NextRequest) {
@@ -58,13 +58,9 @@ export async function POST(request: NextRequest) {
     const randomHash = crypto.randomBytes(4).toString("hex");
     const uniqueFileName = `${baseName || "upload"}_${randomHash}${ext}`;
 
-    const uploadsDir = path.join(process.cwd(), "public", "uploads");
-    await fs.mkdir(uploadsDir, { recursive: true });
+    await saveMediaFile(uniqueFileName, file.type, buffer);
 
-    const filePath = path.join(uploadsDir, uniqueFileName);
-    await fs.writeFile(filePath, buffer);
-
-    const publicUrl = `/uploads/${uniqueFileName}`;
+    const publicUrl = `/api/uploads/${uniqueFileName}`;
 
     const mediaItem = await addMediaItem({
       id: uniqueFileName,
