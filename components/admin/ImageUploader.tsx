@@ -123,13 +123,15 @@ export function ImageUploader({
 
   const handleManualUrlChange = (raw: string) => {
     setError(null);
+    setFailedUrl(null);
     onChange(raw);
     if (raw.trim() && !sanitizeSafeUrl(raw)) {
-      setError("Enter a valid https://, http://, or /uploads/... image URL.");
+      setError("Enter a valid https://, http://, or /api/uploads/... image URL.");
     }
   };
 
-  const isLocalUpload = value.startsWith("/uploads/");
+  const isLocalUpload =
+    value.startsWith("/api/uploads/") || value.startsWith("/uploads/");
 
   return (
     <div className="space-y-2.5">
@@ -175,11 +177,11 @@ export function ImageUploader({
             type="text"
             value={value}
             onChange={(e) => handleManualUrlChange(e.target.value)}
-            placeholder="https://example.com/image.jpg or /uploads/..."
+            placeholder="https://example.com/image.jpg or /api/uploads/..."
             className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#009FE3] focus:ring-2 focus:ring-[#009FE3]/10 outline-none text-xs sm:text-sm text-slate-900"
           />
           <p className="text-[11px] text-slate-400">
-            Direct CDN, external https:// image link, or /uploads/... path.
+            Direct CDN, external https:// image link, or /api/uploads/... path.
           </p>
         </div>
       ) : (
@@ -305,6 +307,7 @@ export function ImageUploader({
         onClose={() => setLibraryOpen(false)}
         onSelect={(url) => {
           setError(null);
+          setFailedUrl(null);
           setManualInput(false);
           onChange(url);
         }}

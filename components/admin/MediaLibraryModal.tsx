@@ -156,7 +156,7 @@ function MediaLibraryModalContent({
   const handleUrlSubmit = () => {
     const safeUrl = sanitizeSafeUrl(urlInput);
     if (!safeUrl) {
-      setError("Invalid image URL. Only https://, http://, or /uploads/... paths are allowed.");
+      setError("Invalid image URL. Only https://, http://, or /api/uploads/... paths are allowed.");
       return;
     }
     setError(null);
@@ -392,7 +392,7 @@ function MediaLibraryModalContent({
                         handleUrlSubmit();
                       }
                     }}
-                    placeholder="https://example.com/banner.webp or /uploads/..."
+                    placeholder="https://example.com/banner.webp or /api/uploads/..."
                     className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#009FE3] focus:ring-2 focus:ring-[#009FE3]/10 outline-none text-xs sm:text-sm text-slate-900"
                   />
                 </div>
@@ -405,7 +405,7 @@ function MediaLibraryModalContent({
                 </button>
               </div>
               <p className="text-[11px] text-slate-400">
-                Only https://, http://, or relative /uploads/... paths are accepted.
+                Only https://, http://, or relative /api/uploads/... paths are accepted.
               </p>
             </div>
           )}

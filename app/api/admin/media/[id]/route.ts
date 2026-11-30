@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminFromRequest } from "@/lib/auth";
 import { deleteMediaItem } from "@/lib/admin-data";
-import path from "path";
-import fs from "fs/promises";
+import { deleteMediaFile } from "@/lib/media-storage";
 
 export async function DELETE(
   request: NextRequest,
@@ -17,13 +16,7 @@ export async function DELETE(
     const { id } = await params;
     const deleted = await deleteMediaItem(id);
 
-    // Also attempt to delete file on disk
-    try {
-      const filePath = path.join(process.cwd(), "public", "uploads", id);
-      await fs.unlink(filePath);
-    } catch (e) {
-      // Ignore if file doesn't exist
-    }
+    await deleteMediaFile(id);
 
     if (deleted) {
       return NextResponse.json({ success: true, message: "Media deleted" });

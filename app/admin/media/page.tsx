@@ -185,7 +185,7 @@ export default function AdminMediaPage() {
             <h3 className="text-base font-bold text-slate-900">
               Uploaded Files ({media.length})
             </h3>
-            <span className="text-xs text-slate-400">Stored locally in /public/uploads/</span>
+            <span className="text-xs text-slate-400">Synced with Firestore &amp; served via /api/uploads/</span>
           </div>
 
           {loading ? (
