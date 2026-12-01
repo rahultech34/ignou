@@ -5,7 +5,7 @@ import Footer from "@/app/components/Footer";
 import { StudentZoneGuidePage } from "@/components/public/StudentZoneGuidePage";
 import { STUDENT_ZONE_PAGES } from "@/lib/student-zone-pages";
 
-const pageData = STUDENT_ZONE_PAGES["/student-zone/ignou-previous-year-question-paper"];
+const pageData = STUDENT_ZONE_PAGES["/ignou-previous-year-question-paper"];
 
 export const metadata: Metadata = {
   title: pageData.metaTitle,

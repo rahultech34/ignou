@@ -2,7 +2,11 @@ import React from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { getMbaSpecializations, getSiteSettings } from "@/lib/admin-data";
-import { MBA_SPECIALIZATION_STATIC_PAGES } from "@/lib/mba-specializations-static";
+import {
+  MBA_SPECIALIZATION_STATIC_PAGES,
+  getCanonicalMbaSlug,
+  getStaticMbaPageBySlug,
+} from "@/lib/mba-specializations-static";
 import type { MbaSpecialization } from "@/lib/types";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
@@ -42,11 +46,14 @@ export default async function PublicMbaSpecializationsPage() {
   const publishedItems = specializations
     .filter((s) => s.status !== "draft")
     .map((s) => {
-      const staticMatch =
-        MBA_SPECIALIZATION_STATIC_PAGES[`/mba-specializations/${s.slug.toLowerCase()}`];
-      if (!staticMatch) return s;
+      const canonicalSlug = getCanonicalMbaSlug(s.slug);
+      const staticMatch = getStaticMbaPageBySlug(s.slug);
+      if (!staticMatch) {
+        return { ...s, slug: canonicalSlug };
+      }
       return {
         ...s,
+        slug: canonicalSlug,
         title: staticMatch.title || s.title,
         metaTitle: staticMatch.metaTitle || s.metaTitle,
         metaDescription: staticMatch.metaDescription || s.metaDescription,
@@ -59,7 +66,7 @@ export default async function PublicMbaSpecializationsPage() {
     MBA_SPECIALIZATION_STATIC_PAGES
   )
     .map(([route, page]): MbaSpecialization | null => {
-      const slug = route.replace("/mba-specializations/", "").toLowerCase();
+      const slug = route.replace("/mba/", "").toLowerCase();
       if (existingSlugs.has(slug)) return null;
       return {
         id: `static-${page.key}`,

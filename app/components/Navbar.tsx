@@ -43,13 +43,13 @@ const STUDENT_ZONE_ITEMS: { label: string; href: string }[] = [
   { label: "IGNOU Exam Date Sheet", href: "/ignou-exam-date-sheet" },
   { label: "IGNOU Exam Result", href: "/ignou-exam-result" },
   { label: "IGNOU Courses Fees", href: "/ignou-courses-fees-list" },
-  { label: "IGNOU Assignment PDF", href: "/student-zone/ignou-assignment" },
+  { label: "IGNOU Assignment PDF", href: "/ignou-assignment" },
   { label: "IGNOU DEB ID", href: "/ignou-deb-id" },
   { label: "IGNOU Study Material", href: "/ignou-study-material" },
   { label: "IGNOU Helpline Number", href: "/ignou-helpline-number" },
-  { label: "IGNOU Previous Year Question Papers", href: "/student-zone/ignou-previous-year-question-paper" },
-  { label: "IGNOU Regional Centers", href: "/student-zone/ignou-regional-center" },
-  { label: "IGNOU Degree Download", href: "/student-zone/ignou-digital-degree-download-process" },
+  { label: "IGNOU Previous Year Question Papers", href: "/ignou-previous-year-question-paper" },
+  { label: "IGNOU Regional Centers", href: "/ignou-regional-center" },
+  { label: "IGNOU Degree Download", href: "/ignou-digital-degree-download-process" },
 ];
 
 const MBA_SPECIALIZATIONS: {
@@ -63,79 +63,79 @@ const MBA_SPECIALIZATIONS: {
     title: "IGNOU MBA in Finance Management",
     short: "Finance & Accounting",
     badge: "Finance",
-    href: "/mba-specializations/ignou-mba-in-finance-management",
+    href: "/mba/ignou-mba-in-finance-management",
   },
   {
     title: "IGNOU MBA in HR Management",
     short: "Human Resources & Talent",
     badge: "HR",
-    href: "/mba-specializations/ignou-mba-in-hr-management",
+    href: "/mba/ignou-mba-in-hr-management",
   },
   {
     title: "IGNOU MBA in Operations Management",
     short: "Operations & Supply Chain",
     badge: "Operations",
-    href: "/mba-specializations/ignou-mba-in-operations-management",
+    href: "/mba/ignou-mba-in-operation-management",
   },
   {
     title: "IGNOU MBA in IT",
     short: "Information Technology",
     badge: "IT",
-    href: "/mba-specializations/ignou-mba-in-it",
+    href: "/mba/ignou-mba-in-information-technology",
   },
   {
     title: "IGNOU MBA in Business Analytics",
     short: "Data Analytics & Insights",
     badge: "Analytics",
-    href: "/mba-specializations/ignou-mba-in-business-analytics",
+    href: "/mba/ignou-mba-in-business-analytics",
   },
   {
     title: "IGNOU MBA in Business Management",
     short: "General Management",
     badge: "Management",
-    href: "/mba-specializations/ignou-mba-in-business-management",
+    href: "/mba/ignou-mba-in-business-management",
   },
   {
     title: "IGNOU MBA in Marketing Management",
     short: "Marketing & Strategy",
     badge: "Marketing",
-    href: "/mba-specializations/ignou-mba-in-marketing-management",
+    href: "/mba/ignou-mba-in-marketing-management",
   },
   {
     title: "IGNOU MBA in Retail Management",
     short: "Retail & Merchandising",
     badge: "Retail",
-    href: "/mba-specializations/ignou-mba-in-retail-management",
+    href: "/mba/ignou-mba-in-retail-management",
   },
   {
     title: "IGNOU MBA in Project Management",
     short: "Project Planning & Delivery",
     badge: "Project",
-    href: "/mba-specializations/ignou-mba-in-project-management",
+    href: "/mba/ignou-mba-in-project-management",
   },
   {
     title: "IGNOU MBA in Rural Management",
     short: "Rural Development & Policy",
     badge: "Rural",
-    href: "/mba-specializations/ignou-mba-in-rural-management",
+    href: "/mba/ignou-mba-in-rural-management",
   },
   {
     title: "IGNOU MBA in Supply Chain Management",
     short: "Logistics & Supply Chain",
     badge: "Supply Chain",
-    href: "/mba-specializations/ignou-mba-in-supply-chain-management",
+    href: "/mba/mba-in-supply-chain-management",
   },
   {
     title: "IGNOU MBA in International Trade Management",
     short: "Global Trade & Exports",
     badge: "Trade",
-    href: "/mba-specializations/ignou-mba-in-international-trade-management",
+    href: "/mba/ignou-mba-in-international-trade-management",
   },
   {
     title: "IGNOU MBA in Hospital Administration Management",
     short: "Healthcare & Hospital Ops",
     badge: "Healthcare",
-    href: "/mba-specializations/ignou-mba-in-hospital-administration-management",
+    href: "/mba/ignou-mba-in-hospital-administration-management",
   },
   {
     title: "IGNOU MBA in Agribusiness Management",
@@ -146,7 +146,7 @@ const MBA_SPECIALIZATIONS: {
     title: "IGNOU MBA in Construction Management",
     short: "Infrastructure & Site Control",
     badge: "Construction",
-    href: "/mba-specializations/ignou-mba-in-construction-management",
+    href: "/mba/ignou-mba-in-construction-management",
     colSpan: "col-span-2",
   },
 ];
@@ -158,43 +158,43 @@ interface CourseDropdownItem {
 }
 
 const DISTANCE_UG_COURSES: CourseDropdownItem[] = [
-  { code: "BA", title: "Distance BA (Arts)", href: "/programs/bachelor-of-arts-bag" },
-  { code: "BBA", title: "Distance BBA", href: "/programs/bachelor-of-business-administration-bba" },
-  { code: "BCA", title: "Distance BCA", href: "/programs/bachelor-of-computer-applications-bca" },
-  { code: "B.Com", title: "Distance B.Com", href: "/programs/bachelor-of-commerce-bcom" },
-  { code: "B.Sc", title: "Distance B.Sc", href: "/programs/bachelor-of-science-bscg" },
-  { code: "B.Ed", title: "Distance B.Ed", href: "/programs/bachelor-of-education-bed" },
-  { code: "BLIS", title: "Distance BLIS", href: "/programs/bachelor-of-library-and-information-science-blis" },
+  { code: "BA", title: "Distance BA (Arts)", href: "/distance-ba-from-ignou" },
+  { code: "BBA", title: "Distance BBA", href: "/distance-bba-from-ignou" },
+  { code: "BCA", title: "Distance BCA", href: "/distance-bca-from-ignou" },
+  { code: "B.Com", title: "Distance B.Com", href: "/distance-bcom-from-ignou" },
+  { code: "B.Sc", title: "Distance B.Sc", href: "/distance-bsc-from-ignou" },
+  { code: "B.Ed", title: "Distance B.Ed", href: "/distance-bed-from-ignou" },
+  { code: "BLIS", title: "Distance BLIS", href: "/distance-blis-from-ignou" },
   { code: "BSW", title: "Social Work", href: "/ug-programs" },
 ];
 
 const DISTANCE_PG_COURSES: CourseDropdownItem[] = [
-  { code: "MBA", title: "Distance MBA", href: "/programs/master-of-business-administration-mba" },
-  { code: "M.Sc", title: "Distance M.Sc", href: "/programs/master-of-science-msc" },
-  { code: "MA", title: "Distance MA", href: "/programs/master-of-arts-ma" },
-  { code: "MCA", title: "Distance MCA", href: "/programs/master-of-computer-applications-mca" },
-  { code: "M.Com", title: "Distance M.Com", href: "/programs/master-of-commerce-mcom" },
-  { code: "MJMC", title: "Distance MJMC", href: "/programs/master-of-arts-journalism-and-mass-communication-majmc" },
-  { code: "MLIS", title: "Distance MLIS", href: "/programs/master-of-library-and-information-science-mlis" },
+  { code: "MBA", title: "Distance MBA", href: "/distance-mba-from-ignou" },
+  { code: "M.Sc", title: "Distance M.Sc", href: "/distance-msc-from-ignou" },
+  { code: "MA", title: "Distance MA", href: "/distance-ma-from-ignou" },
+  { code: "MCA", title: "Distance MCA", href: "/distance-mca-from-ignou" },
+  { code: "M.Com", title: "Distance M.Com", href: "/distance-mcom-from-ignou" },
+  { code: "MJMC", title: "Distance MJMC", href: "/distance-mjmc-from-ignou" },
+  { code: "MLIS", title: "Distance MLIS", href: "/distance-mlis-from-ignou" },
 ];
 
 const ONLINE_UG_COURSES: CourseDropdownItem[] = [
-  { code: "BA", title: "Online BA (Arts)", href: "/programs/bachelor-of-arts-bag" },
-  { code: "BBA", title: "Online BBA", href: "/programs/bachelor-of-business-administration-bba" },
-  { code: "BCA", title: "Online BCA", href: "/programs/bachelor-of-computer-applications-bca" },
-  { code: "B.Com", title: "Online B.Com", href: "/programs/bachelor-of-commerce-bcom" },
-  { code: "B.Sc", title: "Online B.Sc", href: "/programs/bachelor-of-science-bscg" },
-  { code: "BLIS", title: "Online BLIS", href: "/programs/bachelor-of-library-and-information-science-blis" },
+  { code: "BA", title: "Online BA (Arts)", href: "/online-ba-from-ignou" },
+  { code: "BBA", title: "Online BBA", href: "/online-bba-from-ignou" },
+  { code: "BCA", title: "Online BCA", href: "/online-bca-from-ignou" },
+  { code: "B.Com", title: "Online B.Com", href: "/online-bcom-from-ignou" },
+  { code: "B.Sc", title: "Online B.Sc", href: "/online-bsc-from-ignou" },
+  { code: "BLIS", title: "Online BLIS", href: "/online-blis-from-ignou" },
 ];
 
 const ONLINE_PG_COURSES: CourseDropdownItem[] = [
-  { code: "MBA", title: "Online MBA", href: "/programs/master-of-business-administration-mba" },
-  { code: "M.Sc", title: "Online M.Sc", href: "/programs/master-of-science-msc" },
-  { code: "MA", title: "Online MA", href: "/programs/master-of-arts-ma" },
-  { code: "MCA", title: "Online MCA", href: "/programs/master-of-computer-applications-mca" },
-  { code: "M.Com", title: "Online M.Com", href: "/programs/master-of-commerce-mcom" },
-  { code: "MJMC", title: "Online MJMC", href: "/programs/master-of-arts-journalism-and-mass-communication-majmc" },
-  { code: "MLIS", title: "Online MLIS", href: "/programs/master-of-library-and-information-science-mlis" },
+  { code: "MBA", title: "Online MBA", href: "/online-mba-from-ignou" },
+  { code: "M.Sc", title: "Online M.Sc", href: "/online-msc-from-ignou" },
+  { code: "MA", title: "Online MA", href: "/online-ma-from-ignou" },
+  { code: "MCA", title: "Online MCA", href: "/online-mca-from-ignou" },
+  { code: "M.Com", title: "Online M.Com", href: "/online-mcom-from-ignou" },
+  { code: "MJMC", title: "Online MJMC", href: "/online-mjmc-from-ignou" },
+  { code: "MLIS", title: "Online MLIS", href: "/online-mlis-from-ignou" },
 ];
 
 function CourseDropdownPanel({
@@ -751,24 +751,24 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
                     <div className="pl-3 pr-2 py-2 space-y-2 text-sm text-slate-600 animate-in slide-in-from-top-1">
                       <div className="font-semibold text-xs text-sky-700 uppercase">Undergraduate (UG)</div>
                       <div className="grid grid-cols-2 gap-2 text-xs">
-                        <Link href="/programs/bachelor-of-arts-bag" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance BA</Link>
-                        <Link href="/programs/bachelor-of-business-administration-bba" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance BBA</Link>
-                        <Link href="/programs/bachelor-of-computer-applications-bca" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance BCA</Link>
-                        <Link href="/programs/bachelor-of-commerce-bcom" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance B.Com</Link>
-                        <Link href="/programs/bachelor-of-science-bscg" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance B.Sc</Link>
-                        <Link href="/programs/bachelor-of-education-bed" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance B.Ed</Link>
-                        <Link href="/programs/bachelor-of-library-and-information-science-blis" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance BLIS</Link>
+                        <Link href="/distance-ba-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance BA</Link>
+                        <Link href="/distance-bba-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance BBA</Link>
+                        <Link href="/distance-bca-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance BCA</Link>
+                        <Link href="/distance-bcom-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance B.Com</Link>
+                        <Link href="/distance-bsc-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance B.Sc</Link>
+                        <Link href="/distance-bed-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance B.Ed</Link>
+                        <Link href="/distance-blis-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance BLIS</Link>
                         <Link href="/ug-programs" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-[#009FE3]">All UG Programs →</Link>
                       </div>
                       <div className="font-semibold text-xs text-indigo-700 uppercase pt-2">Postgraduate (PG)</div>
                       <div className="grid grid-cols-2 gap-2 text-xs">
-                        <Link href="/programs/master-of-business-administration-mba" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance MBA</Link>
-                        <Link href="/programs/master-of-science-msc" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance M.Sc</Link>
-                        <Link href="/programs/master-of-arts-ma" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance MA</Link>
-                        <Link href="/programs/master-of-computer-applications-mca" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance MCA</Link>
-                        <Link href="/programs/master-of-commerce-mcom" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance M.Com</Link>
-                        <Link href="/programs/master-of-arts-journalism-and-mass-communication-majmc" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance MJMC</Link>
-                        <Link href="/programs/master-of-library-and-information-science-mlis" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance MLIS</Link>
+                        <Link href="/distance-mba-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance MBA</Link>
+                        <Link href="/distance-msc-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance M.Sc</Link>
+                        <Link href="/distance-ma-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance MA</Link>
+                        <Link href="/distance-mca-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance MCA</Link>
+                        <Link href="/distance-mcom-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance M.Com</Link>
+                        <Link href="/distance-mjmc-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance MJMC</Link>
+                        <Link href="/distance-mlis-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance MLIS</Link>
                         <Link href="/pg-programs" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-indigo-600">All PG Programs →</Link>
                       </div>
                     </div>
@@ -790,43 +790,43 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
                   </button>
                   {mobileAccordion === "online" && (
                     <div className="pl-3 pr-2 py-2 space-y-1.5 text-xs text-slate-600">
-                      <Link href="/programs/bachelor-of-arts-bag" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
+                      <Link href="/online-ba-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
                         • Online BA (Arts &amp; Humanities)
                       </Link>
-                      <Link href="/programs/bachelor-of-business-administration-bba" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
+                      <Link href="/online-bba-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
                         • Online BBA (Digital Business Admin)
                       </Link>
-                      <Link href="/programs/bachelor-of-computer-applications-bca" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
+                      <Link href="/online-bca-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
                         • Online BCA (Digital E-Learning)
                       </Link>
-                      <Link href="/programs/master-of-computer-applications-mca" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
+                      <Link href="/online-mca-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
                         • Online MCA (Software &amp; Cloud)
                       </Link>
-                      <Link href="/programs/master-of-business-administration-mba" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
+                      <Link href="/online-mba-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
                         • Online MBA (General Management)
                       </Link>
-                      <Link href="/programs/bachelor-of-commerce-bcom" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
+                      <Link href="/online-bcom-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
                         • Online B.Com (E-Tutorials)
                       </Link>
-                      <Link href="/programs/bachelor-of-science-bscg" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
+                      <Link href="/online-bsc-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
                         • Online B.Sc (Science &amp; Labs)
                       </Link>
-                      <Link href="/programs/bachelor-of-library-and-information-science-blis" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
+                      <Link href="/online-blis-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
                         • Online BLIS (Library &amp; Information Science)
                       </Link>
-                      <Link href="/programs/master-of-arts-ma" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
+                      <Link href="/online-ma-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
                         • Online MA (Arts &amp; Humanities)
                       </Link>
-                      <Link href="/programs/master-of-commerce-mcom" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
+                      <Link href="/online-mcom-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
                         • Online M.Com (Commerce &amp; Finance)
                       </Link>
-                      <Link href="/programs/master-of-arts-journalism-and-mass-communication-majmc" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
+                      <Link href="/online-mjmc-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
                         • Online MJMC (Journalism &amp; Mass Comm)
                       </Link>
-                      <Link href="/programs/master-of-science-msc" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
+                      <Link href="/online-msc-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
                         • Online M.Sc (Science &amp; Research)
                       </Link>
-                      <Link href="/programs/master-of-library-and-information-science-mlis" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
+                      <Link href="/online-mlis-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
                         • Online MLIS (Library &amp; Information Science)
                       </Link>
                     </div>
