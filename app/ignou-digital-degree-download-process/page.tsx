@@ -5,7 +5,7 @@ import Footer from "@/app/components/Footer";
 import { StudentZoneGuidePage } from "@/components/public/StudentZoneGuidePage";
 import { STUDENT_ZONE_PAGES } from "@/lib/student-zone-pages";
 
-const pageData = STUDENT_ZONE_PAGES["/student-zone/ignou-assignment"];
+const pageData = STUDENT_ZONE_PAGES["/ignou-digital-degree-download-process"];
 
 export const metadata: Metadata = {
   title: pageData.metaTitle,
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function IgnouAssignmentPage() {
+export default function IgnouDigitalDegreeDownloadPage() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-sky-500 selection:text-white">
       <Navbar />

@@ -43,13 +43,13 @@ const STUDENT_ZONE_ITEMS: { label: string; href: string }[] = [
   { label: "IGNOU Exam Date Sheet", href: "/ignou-exam-date-sheet" },
   { label: "IGNOU Exam Result", href: "/ignou-exam-result" },
   { label: "IGNOU Courses Fees", href: "/ignou-courses-fees-list" },
-  { label: "IGNOU Assignment PDF", href: "/student-zone/ignou-assignment" },
+  { label: "IGNOU Assignment PDF", href: "/ignou-assignment" },
   { label: "IGNOU DEB ID", href: "/ignou-deb-id" },
   { label: "IGNOU Study Material", href: "/ignou-study-material" },
   { label: "IGNOU Helpline Number", href: "/ignou-helpline-number" },
-  { label: "IGNOU Previous Year Question Papers", href: "/student-zone/ignou-previous-year-question-paper" },
-  { label: "IGNOU Regional Centers", href: "/student-zone/ignou-regional-center" },
-  { label: "IGNOU Degree Download", href: "/student-zone/ignou-digital-degree-download-process" },
+  { label: "IGNOU Previous Year Question Papers", href: "/ignou-previous-year-question-paper" },
+  { label: "IGNOU Regional Centers", href: "/ignou-regional-center" },
+  { label: "IGNOU Degree Download", href: "/ignou-digital-degree-download-process" },
 ];
 
 const MBA_SPECIALIZATIONS: {

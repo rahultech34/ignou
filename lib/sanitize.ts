@@ -172,10 +172,13 @@ export function sanitizeGuideLinkUrl(url?: string): string {
 
 export function sanitizeResourceLinkUrl(url?: string, slug?: string): string {
   if (!url) return "/ignou-admission";
+  if (url.startsWith("/student-zone/")) {
+    return url.slice("/student-zone".length);
+  }
   if (url.startsWith("/") && !url.startsWith("//")) return url;
   if (slug) {
     if (slug.includes("hall-ticket")) return "/ignou-hall-ticket";
-    if (slug.includes("assignment")) return "/student-zone/ignou-assignment";
+    if (slug.includes("assignment")) return "/ignou-assignment";
     if (slug.includes("grade-card")) return "/ignou-gradecard";
     if (slug.includes("re-registration")) return "/ignou-re-registration";
     if (slug.includes("egyankosh") || slug.includes("study")) return "/ignou-study-material";

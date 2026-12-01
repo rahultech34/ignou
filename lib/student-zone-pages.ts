@@ -2052,9 +2052,9 @@ export const STUDENT_ZONE_PAGES: Record<string, StudentZonePageData> = {
       }
     ]
   },
-  "/student-zone/ignou-assignment": {
+  "/ignou-assignment": {
     "key": "54-assignment",
-    "route": "/student-zone/ignou-assignment",
+    "route": "/ignou-assignment",
     "navLabel": "IGNOU Assignment PDF",
     "defaultCourse": "MBA",
     "metaTitle": "IGNOU Assignment PDF: Download, Submit & Check Status",
@@ -2172,7 +2172,7 @@ export const STUDENT_ZONE_PAGES: Record<string, StudentZonePageData> = {
           },
           {
             "type": "paragraph",
-            "rich": "For more help, you can also read this guide on the <LINK:/student-zone/ignou-assignment>IGNOU Assignment PDF</LINK>."
+            "rich": "For more help, you can also read this guide on the <LINK:/ignou-assignment>IGNOU Assignment PDF</LINK>."
           }
         ]
       },
@@ -2904,9 +2904,9 @@ export const STUDENT_ZONE_PAGES: Record<string, StudentZonePageData> = {
       }
     ]
   },
-  "/student-zone/ignou-previous-year-question-paper": {
+  "/ignou-previous-year-question-paper": {
     "key": "58-pyq",
-    "route": "/student-zone/ignou-previous-year-question-paper",
+    "route": "/ignou-previous-year-question-paper",
     "navLabel": "IGNOU Previous Year Question Papers",
     "defaultCourse": "MBA",
     "metaTitle": "IGNOU Previous Year Question Papers: Download PDF Guide",
@@ -3030,7 +3030,7 @@ export const STUDENT_ZONE_PAGES: Record<string, StudentZonePageData> = {
           },
           {
             "type": "paragraph",
-            "rich": "For more help, you can also read this guide on the <LINK:/student-zone/ignou-previous-year-question-paper>IGNOU Previous Year Question Papers</LINK>."
+            "rich": "For more help, you can also read this guide on the <LINK:/ignou-previous-year-question-paper>IGNOU Previous Year Question Papers</LINK>."
           }
         ]
       },
@@ -3186,9 +3186,9 @@ export const STUDENT_ZONE_PAGES: Record<string, StudentZonePageData> = {
       }
     ]
   },
-  "/student-zone/ignou-regional-center": {
+  "/ignou-regional-center": {
     "key": "59-regional-centers",
-    "route": "/student-zone/ignou-regional-center",
+    "route": "/ignou-regional-center",
     "navLabel": "IGNOU Regional Centers",
     "defaultCourse": "MBA",
     "metaTitle": "IGNOU Regional Centers List 2027 with Code Numbers",
@@ -3433,9 +3433,9 @@ export const STUDENT_ZONE_PAGES: Record<string, StudentZonePageData> = {
       }
     ]
   },
-  "/student-zone/ignou-digital-degree-download-process": {
+  "/ignou-digital-degree-download-process": {
     "key": "60-degree-download",
-    "route": "/student-zone/ignou-digital-degree-download-process",
+    "route": "/ignou-digital-degree-download-process",
     "navLabel": "IGNOU Degree Download",
     "defaultCourse": "MBA",
     "metaTitle": "IGNOU Degree: Download IGNOU Online Degree Step by Step",

@@ -109,7 +109,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/student-zone/ignou-assignment`,
+      url: `${baseUrl}/ignou-assignment`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
@@ -133,19 +133,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/student-zone/ignou-previous-year-question-paper`,
+      url: `${baseUrl}/ignou-previous-year-question-paper`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/student-zone/ignou-regional-center`,
+      url: `${baseUrl}/ignou-regional-center`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/student-zone/ignou-digital-degree-download-process`,
+      url: `${baseUrl}/ignou-digital-degree-download-process`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,

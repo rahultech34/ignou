@@ -371,7 +371,7 @@ const INITIAL_DATA: DataStore = {
       badge: "30% Weightage",
       description: "Download official session assignment booklets and check the status of marks uploaded by regional study centers.",
       linkText: "Check Assignment Status",
-      linkUrl: "/student-zone/ignou-assignment",
+      linkUrl: "/ignou-assignment",
       instructions: [
         "Download latest assignment question papers for your respective session",
         "Prepare handwritten responses on A4 sheets",
