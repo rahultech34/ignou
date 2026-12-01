@@ -1,5 +1,10 @@
 import type { MetadataRoute } from "next";
 import { getPrograms, getMbaSpecializations, getBlogs } from "@/lib/admin-data";
+import { COURSE_GUIDE_PAGES } from "@/lib/course-guide-pages";
+import {
+  MBA_SPECIALIZATION_STATIC_PAGES,
+  getCanonicalMbaSlug,
+} from "@/lib/mba-specializations-static";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ignouadmission.edukyu.com";
@@ -11,7 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getBlogs().catch(() => []),
   ]);
 
-  // Static directory pages
+  // Static directory & student zone pages
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}`,
@@ -145,49 +150,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.8,
     },
-    {
-      url: `${baseUrl}/mba-specializations/ignou-mba-in-retail-management`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/mba-specializations/ignou-mba-in-project-management`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/mba-specializations/ignou-mba-in-rural-management`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/mba-specializations/ignou-mba-in-supply-chain-management`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/mba-specializations/ignou-mba-in-international-trade-management`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/mba-specializations/ignou-mba-in-hospital-administration-management`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/mba-specializations/ignou-mba-in-construction-management`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
   ];
+
+  // Distance & Online Course Guide Pages
+  const courseGuideRoutes: MetadataRoute.Sitemap = Object.keys(COURSE_GUIDE_PAGES).map(
+    (route) => ({
+      url: `${baseUrl}${route}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    })
+  );
+
+  // Static MBA Specialization Pages (/mba/...)
+  const staticMbaRoutes: MetadataRoute.Sitemap = Object.keys(
+    MBA_SPECIALIZATION_STATIC_PAGES
+  ).map((route) => ({
+    url: `${baseUrl}${route}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly",
+    priority: 0.8,
+  }));
+  const staticMbaRouteSet = new Set(Object.keys(MBA_SPECIALIZATION_STATIC_PAGES));
 
   // Dynamic Programs (UG, PG, Certificates)
   const programRoutes: MetadataRoute.Sitemap = programs
@@ -219,11 +203,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return routes;
     });
 
-  // Dynamic MBA Specializations
+  // Dynamic MBA Specializations (deduplicated against static /mba/... routes)
   const mbaRoutes: MetadataRoute.Sitemap = mbaSpecs
     .filter((m) => m.status === "published" || !m.status)
     .map((m) => ({
-      url: `${baseUrl}/mba-specializations/${m.slug}`,
+      route: `/mba/${getCanonicalMbaSlug(m.slug)}`,
+      updatedAt: m.updatedAt,
+    }))
+    .filter((m) => !staticMbaRouteSet.has(m.route))
+    .map((m) => ({
+      url: `${baseUrl}${m.route}`,
       lastModified: m.updatedAt ? new Date(m.updatedAt) : new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
@@ -239,6 +228,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     }));
 
-  return [...staticRoutes, ...programRoutes, ...mbaRoutes, ...blogRoutes];
+  return [
+    ...staticRoutes,
+    ...courseGuideRoutes,
+    ...staticMbaRoutes,
+    ...programRoutes,
+    ...mbaRoutes,
+    ...blogRoutes,
+  ];
 }
-

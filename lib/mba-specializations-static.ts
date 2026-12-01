@@ -1,9 +1,9 @@
 import type { StudentZonePageData } from "./student-zone-pages";
 
 export const MBA_SPECIALIZATION_STATIC_PAGES: Record<string, StudentZonePageData> = {
-  "/mba-specializations/ignou-mba-in-finance-management": {
+  "/mba/ignou-mba-in-finance-management": {
     "key": "30-finance",
-    "route": "/mba-specializations/ignou-mba-in-finance-management",
+    "route": "/mba/ignou-mba-in-finance-management",
     "navLabel": "IGNOU MBA in Finance Management",
     "defaultCourse": "MBA",
     "metaTitle": "IGNOU MBA in Finance Management 2027: Online Admission",
@@ -315,9 +315,9 @@ export const MBA_SPECIALIZATION_STATIC_PAGES: Record<string, StudentZonePageData
       }
     ]
   },
-  "/mba-specializations/ignou-mba-in-hr-management": {
+  "/mba/ignou-mba-in-hr-management": {
     "key": "31-hr",
-    "route": "/mba-specializations/ignou-mba-in-hr-management",
+    "route": "/mba/ignou-mba-in-hr-management",
     "navLabel": "IGNOU MBA in HR Management",
     "defaultCourse": "MBA",
     "metaTitle": "IGNOU MBA in HR Management: Eligibility and Admission",
@@ -517,9 +517,9 @@ export const MBA_SPECIALIZATION_STATIC_PAGES: Record<string, StudentZonePageData
       }
     ]
   },
-  "/mba-specializations/ignou-mba-in-operations-management": {
+  "/mba/ignou-mba-in-operation-management": {
     "key": "32-operations",
-    "route": "/mba-specializations/ignou-mba-in-operations-management",
+    "route": "/mba/ignou-mba-in-operation-management",
     "navLabel": "IGNOU MBA in Operations Management",
     "defaultCourse": "MBA",
     "metaTitle": "IGNOU MBA in Operations Management: Admission, Fees 2027",
@@ -699,9 +699,9 @@ export const MBA_SPECIALIZATION_STATIC_PAGES: Record<string, StudentZonePageData
       }
     ]
   },
-  "/mba-specializations/ignou-mba-in-it": {
+  "/mba/ignou-mba-in-information-technology": {
     "key": "33-it",
-    "route": "/mba-specializations/ignou-mba-in-it",
+    "route": "/mba/ignou-mba-in-information-technology",
     "navLabel": "IGNOU MBA in IT",
     "defaultCourse": "MBA",
     "metaTitle": "IGNOU MBA in IT: Admission, Eligibility & Fees 2027",
@@ -891,9 +891,9 @@ export const MBA_SPECIALIZATION_STATIC_PAGES: Record<string, StudentZonePageData
       }
     ]
   },
-  "/mba-specializations/ignou-mba-in-business-analytics": {
+  "/mba/ignou-mba-in-business-analytics": {
     "key": "34-analytics",
-    "route": "/mba-specializations/ignou-mba-in-business-analytics",
+    "route": "/mba/ignou-mba-in-business-analytics",
     "navLabel": "IGNOU MBA in Business Analytics",
     "defaultCourse": "MBA",
     "metaTitle": "IGNOU MBA in Business Analytics: Fees & Eligibility",
@@ -1081,9 +1081,9 @@ export const MBA_SPECIALIZATION_STATIC_PAGES: Record<string, StudentZonePageData
       }
     ]
   },
-  "/mba-specializations/ignou-mba-in-business-management": {
+  "/mba/ignou-mba-in-business-management": {
     "key": "35-business",
-    "route": "/mba-specializations/ignou-mba-in-business-management",
+    "route": "/mba/ignou-mba-in-business-management",
     "navLabel": "IGNOU MBA in Business Management",
     "defaultCourse": "MBA",
     "metaTitle": "IGNOU MBA in Business Management: Fees & Eligibility",
@@ -1279,9 +1279,9 @@ export const MBA_SPECIALIZATION_STATIC_PAGES: Record<string, StudentZonePageData
       }
     ]
   },
-  "/mba-specializations/ignou-mba-in-marketing-management": {
+  "/mba/ignou-mba-in-marketing-management": {
     "key": "36-marketing",
-    "route": "/mba-specializations/ignou-mba-in-marketing-management",
+    "route": "/mba/ignou-mba-in-marketing-management",
     "navLabel": "IGNOU MBA in Marketing Management",
     "defaultCourse": "MBA",
     "metaTitle": "IGNOU MBA in Marketing Management: Fees & Eligibility",
@@ -1477,9 +1477,9 @@ export const MBA_SPECIALIZATION_STATIC_PAGES: Record<string, StudentZonePageData
       }
     ]
   },
-  "/mba-specializations/ignou-mba-in-retail-management": {
+  "/mba/ignou-mba-in-retail-management": {
     "key": "37-retail",
-    "route": "/mba-specializations/ignou-mba-in-retail-management",
+    "route": "/mba/ignou-mba-in-retail-management",
     "navLabel": "IGNOU MBA in Retail Management",
     "defaultCourse": "MBA",
     "metaTitle": "IGNOU MBA in Retail Management: Fees & Eligibility",
@@ -1648,9 +1648,9 @@ export const MBA_SPECIALIZATION_STATIC_PAGES: Record<string, StudentZonePageData
       }
     ]
   },
-  "/mba-specializations/ignou-mba-in-project-management": {
+  "/mba/ignou-mba-in-project-management": {
     "key": "38-project",
-    "route": "/mba-specializations/ignou-mba-in-project-management",
+    "route": "/mba/ignou-mba-in-project-management",
     "navLabel": "IGNOU MBA in Project Management",
     "defaultCourse": "MBA",
     "metaTitle": "IGNOU MBA in Project Management: Fees & How to Apply",
@@ -1828,9 +1828,9 @@ export const MBA_SPECIALIZATION_STATIC_PAGES: Record<string, StudentZonePageData
       }
     ]
   },
-  "/mba-specializations/ignou-mba-in-rural-management": {
+  "/mba/ignou-mba-in-rural-management": {
     "key": "39-rural",
-    "route": "/mba-specializations/ignou-mba-in-rural-management",
+    "route": "/mba/ignou-mba-in-rural-management",
     "navLabel": "IGNOU MBA in Rural Management",
     "defaultCourse": "MBA",
     "metaTitle": "IGNOU MBA in Rural Management: Eligibility, Fees & Career",
@@ -2047,9 +2047,9 @@ export const MBA_SPECIALIZATION_STATIC_PAGES: Record<string, StudentZonePageData
       }
     ]
   },
-  "/mba-specializations/ignou-mba-in-supply-chain-management": {
+  "/mba/mba-in-supply-chain-management": {
     "key": "40-supply-chain",
-    "route": "/mba-specializations/ignou-mba-in-supply-chain-management",
+    "route": "/mba/mba-in-supply-chain-management",
     "navLabel": "IGNOU MBA in Supply Chain Management",
     "defaultCourse": "MBA",
     "metaTitle": "IGNOU MBA in Supply Chain Management: Eligibility & Career",
@@ -2290,9 +2290,9 @@ export const MBA_SPECIALIZATION_STATIC_PAGES: Record<string, StudentZonePageData
       }
     ]
   },
-  "/mba-specializations/ignou-mba-in-international-trade-management": {
+  "/mba/ignou-mba-in-international-trade-management": {
     "key": "41-international-trade",
-    "route": "/mba-specializations/ignou-mba-in-international-trade-management",
+    "route": "/mba/ignou-mba-in-international-trade-management",
     "navLabel": "IGNOU MBA in International Trade Management",
     "defaultCourse": "MBA",
     "metaTitle": "IGNOU MBA in International Trade Management: Career Guide",
@@ -2525,9 +2525,9 @@ export const MBA_SPECIALIZATION_STATIC_PAGES: Record<string, StudentZonePageData
       }
     ]
   },
-  "/mba-specializations/ignou-mba-in-hospital-administration-management": {
+  "/mba/ignou-mba-in-hospital-administration-management": {
     "key": "42-hospital",
-    "route": "/mba-specializations/ignou-mba-in-hospital-administration-management",
+    "route": "/mba/ignou-mba-in-hospital-administration-management",
     "navLabel": "IGNOU MBA in Hospital Administration Management",
     "defaultCourse": "MBA",
     "metaTitle": "IGNOU MBA in Hospital Administration Management: Guide",
@@ -2739,9 +2739,9 @@ export const MBA_SPECIALIZATION_STATIC_PAGES: Record<string, StudentZonePageData
       }
     ]
   },
-  "/mba-specializations/ignou-mba-in-construction-management": {
+  "/mba/ignou-mba-in-construction-management": {
     "key": "44-construction",
-    "route": "/mba-specializations/ignou-mba-in-construction-management",
+    "route": "/mba/ignou-mba-in-construction-management",
     "navLabel": "IGNOU MBA in Construction Management",
     "defaultCourse": "MBA",
     "metaTitle": "IGNOU MBA in Construction Management: Eligibility & Career",
@@ -2958,3 +2958,32 @@ export const MBA_SPECIALIZATION_STATIC_PAGES: Record<string, StudentZonePageData
     ]
   }
 };
+
+export const MBA_SLUG_ALIASES: Record<string, string> = {
+  "ignou-mba-in-operations-management": "ignou-mba-in-operation-management",
+  "ignou-mba-in-it": "ignou-mba-in-information-technology",
+  "ignou-mba-in-supply-chain-management": "mba-in-supply-chain-management",
+};
+
+export function getCanonicalMbaSlug(slug: string): string {
+  const clean = slug.toLowerCase().trim();
+  const normalized =
+    clean === "mba-in-supply-chain-management" || clean.startsWith("ignou-")
+      ? clean
+      : `ignou-${clean}`;
+  return MBA_SLUG_ALIASES[clean] || MBA_SLUG_ALIASES[normalized] || normalized;
+}
+
+export function getCanonicalMbaRoute(slug: string): string {
+  return `/mba/${getCanonicalMbaSlug(slug)}`;
+}
+
+export function getStaticMbaPageBySlug(slug: string): StudentZonePageData | null {
+  const clean = slug.toLowerCase().trim();
+  const canonical = getCanonicalMbaSlug(clean);
+  return (
+    MBA_SPECIALIZATION_STATIC_PAGES[`/mba/${canonical}`] ||
+    MBA_SPECIALIZATION_STATIC_PAGES[`/mba/${clean}`] ||
+    null
+  );
+}

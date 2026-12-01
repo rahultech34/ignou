@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
+import { getCanonicalMbaRoute } from "@/lib/mba-specializations-static";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -6,6 +7,5 @@ interface Props {
 
 export default async function SingularMbaSpecializationRedirect({ params }: Props) {
   const { slug } = await params;
-  redirect(`/mba-specializations/${slug}`);
+  permanentRedirect(getCanonicalMbaRoute(slug));
 }
-

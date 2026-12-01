@@ -28,7 +28,9 @@ interface MbaDirectoryPageProps {
 const MBA_CODES: Record<string, string> = {
   "ignou-mba-in-finance-management": "MBA-FM",
   "ignou-mba-in-hr-management": "MBA-HRM",
+  "ignou-mba-in-operation-management": "MBA-OM",
   "ignou-mba-in-operations-management": "MBA-OM",
+  "ignou-mba-in-information-technology": "MBA-IT",
   "ignou-mba-in-it": "MBA-IT",
   "ignou-mba-in-business-analytics": "MBA-BA",
   "ignou-mba-in-business-management": "MBA-BM",
@@ -36,6 +38,7 @@ const MBA_CODES: Record<string, string> = {
   "ignou-mba-in-retail-management": "MBA-RM",
   "ignou-mba-in-project-management": "MBA-PM",
   "ignou-mba-in-rural-management": "MBA-RUM",
+  "mba-in-supply-chain-management": "MBA-SCM",
   "ignou-mba-in-supply-chain-management": "MBA-SCM",
   "ignou-mba-in-international-trade-management": "MBA-ITM",
   "ignou-mba-in-hospital-administration-management": "MBA-HAM",
@@ -64,11 +67,14 @@ export function MbaDirectoryPage({ specializations }: MbaDirectoryPageProps) {
     } else if (selectedCategory === "hr-ops") {
       matchesCategory =
         slug.includes("hr") ||
-        slug.includes("operations") ||
+        slug.includes("operation") ||
         slug.includes("supply-chain") ||
         slug.includes("project");
     } else if (selectedCategory === "tech-analytics") {
-      matchesCategory = slug.endsWith("-it") || slug.includes("analytics");
+      matchesCategory =
+        slug.endsWith("-it") ||
+        slug.includes("information-technology") ||
+        slug.includes("analytics");
     } else if (selectedCategory === "marketing-business") {
       matchesCategory =
         slug.includes("marketing") ||
@@ -201,7 +207,7 @@ export function MbaDirectoryPage({ specializations }: MbaDirectoryPageProps) {
                       <div className="p-6">
                         {/* Title */}
                         <h2 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-[#009FE3] transition-colors leading-snug">
-                          <Link href={`/mba-specializations/${item.slug}`}>
+                          <Link href={`/mba/${item.slug}`}>
                             {item.title}
                           </Link>
                         </h2>
@@ -259,7 +265,7 @@ export function MbaDirectoryPage({ specializations }: MbaDirectoryPageProps) {
                       </button>
 
                       <Link
-                        href={`/mba-specializations/${item.slug}`}
+                        href={`/mba/${item.slug}`}
                         className="inline-flex items-center gap-1.5 font-bold text-[#009FE3] hover:text-[#008ec9] group-hover:translate-x-1 transition-all"
                       >
                         <span>View Syllabus</span>
