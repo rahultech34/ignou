@@ -98,12 +98,37 @@ function buildSanitizerOptions(allowClasses: boolean): sanitizeHtml.IOptions {
   return {
     allowedTags: SAFE_ALLOWED_TAGS,
     allowedAttributes: {
-      ...(allowClasses ? { "*": ["class"] } : {}),
-      a: ["href", "title", "target", "rel"],
-      img: ["src", "alt", "title", "width", "height", "loading"],
-      td: ["colspan", "rowspan"],
-      th: ["colspan", "rowspan", "scope"],
+      ...(allowClasses ? { "*": ["class", "style"] } : {}),
+      a: ["href", "title", "target", "rel", ...(allowClasses ? ["style"] : [])],
+      img: ["src", "alt", "title", "width", "height", "loading", ...(allowClasses ? ["style"] : [])],
+      td: ["colspan", "rowspan", ...(allowClasses ? ["style"] : [])],
+      th: ["colspan", "rowspan", "scope", ...(allowClasses ? ["style"] : [])],
     },
+    ...(allowClasses
+      ? {
+        allowedStyles: {
+          "*": {
+            color: [/^#[0-9a-fA-F]{3,8}$/, /^rgb\(/, /^rgba\(/],
+            "background-color": [/^#[0-9a-fA-F]{3,8}$/, /^rgb\(/, /^rgba\(/],
+            "text-align": [/^left$/, /^right$/, /^center$/, /^justify$/],
+            "margin": [/^[0-9.\spxem%-]+$/],
+            "margin-top": [/^[0-9.]+(px|em|rem|%)$/],
+            "margin-bottom": [/^[0-9.]+(px|em|rem|%)$/],
+            "padding": [/^[0-9.\spxem%-]+$/],
+            "line-height": [/^[0-9.]+(px|em|rem|%)?$/],
+            "letter-spacing": [/^[0-9.-]+(px|em|rem)?$/],
+            "font-weight": [/^(normal|bold|bolder|lighter|[1-9]00)$/],
+            "font-size": [/^[0-9.]+(px|em|rem|%)$/],
+            "border": [/^[0-9a-zA-Z\s#.,()-]+$/],
+            "border-collapse": [/^collapse$/, /^separate$/],
+            "border-radius": [/^[0-9.\spxem%-]+$/],
+            "width": [/^[0-9.]+(px|em|rem|%)$/],
+            "max-width": [/^[0-9.]+(px|em|rem|%)$/],
+            "height": [/^(auto|[0-9.]+(px|em|rem|%))$/],
+          },
+        },
+      }
+      : {}),
     allowedSchemes: ["http", "https", "mailto", "tel"],
     allowedSchemesByTag: {
       img: ["http", "https"],

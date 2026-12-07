@@ -827,6 +827,14 @@ function sanitizeBlog(b: Blog): Blog {
     title: stripDecorativeIcons(b.title),
     excerpt: b.excerpt ? stripDecorativeIcons(b.excerpt) : b.excerpt,
     content: b.content ? sanitizePublicHtml(b.content) : b.content,
+    ...(Array.isArray(b.sections)
+      ? {
+          sections: b.sections.map((s) => ({
+            ...s,
+            content: s.content ? sanitizePublicHtml(s.content) : s.content,
+          })),
+        }
+      : {}),
   };
 }
 
@@ -976,6 +984,14 @@ export async function saveBlog(blog: Blog): Promise<Blog> {
     slug: normalizedSlug,
     excerpt: blog.excerpt ? stripDecorativeIcons(blog.excerpt) : blog.excerpt,
     content: blog.content ? sanitizePublicHtml(blog.content) : blog.content,
+    ...(Array.isArray(blog.sections)
+      ? {
+          sections: blog.sections.map((s) => ({
+            ...s,
+            content: s.content ? sanitizePublicHtml(s.content) : s.content,
+          })),
+        }
+      : {}),
     coverImage: blog.coverImage ? sanitizeSafeUrl(blog.coverImage) || "" : blog.coverImage,
     createdAt: blog.createdAt || existing?.createdAt || now,
     updatedAt: now,

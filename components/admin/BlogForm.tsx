@@ -15,13 +15,49 @@ import {
   Clock,
   Sparkles,
   RotateCcw,
+  FileText,
+  Loader2,
 } from "lucide-react";
 import { RichTextEditor } from "./RichTextEditor";
 import { ImageUploader } from "./ImageUploader";
 import { BlogPreviewModal } from "./BlogPreviewModal";
-import { Blog } from "@/lib/types";
+import { Blog, BlogSection } from "@/lib/types";
 import { normalizeSlugInput, slugify } from "@/lib/slug";
 import { BLOG_CATEGORIES, estimateReadingTime } from "@/lib/blog-constants";
+
+function serializeSectionsToHtml(sections: BlogSection[]): string {
+  const hasAnyContent = sections.some(
+    (s) =>
+      s.content.replace(/<[^>]*>/g, " ").trim().length > 0 ||
+      s.content.includes("<img")
+  );
+  if (!hasAnyContent) return "";
+  return sections
+    .map((s) => {
+      const spacing = Number.isFinite(Number(s.spacing)) ? Number(s.spacing) : 64;
+      return `<div class="blog-section" style="margin-bottom:${spacing}px">${s.content || ""}</div>`;
+    })
+    .join("\n");
+}
+
+function getInitialSections(initialData?: Blog | null): BlogSection[] {
+  if (initialData?.sections && Array.isArray(initialData.sections) && initialData.sections.length > 0) {
+    return initialData.sections.map((s, idx) => ({
+      id: s.id ?? `section-${idx + 1}`,
+      content: String(s.content || ""),
+      spacing: Number.isFinite(Number(s.spacing)) ? Number(s.spacing) : 64,
+      innerSpacing: Number.isFinite(Number(s.innerSpacing)) ? Number(s.innerSpacing) : 16,
+    }));
+  }
+  return [
+    {
+      id: "section-1",
+      content: initialData?.content || "",
+      spacing: 64,
+      innerSpacing: 16,
+    },
+  ];
+}
 
 interface BlogFormProps {
   initialData?: Blog | null;
@@ -33,6 +69,7 @@ interface StoredDraftPayload {
   slug: string;
   excerpt: string;
   content: string;
+  sections?: BlogSection[];
   coverImage: string;
   author: string;
   category: string;
@@ -54,7 +91,12 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
   const [title, setTitle] = useState(initialData?.title || "");
   const [slug, setSlug] = useState(initialData?.slug || "");
   const [excerpt, setExcerpt] = useState(initialData?.excerpt || "");
+  const [sections, setSections] = useState<BlogSection[]>(() =>
+    getInitialSections(initialData)
+  );
   const [content, setContent] = useState(initialData?.content || "");
+  const [extractingDoc, setExtractingDoc] = useState(false);
+  const docFileInputRef = useRef<HTMLInputElement>(null);
   const [coverImage, setCoverImage] = useState(initialData?.coverImage || "");
   const [author, setAuthor] = useState(
     initialData?.author || "IGNOU EduKyu Editorial Team"
@@ -121,8 +163,8 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
         const parsed = JSON.parse(raw) as StoredDraftPayload;
         const hasUsefulData = Boolean(
           parsed.title?.trim() ||
-            parsed.content?.replace(/<[^>]*>/g, "").trim() ||
-            parsed.excerpt?.trim()
+          parsed.content?.replace(/<[^>]*>/g, "").trim() ||
+          parsed.excerpt?.trim()
         );
         if (hasUsefulData) {
           setRestorableDraft(parsed);
@@ -144,6 +186,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
           slug,
           excerpt,
           content,
+          sections,
           coverImage,
           author,
           category,
@@ -168,6 +211,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
     slug,
     excerpt,
     content,
+    sections,
     coverImage,
     author,
     category,
@@ -198,12 +242,92 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
     if (!isDirty) setIsDirty(true);
   };
 
+  const updateSections = (updater: (prev: BlogSection[]) => BlogSection[]) => {
+    markDirty();
+    setSections((prev) => {
+      const next = updater(prev);
+      setContent(serializeSectionsToHtml(next));
+      return next;
+    });
+  };
+
+  const handleExtractDocument = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const lowerName = file.name.toLowerCase();
+    const isPdf = file.type === "application/pdf" || lowerName.endsWith(".pdf");
+    const isDocx =
+      file.type ===
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+      lowerName.endsWith(".docx");
+
+    if (!isPdf && !isDocx) {
+      setError("Please select a valid PDF or DOCX file.");
+      e.target.value = "";
+      return;
+    }
+
+    setError(null);
+    setExtractingDoc(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/extract-document", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(data?.error || `Failed to extract document (${res.status})`);
+      }
+
+      if (data?.text) {
+        updateSections((prev) => {
+          const next = [...prev];
+          const last = next[next.length - 1];
+          if (last && !last.content.replace(/<[^>]*>/g, "").trim()) {
+            next[next.length - 1] = { ...last, content: data.text };
+          } else {
+            next.push({
+              id: `section-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              content: data.text,
+              spacing: 64,
+              innerSpacing: 16,
+            });
+          }
+          return next;
+        });
+      }
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error ? err.message : "Failed to extract document."
+      );
+    } finally {
+      setExtractingDoc(false);
+      e.target.value = "";
+    }
+  };
+
   const handleRestoreDraft = () => {
     if (!restorableDraft) return;
     setTitle(restorableDraft.title || "");
     setSlug(restorableDraft.slug || "");
     setExcerpt(restorableDraft.excerpt || "");
-    setContent(restorableDraft.content || "");
+    const restoredSections =
+      restorableDraft.sections && restorableDraft.sections.length > 0
+        ? restorableDraft.sections
+        : [
+          {
+            id: "section-1",
+            content: restorableDraft.content || "",
+            spacing: 64,
+            innerSpacing: 16,
+          },
+        ];
+    setSections(restoredSections);
+    setContent(restorableDraft.content || serializeSectionsToHtml(restoredSections));
     setCoverImage(restorableDraft.coverImage || "");
     setAuthor(restorableDraft.author || "IGNOU EduKyu Editorial Team");
     setCategory(restorableDraft.category || BLOG_CATEGORIES[0]);
@@ -299,6 +423,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
       slug: finalSlug,
       excerpt: excerpt.trim(),
       content,
+      sections,
       coverImage,
       author: author.trim() || "IGNOU EduKyu Editorial Team",
       category,
@@ -417,8 +542,8 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
                   {isEdit
                     ? "Update Article"
                     : status === "draft"
-                    ? "Save Draft"
-                    : "Publish Article"}
+                      ? "Save Draft"
+                      : "Publish Article"}
                 </span>
               </>
             )}
@@ -529,16 +654,132 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                Article Body Content <span className="text-rose-500">*</span>
-              </label>
-              <RichTextEditor
-                value={content}
-                onChange={(nextVal) => {
-                  markDirty();
-                  setContent(nextVal);
-                }}
-              />
+              <div className="flex flex-wrap justify-between items-center gap-3 mb-2">
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  Content Sections (HTML Editor) <span className="text-rose-500">*</span>
+                </label>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="text-xs text-slate-500">
+                    Heading gap fixed to 16px · Section gap fixed to 64px
+                  </div>
+                  <input
+                    type="file"
+                    accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    ref={docFileInputRef}
+                    onChange={handleExtractDocument}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => docFileInputRef.current?.click()}
+                    disabled={extractingDoc}
+                    className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md flex items-center gap-2 text-xs sm:text-sm font-medium disabled:opacity-50 cursor-pointer transition-colors"
+                  >
+                    {extractingDoc ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <FileText className="h-4 w-4" />
+                    )}
+                    <span>Extract Document</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateSections((prev) => [
+                        ...prev,
+                        {
+                          id: `section-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                          content: "",
+                          spacing: 64,
+                          innerSpacing: 16,
+                        },
+                      ])
+                    }
+                    className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md flex items-center gap-1.5 text-xs sm:text-sm font-medium cursor-pointer transition-colors"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>Add Section</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {sections.map((section, idx) => (
+                  <div
+                    key={section.id}
+                    className="border border-slate-200 rounded-xl p-3 bg-white"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <div className="text-sm font-semibold text-slate-900">
+                        Section {idx + 1}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="text-xs text-slate-500">Spacing (px)</label>
+                        <input
+                          type="number"
+                          value={section.spacing}
+                          onChange={(e) => {
+                            const val = Number(e.target.value);
+                            updateSections((prev) =>
+                              prev.map((s) =>
+                                s.id === section.id ? { ...s, spacing: val } : s
+                              )
+                            );
+                          }}
+                          className="w-20 px-2 py-1 border border-slate-300 rounded text-xs text-slate-900"
+                        />
+                        <label className="text-xs text-slate-500">
+                          Heading Gap (fixed)
+                        </label>
+                        <input
+                          type="number"
+                          value={section.innerSpacing}
+                          readOnly
+                          className="w-20 px-2 py-1 border border-slate-300 rounded text-xs text-slate-700 bg-slate-50"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateSections((prev) =>
+                              prev.length <= 1
+                                ? [
+                                  {
+                                    id: `section-${Date.now()}`,
+                                    content: "",
+                                    spacing: 64,
+                                    innerSpacing: 16,
+                                  },
+                                ]
+                                : prev.filter((s) => s.id !== section.id)
+                            )
+                          }
+                          className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded text-xs font-medium cursor-pointer transition-colors"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+
+                    <RichTextEditor
+                      value={section.content}
+                      onChange={(nextVal) =>
+                        updateSections((prev) =>
+                          prev.map((s) =>
+                            s.id === section.id ? { ...s, content: nextVal } : s
+                          )
+                        )
+                      }
+                      placeholder={`Content for section ${idx + 1}`}
+                    />
+                  </div>
+                ))}
+
+                <p className="text-xs text-slate-500">
+                  <strong>HTML Editor:</strong> Each section is an editable block. Use
+                  spacing to add vertical space between sections.
+                </p>
+              </div>
             </div>
           </div>
 
@@ -555,13 +796,12 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
                   Meta Title
                 </label>
                 <span
-                  className={`text-[11px] font-semibold ${
-                    metaTitleLen === 0
+                  className={`text-[11px] font-semibold ${metaTitleLen === 0
                       ? "text-slate-400"
                       : metaTitleLen <= 60
-                      ? "text-emerald-600"
-                      : "text-amber-600"
-                  }`}
+                        ? "text-emerald-600"
+                        : "text-amber-600"
+                    }`}
                 >
                   {metaTitleLen}/60 chars
                 </span>
@@ -584,13 +824,12 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
                   Meta Description
                 </label>
                 <span
-                  className={`text-[11px] font-semibold ${
-                    metaDescLen === 0
+                  className={`text-[11px] font-semibold ${metaDescLen === 0
                       ? "text-slate-400"
                       : metaDescLen <= 160
-                      ? "text-emerald-600"
-                      : "text-amber-600"
-                  }`}
+                        ? "text-emerald-600"
+                        : "text-amber-600"
+                    }`}
                 >
                   {metaDescLen}/160 chars
                 </span>

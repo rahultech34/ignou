@@ -23,12 +23,20 @@ export interface Program {
   updatedAt: string;
 }
 
+export interface BlogSection {
+  id: string | number;
+  content: string;
+  spacing: number;
+  innerSpacing: number;
+}
+
 export interface Blog {
   id: string;
   title: string;
   slug: string;
   excerpt: string;
   content: string;
+  sections?: BlogSection[];
   category: string;
   author: string;
   readTime: string;
