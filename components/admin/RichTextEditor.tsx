@@ -1151,8 +1151,7 @@ export function RichTextEditor({
   };
 
   const toolbarBtnClass = (active: boolean) =>
-    `p-2 rounded transition-colors cursor-pointer ${
-      active ? "bg-indigo-100 text-indigo-600" : "text-slate-700 hover:bg-slate-100"
+    `p-2 rounded transition-colors cursor-pointer ${active ? "bg-indigo-100 text-indigo-600" : "text-slate-700 hover:bg-slate-100"
     }`;
 
   const activeFormatLabels: string[] = [];
@@ -1507,8 +1506,8 @@ export function RichTextEditor({
             onClick={() => setViewMode("editor")}
             title="Editor Mode"
             className={`p-2 rounded transition-colors cursor-pointer ${viewMode === "editor"
-                ? "bg-indigo-100 text-indigo-600"
-                : "text-slate-700 hover:bg-slate-100"
+              ? "bg-indigo-100 text-indigo-600"
+              : "text-slate-700 hover:bg-slate-100"
               }`}
           >
             <SquarePen className="w-4 h-4" />
@@ -1518,8 +1517,8 @@ export function RichTextEditor({
             onClick={() => setViewMode("preview")}
             title="Preview Mode (Editable)"
             className={`p-2 rounded transition-colors cursor-pointer ${viewMode === "preview"
-                ? "bg-indigo-100 text-indigo-600"
-                : "text-slate-700 hover:bg-slate-100"
+              ? "bg-indigo-100 text-indigo-600"
+              : "text-slate-700 hover:bg-slate-100"
               }`}
           >
             <Eye className="w-4 h-4" />
@@ -1529,8 +1528,8 @@ export function RichTextEditor({
             onClick={() => setViewMode("split")}
             title="Split View"
             className={`p-2 rounded transition-colors cursor-pointer ${viewMode === "split"
-                ? "bg-indigo-100 text-indigo-600"
-                : "text-slate-700 hover:bg-slate-100"
+              ? "bg-indigo-100 text-indigo-600"
+              : "text-slate-700 hover:bg-slate-100"
               }`}
           >
             <Split className="w-4 h-4" />
