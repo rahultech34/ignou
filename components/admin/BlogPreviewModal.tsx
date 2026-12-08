@@ -36,6 +36,7 @@ interface BlogPreviewModalProps {
   customFormHtml?: string;
   googleFormUrl?: string;
   showPublicLink?: boolean;
+  mode?: "blog" | "news";
 }
 
 export function BlogPreviewModal({
@@ -62,8 +63,11 @@ export function BlogPreviewModal({
   customFormHtml,
   googleFormUrl,
   showPublicLink = false,
+  mode = "blog",
 }: BlogPreviewModalProps) {
   if (!open) return null;
+  const isNews = mode === "news";
+  const publicBasePath = isNews ? "/news" : "/blogs";
 
   const extraYoutube = youtubeVideos.filter((v) => {
     const embed = toYouTubeEmbedUrl(v.url);
@@ -89,7 +93,9 @@ export function BlogPreviewModal({
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
           <div className="flex items-center gap-2">
             <Eye className="w-4 h-4 text-[#009FE3]" />
-            <span className="text-sm font-extrabold text-slate-900">Article Preview</span>
+            <span className="text-sm font-extrabold text-slate-900">
+              {isNews ? "News Preview" : "Article Preview"}
+            </span>
             <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold uppercase">
               {status}
             </span>
@@ -98,7 +104,7 @@ export function BlogPreviewModal({
           <div className="flex items-center gap-2">
             {showPublicLink && status === "published" && slug && (
               <Link
-                href={`/blogs/${slug}`}
+                href={`${publicBasePath}/${slug}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:text-[#009FE3] hover:border-[#009FE3]/40 text-xs font-semibold transition-colors"
@@ -130,7 +136,7 @@ export function BlogPreviewModal({
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
-            {title.trim() || "Untitled Article"}
+            {title.trim() || (isNews ? "Untitled News" : "Untitled Article")}
           </h1>
 
           <div className="text-xs text-slate-500 pb-4 border-b border-slate-100">
@@ -183,7 +189,7 @@ export function BlogPreviewModal({
             className="prose prose-slate max-w-none prose-headings:text-slate-900 prose-headings:font-bold prose-a:text-[#009FE3] [&_video]:rounded-xl [&_video]:max-w-full [&_iframe]:w-full [&_iframe]:aspect-video [&_iframe]:rounded-xl"
             dangerouslySetInnerHTML={{
               __html: sanitizePublicHtml(
-                content || '<p class="text-slate-400">No article body yet.</p>'
+                content || `<p class="text-slate-400">No ${isNews ? "news" : "article"} body yet.</p>`
               ),
             }}
           />

@@ -99,6 +99,7 @@ function getInitialSections(initialData?: Blog | null): BlogSection[] {
 interface BlogFormProps {
   initialData?: Blog | null;
   isEdit?: boolean;
+  mode?: "blog" | "news";
 }
 
 interface StoredDraftPayload {
@@ -156,10 +157,18 @@ function createClientId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
-export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
+export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFormProps) {
   const router = useRouter();
+  const isNews = mode === "news";
+  const adminBasePath = isNews ? "/admin/news" : "/admin/blogs";
+  const apiBasePath = isNews ? "/api/admin/news" : "/api/admin/blogs";
+  const publicBasePath = isNews ? "/news" : "/blogs";
+  const entityLabel = isNews ? "News" : "Article";
+  const entityLower = isNews ? "news" : "article";
   const draftStorageKey =
-    isEdit && initialData ? `blog_draft_${initialData.id}` : "blog_draft_new";
+    isEdit && initialData
+      ? `${isNews ? "news" : "blog"}_draft_${initialData.id}`
+      : `${isNews ? "news" : "blog"}_draft_new`;
 
   const [title, setTitle] = useState(initialData?.title || "");
   const [slug, setSlug] = useState(initialData?.slug || "");
@@ -813,7 +822,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
     setSuccess(null);
 
     if (!title.trim()) {
-      setError("Article title is required.");
+      setError(`${entityLabel} title is required.`);
       return;
     }
 
@@ -830,7 +839,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
       content.includes("<video") ||
       content.includes("<iframe");
     if (!plainBodyText && !hasEmbeddedMedia) {
-      setError("Article body content cannot be empty.");
+      setError(`${entityLabel} body content cannot be empty.`);
       return;
     }
 
@@ -906,8 +915,8 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
     try {
       const url =
         isEdit && initialData
-          ? `/api/admin/blogs/${initialData.id}`
-          : "/api/admin/blogs";
+          ? `${apiBasePath}/${initialData.id}`
+          : apiBasePath;
       const method = isEdit ? "PUT" : "POST";
 
       const res = await fetch(url, {
@@ -918,7 +927,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
 
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Failed to save blog post.");
+        setError(data.error || `Failed to save ${isNews ? "news" : "blog post"}.`);
         setSaving(false);
         return;
       }
@@ -931,12 +940,12 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
 
       setIsDirty(false);
       setAutoSaveNote(null);
-      setSuccess("Article saved successfully! Redirecting...");
+      setSuccess(`${entityLabel} saved successfully! Redirecting...`);
       setSaving(false);
       setRedirecting(true);
 
       redirectTimerRef.current = setTimeout(() => {
-        router.push("/admin/blogs");
+        router.push(adminBasePath);
         router.refresh();
       }, 1000);
     } catch (err: unknown) {
@@ -945,11 +954,11 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
     }
   };
 
-  const previewMetaTitle = (metaTitle.trim() || title.trim() || "Article Title | IGNOU Portal").slice(0, 70);
+  const previewMetaTitle = (metaTitle.trim() || title.trim() || `${entityLabel} Title | IGNOU Portal`).slice(0, 70);
   const previewMetaDesc = (
     metaDescription.trim() ||
     excerpt.trim() ||
-    "Add a concise meta description to preview how this article appears in Google Search."
+    `Add a concise meta description to preview how this ${isNews ? "news item" : "article"} appears in Google Search.`
   ).slice(0, 165);
   const metaTitleLen = metaTitle.trim().length;
   const metaDescLen = metaDescription.trim().length;
@@ -960,11 +969,11 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
         <div className="flex items-center gap-3">
           <Link
-            href="/admin/blogs"
+            href={adminBasePath}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to Articles</span>
+            <span>Back to {isNews ? "News" : "Articles"}</span>
           </Link>
           {autoSaveNote && (
             <span className="text-[11px] font-medium text-slate-500 hidden sm:inline">
@@ -983,7 +992,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
             <span>Preview</span>
           </button>
           <Link
-            href="/admin/blogs"
+            href={adminBasePath}
             className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition-colors"
           >
             Cancel
@@ -1008,10 +1017,10 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
                 <Save className="w-4 h-4" />
                 <span>
                   {isEdit
-                    ? "Update Article"
+                    ? `Update ${entityLabel}`
                     : status === "draft"
                       ? "Save Draft"
-                      : "Publish Article"}
+                      : `Publish ${entityLabel}`}
                 </span>
               </>
             )}
@@ -1070,7 +1079,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
           <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-2xs space-y-6">
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                Article Title <span className="text-rose-500">*</span>
+                {entityLabel} Title <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
@@ -1088,7 +1097,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
               </label>
               <div className="flex items-center rounded-xl border border-slate-200 focus-within:border-[#009FE3] focus-within:ring-2 focus-within:ring-[#009FE3]/10 overflow-hidden">
                 <span className="px-3 py-2.5 bg-slate-50 border-r border-slate-200 text-xs font-mono text-slate-400 shrink-0">
-                  /blogs/
+                  {publicBasePath}/
                 </span>
                 <input
                   type="text"
@@ -1099,7 +1108,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
                     setSlug(normalizeSlugInput(e.target.value));
                   }}
                   onBlur={() => setSlug((prev) => slugify(prev))}
-                  placeholder="ignou-admission-july-2026-27"
+                  placeholder={isNews ? "ignou-admission-news-july-2026-27" : "ignou-admission-july-2026-27"}
                   className="w-full px-3.5 py-2.5 outline-none text-xs sm:text-sm font-mono text-slate-900"
                 />
               </div>
@@ -1116,7 +1125,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
                   markDirty();
                   setExcerpt(e.target.value);
                 }}
-                placeholder="Summary snippet displayed on article cards..."
+                placeholder={`Summary snippet displayed on ${entityLower} cards...`}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#009FE3] focus:ring-2 focus:ring-[#009FE3]/10 outline-none text-xs sm:text-sm text-slate-900"
               />
             </div>
@@ -1361,7 +1370,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
                   <span>Content Images</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Upload or paste images for your article body, then insert directly or copy URL.
+                  Upload or paste images for your {entityLower} body, then insert directly or copy URL.
                 </p>
               </div>
 
@@ -1457,7 +1466,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
                         <button
                           type="button"
                           onClick={() => {
-                            const safeAlt = escapeHtmlAttr(img.alt?.trim() || "Article image");
+                            const safeAlt = escapeHtmlAttr(img.alt?.trim() || `${entityLabel} image`);
                             appendHtmlToSection(
                               null,
                               `<p><img src="${escapeHtmlAttr(img.url)}" alt="${safeAlt}" style="max-width: 100%; height: auto; border-radius: 8px; margin: 10px 0;" /></p>`
@@ -1465,7 +1474,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
                           }}
                           className="px-2.5 py-1 rounded-lg bg-[#009FE3] hover:bg-[#0086bf] text-white text-[11px] font-bold cursor-pointer"
                         >
-                          Insert in Article
+                          Insert in {entityLabel}
                         </button>
                         <button
                           type="button"
@@ -1719,7 +1728,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
                             }}
                             className="px-2.5 py-1 rounded-lg bg-[#009FE3] hover:bg-[#0086bf] text-white text-[11px] font-bold cursor-pointer"
                           >
-                            Insert in Article
+                            Insert in {entityLabel}
                           </button>
                           <button
                             type="button"
@@ -1761,7 +1770,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
                   <span>FAQ Section &amp; Forms</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Add article FAQs (also generates FAQ Schema) and optional Google or Custom HTML forms.
+                  Add {entityLower} FAQs (also generates FAQ Schema) and optional Google or Custom HTML forms.
                 </p>
               </div>
               <button
@@ -1973,7 +1982,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
                       markDirty();
                       setCanonicalUrl(e.target.value);
                     }}
-                    placeholder="https://ignouadmission.edukyu.com/blogs/your-article-slug"
+                    placeholder={`https://ignouadmission.edukyu.com${publicBasePath}/your-${entityLower}-slug`}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#009FE3] outline-none text-xs sm:text-sm text-slate-900"
                   />
                 </div>
@@ -2008,7 +2017,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
                         markDirty();
                         setRedirectUrl(e.target.value);
                       }}
-                      placeholder="https://example.com/redirect-to or /blogs/new-slug"
+                      placeholder={`https://example.com/redirect-to or ${publicBasePath}/new-slug`}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#009FE3] outline-none text-xs sm:text-sm text-slate-900 disabled:bg-slate-50 disabled:text-slate-400"
                     />
                   </div>
@@ -2045,7 +2054,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
                             prev.map((r, i) => (i === idx ? { ...r, from: val } : r))
                           );
                         }}
-                        placeholder="Old URL slug (e.g. old-article-slug)"
+                        placeholder={`Old URL slug (e.g. old-${entityLower}-slug)`}
                         className="sm:col-span-5 px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-900 outline-none focus:border-[#009FE3]"
                       />
                       <input
@@ -2058,7 +2067,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
                             prev.map((r, i) => (i === idx ? { ...r, to: val } : r))
                           );
                         }}
-                        placeholder="New URL slug (e.g. new-article-slug)"
+                        placeholder={`New URL slug (e.g. new-${entityLower}-slug)`}
                         className="sm:col-span-5 px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-900 outline-none focus:border-[#009FE3]"
                       />
                       <button
@@ -2101,7 +2110,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
                       markDirty();
                       setSchemaMarkup(e.target.value);
                     }}
-                    placeholder={`{\n  "@context": "https://schema.org",\n  "@type": "BlogPosting"\n}`}
+                    placeholder={`{\n  "@context": "https://schema.org",\n  "@type": "${isNews ? "NewsArticle" : "BlogPosting"}"\n}`}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#009FE3] outline-none text-xs font-mono text-slate-900"
                   />
                 </div>
@@ -2114,7 +2123,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
                 Google Search Preview
               </div>
               <div className="text-xs text-emerald-700 truncate">
-                https://ignouadmission.edukyu.com/blogs/{slug || "your-article-slug"}
+                https://ignouadmission.edukyu.com{publicBasePath}/{slug || `your-${entityLower}-slug`}
               </div>
               <div className="text-base font-semibold text-blue-700 leading-snug truncate">
                 {previewMetaTitle}
@@ -2353,7 +2362,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
                 markDirty();
                 setCoverImage(url);
               }}
-              label="Article Cover Image"
+              label={`${entityLabel} Cover Image`}
               helper="Recommended size: 1200x630 (JPG, PNG, WebP, GIF)"
             />
             <div>
@@ -2401,7 +2410,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
                       setHeaderBgImage(url);
                     }}
                     label="Header Background Image"
-                    helper="Appears as the background in the article header"
+                    helper={`Appears as the background in the ${entityLower} header`}
                   />
                   <input
                     type="text"
@@ -2461,6 +2470,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
 
       {/* Live Preview Modal */}
       <BlogPreviewModal
+        mode={mode}
         open={previewOpen}
         onClose={() => setPreviewOpen(false)}
         title={title}

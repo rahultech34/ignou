@@ -21,6 +21,7 @@ import {
   Shield,
   PlusCircle,
   Eye,
+  Newspaper,
 } from "lucide-react";
 import { AdminLayoutWrapper } from "@/components/admin/AdminLayoutWrapper";
 import { DashboardStats, AdminUser } from "@/lib/types";
@@ -31,6 +32,7 @@ export default function AdminDashboardPage() {
     totalPg: 0,
     totalMba: 0,
     totalBlogs: 0,
+    totalNews: 0,
     totalStudentResources: 0,
     totalMedia: 0,
     totalLeads: 0,
@@ -268,6 +270,8 @@ export default function AdminDashboardPage() {
                           <Briefcase className="w-4 h-4" />
                         ) : item.type === "blog" ? (
                           <FileText className="w-4 h-4" />
+                        ) : item.type === "news" ? (
+                          <Newspaper className="w-4 h-4" />
                         ) : (
                           <LifeBuoy className="w-4 h-4" />
                         )}

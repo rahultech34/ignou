@@ -209,7 +209,14 @@ function matchesTimeRange(
   return ts >= cutoff;
 }
 
-export function BlogListPage() {
+export function BlogListPage({ mode = "blog" }: { mode?: "blog" | "news" }) {
+  const isNews = mode === "news";
+  const apiBasePath = isNews ? "/api/admin/news" : "/api/admin/blogs";
+  const adminBasePath = isNews ? "/admin/news" : "/admin/blogs";
+  const publicBasePath = isNews ? "/news" : "/blogs";
+  const entityTitle = isNews ? "News" : "Article";
+  const entityLower = isNews ? "news" : "blogs";
+
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -227,34 +234,40 @@ export function BlogListPage() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/admin/blogs")
+    fetch(apiBasePath)
       .then(async (res) => ({ ok: res.ok, data: await res.json() }))
       .then(({ ok, data }) => {
         if (active) {
           setNowMs(Date.now());
           if (ok) {
-            setBlogs(data.blogs || []);
+            setBlogs((isNews ? data.news : data.blogs) || []);
           }
         }
       })
-      .catch((e) => console.error("Error fetching blogs:", e))
+      .catch((e) => console.error(`Error fetching ${entityLower}:`, e))
       .finally(() => {
         if (active) setLoading(false);
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [apiBasePath, entityLower, isNews]);
 
   const handleDelete = async (id: string) => {
     setDeleting(true);
     try {
-      const res = await fetch(`/api/admin/blogs/${id}`, { method: "DELETE" });
+      const res = await fetch(`${apiBasePath}/${id}`, { method: "DELETE" });
       if (res.ok) {
         setBlogs(blogs.filter((b) => b.id !== id));
-        setFeedback({ type: "success", text: "Blog post deleted successfully." });
+        setFeedback({
+          type: "success",
+          text: isNews ? "News deleted successfully." : "Blog post deleted successfully.",
+        });
       } else {
-        setFeedback({ type: "error", text: "Failed to delete blog." });
+        setFeedback({
+          type: "error",
+          text: isNews ? "Failed to delete news." : "Failed to delete blog.",
+        });
       }
     } catch {
       setFeedback({ type: "error", text: "Network error while deleting." });
@@ -268,7 +281,7 @@ export function BlogListPage() {
   const handleTogglePublish = async (blog: Blog) => {
     const nextStatus = blog.status === "published" ? "draft" : "published";
     try {
-      const res = await fetch(`/api/admin/blogs/${blog.id}`, {
+      const res = await fetch(`${apiBasePath}/${blog.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...blog, status: nextStatus }),
@@ -277,7 +290,7 @@ export function BlogListPage() {
         setBlogs(blogs.map((b) => (b.id === blog.id ? { ...b, status: nextStatus } : b)));
         setFeedback({
           type: "success",
-          text: `Article "${blog.title}" ${nextStatus === "published" ? "published" : "moved to drafts"
+          text: `${entityTitle} "${blog.title}" ${nextStatus === "published" ? "published" : "moved to drafts"
             }.`,
         });
         setTimeout(() => setFeedback(null), 3000);
@@ -418,27 +431,35 @@ export function BlogListPage() {
 
   return (
     <AdminLayoutWrapper
-      title="Articles & News Blogs"
-      subtitle="Publish admission alerts, term-end exam schedules, assignment updates, and student guides."
+      title={isNews ? "News & Updates" : "Articles & News Blogs"}
+      subtitle={
+        isNews
+          ? "Publish admission alerts, term-end exam schedules, assignment updates, and official IGNOU news."
+          : "Publish admission alerts, term-end exam schedules, assignment updates, and student guides."
+      }
     >
       <div className="space-y-6 w-full">
         {/* Hero Header Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Article Management</h1>
+            <h1 className="text-2xl font-bold text-gray-900">
+              {isNews ? "News Management" : "Article Management"}
+            </h1>
             <p className="mt-1 text-sm text-gray-500">
-              Create and manage your blog posts
-              <span className="ml-2 text-xs text-gray-400">(Database: blogs)</span>
+              {isNews ? "Create and manage your news posts" : "Create and manage your blog posts"}
+              <span className="ml-2 text-xs text-gray-400">
+                (Database: {isNews ? "news" : "blogs"})
+              </span>
             </p>
           </div>
 
           <div className="flex gap-2">
             <Link
-              href="/admin/blogs/new"
+              href={`${adminBasePath}/new`}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#009FE3] hover:bg-[#0086bf] text-white font-bold text-xs sm:text-sm shadow-md shadow-[#009FE3]/20 transition-all cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
-              <span>Write New Article</span>
+              <span>{isNews ? "Write New News" : "Write New Article"}</span>
             </Link>
           </div>
         </div>
@@ -469,7 +490,9 @@ export function BlogListPage() {
                 </div>
                 <div className="ml-5 w-0 flex-1">
                   <dl>
-                    <dt className="text-sm font-medium text-gray-500 truncate">Total Blogs</dt>
+                    <dt className="text-sm font-medium text-gray-500 truncate">
+                      {isNews ? "Total News" : "Total Blogs"}
+                    </dt>
                     <dd className="text-lg font-medium text-gray-900">{blogs.length}</dd>
                   </dl>
                 </div>
@@ -533,7 +556,7 @@ export function BlogListPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
-                placeholder="Search blogs by title, content, category, or tags..."
+                placeholder={`Search ${entityLower} by title, content, category, or tags...`}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-10 pr-9 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm text-gray-900 placeholder:text-gray-400"
@@ -552,7 +575,7 @@ export function BlogListPage() {
             </div>
 
             <FilterDropdown
-              title="Filter Blogs by Category"
+              title={`Filter ${isNews ? "News" : "Blogs"} by Category`}
               value={categoryFilter}
               options={categoryOptions}
               onChange={setCategoryFilter}
@@ -561,7 +584,7 @@ export function BlogListPage() {
             />
 
             <FilterDropdown
-              title="Filter Blogs by Status"
+              title={`Filter ${isNews ? "News" : "Blogs"} by Status`}
               value={statusFilter}
               options={statusOptions}
               onChange={setStatusFilter}
@@ -570,7 +593,7 @@ export function BlogListPage() {
             />
 
             <FilterDropdown
-              title="Filter Blogs by Time Range"
+              title={`Filter ${isNews ? "News" : "Blogs"} by Time Range`}
               value={timeRangeFilter}
               options={timeRangeOptions}
               onChange={(val) => setTimeRangeFilter(val as TimeRangeValue)}
@@ -579,7 +602,7 @@ export function BlogListPage() {
             />
 
             <FilterDropdown
-              title="Sort Blogs"
+              title={`Sort ${isNews ? "News" : "Blogs"}`}
               value={sortBy}
               options={sortOptions}
               onChange={(val) => setSortBy(val as SortValue)}
@@ -614,7 +637,7 @@ export function BlogListPage() {
           <div className="mt-3 pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600">
             <div className="flex flex-wrap items-center gap-2">
               {!hasActiveFilters ? (
-                <span className="text-gray-500">Showing all blogs</span>
+                <span className="text-gray-500">Showing all {entityLower}</span>
               ) : (
                 <>
                   {search.trim() && (
@@ -643,7 +666,7 @@ export function BlogListPage() {
 
             <div className="text-gray-600 font-medium ml-auto">
               Showing <span className="text-gray-900 font-semibold">{filteredBlogs.length}</span> of{" "}
-              <span className="text-gray-900 font-semibold">{blogs.length}</span> blogs
+              <span className="text-gray-900 font-semibold">{blogs.length}</span> {entityLower}
             </div>
           </div>
         </div>
@@ -653,23 +676,27 @@ export function BlogListPage() {
           {loading ? (
             <div className="p-12 text-center flex flex-col items-center justify-center gap-3">
               <span className="w-8 h-8 border-3 border-[#009FE3]/20 border-t-[#009FE3] rounded-full animate-spin" />
-              <p className="text-xs text-slate-500 font-medium">Loading articles...</p>
+              <p className="text-xs text-slate-500 font-medium">
+                Loading {isNews ? "news" : "articles"}...
+              </p>
             </div>
           ) : filteredBlogs.length === 0 ? (
             <div className="p-12 text-center flex flex-col items-center justify-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-sky-50 text-[#009FE3] flex items-center justify-center">
                 <BookOpen className="w-6 h-6" />
               </div>
-              <h4 className="text-base font-bold text-slate-900">No articles found</h4>
+              <h4 className="text-base font-bold text-slate-900">
+                No {isNews ? "news" : "articles"} found
+              </h4>
               <p className="text-xs text-slate-500 max-w-sm">
                 Share admissions news, datesheet alerts, or study guides for IGNOU candidates.
               </p>
               <Link
-                href="/admin/blogs/new"
+                href={`${adminBasePath}/new`}
                 className="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#009FE3] text-white text-xs font-bold shadow-sm"
               >
                 <PlusCircle className="w-4 h-4" />
-                <span>Write Article</span>
+                <span>Write {entityTitle}</span>
               </Link>
             </div>
           ) : (
@@ -690,13 +717,13 @@ export function BlogListPage() {
                     <tr key={blog.id} className="hover:bg-slate-50/60 transition-colors">
                       <td className="px-5 py-4 max-w-xs sm:max-w-md">
                         <Link
-                          href={`/admin/blogs/${blog.id}`}
+                          href={`${adminBasePath}/${blog.id}`}
                           className="font-bold text-slate-900 hover:text-[#009FE3] block truncate"
                         >
                           {blog.title}
                         </Link>
                         <span className="text-[11px] text-slate-400 font-mono truncate block mt-0.5">
-                          /blogs/{blog.slug}
+                          {publicBasePath}/{blog.slug}
                         </span>
                       </td>
 
@@ -737,16 +764,16 @@ export function BlogListPage() {
                             type="button"
                             onClick={() => setPreviewBlog(blog)}
                             className="p-1.5 rounded-lg text-[#009FE3] hover:bg-sky-50 transition-colors cursor-pointer"
-                            title="Preview Article"
+                            title={`Preview ${entityTitle}`}
                             aria-label={`Preview ${blog.title}`}
                           >
                             <Eye className="w-4 h-4" />
                           </button>
 
                           <Link
-                            href={`/admin/blogs/${blog.id}`}
+                            href={`${adminBasePath}/${blog.id}`}
                             className="p-1.5 rounded-lg text-slate-400 hover:text-[#009FE3] hover:bg-sky-50 transition-colors"
-                            title="Edit Article"
+                            title={`Edit ${entityTitle}`}
                           >
                             <Edit2 className="w-4 h-4" />
                           </Link>
@@ -755,7 +782,7 @@ export function BlogListPage() {
                             type="button"
                             onClick={() => setDeleteId(blog.id)}
                             className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                            title="Delete Article"
+                            title={`Delete ${entityTitle}`}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -770,8 +797,9 @@ export function BlogListPage() {
         </div>
       </div>
 
-      {/* Article Preview Modal */}
+      {/* Preview Modal */}
       <BlogPreviewModal
+        mode={mode}
         open={Boolean(previewBlog)}
         onClose={() => setPreviewBlog(null)}
         title={previewBlog?.title || ""}
@@ -797,9 +825,11 @@ export function BlogListPage() {
             <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
               <Trash2 className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-slate-900">Delete this article?</h3>
+            <h3 className="text-lg font-bold text-slate-900">
+              Delete this {isNews ? "news item" : "article"}?
+            </h3>
             <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-              This action cannot be undone. The article and its public route will be permanently removed.
+              This action cannot be undone. The {isNews ? "news item" : "article"} and its public route will be permanently removed.
             </p>
 
             <div className="mt-6 flex items-center gap-3">

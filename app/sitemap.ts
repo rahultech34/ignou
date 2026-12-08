@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getPrograms, getMbaSpecializations, getBlogs } from "@/lib/admin-data";
+import { getPrograms, getMbaSpecializations, getBlogs, getNews } from "@/lib/admin-data";
 import { COURSE_GUIDE_PAGES } from "@/lib/course-guide-pages";
 import {
   MBA_SPECIALIZATION_STATIC_PAGES,
@@ -10,10 +10,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ignouadmission.edukyu.com";
 
   // Fetch dynamic collections
-  const [programs, mbaSpecs, blogs] = await Promise.all([
+  const [programs, mbaSpecs, blogs, news] = await Promise.all([
     getPrograms().catch(() => []),
     getMbaSpecializations().catch(() => []),
     getBlogs().catch(() => []),
+    getNews().catch(() => []),
   ]);
 
   // Static directory & student zone pages
@@ -50,6 +51,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/blogs`,
+      lastModified: new Date(),
+      changeFrequency: "daily",
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/news`,
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 0.8,
@@ -228,6 +235,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     }));
 
+  // Dynamic News Posts
+  const newsRoutes: MetadataRoute.Sitemap = news
+    .filter((n) => n.status === "published" || !n.status)
+    .map((n) => ({
+      url: `${baseUrl}/news/${n.slug}`,
+      lastModified: n.updatedAt ? new Date(n.updatedAt) : new Date(),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    }));
+
   return [
     ...staticRoutes,
     ...courseGuideRoutes,
@@ -235,5 +252,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...programRoutes,
     ...mbaRoutes,
     ...blogRoutes,
+    ...newsRoutes,
   ];
 }

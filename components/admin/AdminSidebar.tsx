@@ -23,6 +23,7 @@ import {
   Layers,
   BarChart3,
   TrendingUp,
+  Newspaper,
 } from "lucide-react";
 
 interface AdminSidebarProps {
@@ -50,6 +51,7 @@ export function AdminSidebar({
   const [mbaExpanded, setMbaExpanded] = useState(pathname.startsWith("/admin/mba-specializations"));
   const [studentZoneExpanded, setStudentZoneExpanded] = useState(pathname.startsWith("/admin/student-zone"));
   const [blogsExpanded, setBlogsExpanded] = useState(pathname.startsWith("/admin/blogs"));
+  const [newsExpanded, setNewsExpanded] = useState(pathname.startsWith("/admin/news"));
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const handleLogout = async () => {
@@ -397,6 +399,49 @@ export function AdminSidebar({
                 >
                   <PlusCircle className="w-3.5 h-3.5" />
                   <span>Write New Article</span>
+                </Link>
+              </div>
+            )}
+          </div>
+
+          {/* News Dropdown */}
+          <div className="space-y-1">
+            <button
+              type="button"
+              onClick={() => setNewsExpanded(!newsExpanded)}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                isActive("/admin/news", false)
+                  ? "text-[#009FE3] bg-[#009FE3]/5"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <Newspaper className="w-4 h-4 shrink-0 text-sky-600" />
+                <span>News</span>
+              </div>
+              <ChevronDown
+                className={`w-4 h-4 transition-transform duration-200 ${
+                  newsExpanded ? "rotate-180 text-[#009FE3]" : ""
+                }`}
+              />
+            </button>
+
+            {newsExpanded && (
+              <div className="pl-6 space-y-1 pt-0.5">
+                <Link
+                  href="/admin/news"
+                  onClick={() => setMobileOpen(false)}
+                  className={subNavLinkClass(pathname === "/admin/news")}
+                >
+                  <span>All News</span>
+                </Link>
+                <Link
+                  href="/admin/news/new"
+                  onClick={() => setMobileOpen(false)}
+                  className={subNavLinkClass(pathname === "/admin/news/new")}
+                >
+                  <PlusCircle className="w-3.5 h-3.5" />
+                  <span>Write New News</span>
                 </Link>
               </div>
             )}

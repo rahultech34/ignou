@@ -97,6 +97,8 @@ export interface Blog {
   updatedAt: string;
 }
 
+export type NewsArticle = Blog;
+
 export interface MbaSpecialization {
   id: string;
   title: string;
@@ -237,6 +239,7 @@ export interface DashboardStats {
   totalPg: number;
   totalMba: number;
   totalBlogs: number;
+  totalNews?: number;
   totalStudentResources: number;
   totalMedia: number;
   totalLeads?: number;
@@ -246,7 +249,7 @@ export interface DashboardStats {
   recentLeads?: Lead[];
   recentActivity: {
     id: string;
-    type: "ug" | "pg" | "mba" | "blog" | "student";
+    type: "ug" | "pg" | "mba" | "blog" | "news" | "student";
     title: string;
     href: string;
     status: "published" | "draft";
