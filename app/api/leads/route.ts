@@ -176,12 +176,36 @@ export async function GET(req: NextRequest) {
   }
 }
 
+async function parseLeadRequestBody(req: NextRequest): Promise<Record<string, unknown>> {
+  const contentType = (req.headers.get("content-type") || "").toLowerCase();
+
+  if (
+    contentType.includes("application/x-www-form-urlencoded") ||
+    contentType.includes("multipart/form-data")
+  ) {
+    try {
+      const formData = await req.formData();
+      const parsed: Record<string, unknown> = {};
+      for (const [key, value] of formData.entries()) {
+        if (typeof value === "string") {
+          parsed[key] = value;
+        }
+      }
+      return parsed;
+    } catch {
+      return {};
+    }
+  }
+
+  return await req.json().catch(() => ({}));
+}
+
 // ---------------- POST /api/leads ----------------
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json().catch(() => ({}));
-    const name = sanitizeText(body.name || body.fullName);
-    const rawMobile = String(body.mobile || body.phone || "");
+    const body = await parseLeadRequestBody(req);
+    const name = sanitizeText(body.name || body.fullName || body.full_name);
+    const rawMobile = String(body.mobile || body.phone || body.phone_number || "");
     const mobile = rawMobile.replace(/\D/g, "").slice(-10);
     const email = sanitizeText(body.email).toLowerCase();
     const course = sanitizeText(

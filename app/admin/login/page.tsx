@@ -132,22 +132,22 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-md relative z-10">
         {/* Brand Card Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center gap-3 p-3 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-md mb-4 shadow-xl">
+          <div className="inline-flex items-center justify-center gap-3 px-4 py-2.5 rounded-2xl bg-white/95 border border-white/40 backdrop-blur-md mb-4 shadow-xl">
             <Image
               src="/edukyu-logo.png"
               alt="EduKyu Logo"
               width={100}
               height={28}
-              className="h-6 w-auto object-contain brightness-0 invert"
+              className="h-6 w-auto object-contain"
               priority
             />
-            <div className="w-px h-5 bg-white/30" />
+            <div className="w-px h-5 bg-slate-200" />
             <Image
               src="/ignou-logo.png"
               alt="IGNOU Logo"
               width={100}
               height={28}
-              className="h-6 w-auto object-contain brightness-0 invert"
+              className="h-6 w-auto object-contain"
               priority
             />
           </div>
