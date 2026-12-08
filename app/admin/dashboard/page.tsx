@@ -64,8 +64,8 @@ export default function AdminDashboardPage() {
     async function loadDashboard() {
       try {
         const [statsRes, meRes] = await Promise.all([
-          fetch("/api/admin/stats"),
-          fetch("/api/admin/auth/me"),
+          fetch("/api/admin/stats", { cache: "no-store" }),
+          fetch("/api/admin/auth/me", { cache: "no-store" }),
         ]);
         if (statsRes.ok) {
           const sData = await statsRes.json();
@@ -126,38 +126,38 @@ export default function AdminDashboardPage() {
             </div>
           </Link>
 
-          {/* Published Articles & News */}
+          {/* Published Articles */}
           <Link
             href="/admin/blogs"
             className="group bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-amber-500/50 hover:shadow-md transition-all space-y-2"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Articles & News</span>
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Articles</span>
               <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
                 <FileText className="w-5 h-5" />
               </div>
             </div>
-            <div className="text-3xl font-black text-slate-900">{stats.totalBlogs}</div>
+            <div className="text-3xl font-black text-slate-900">{stats.totalBlogs ?? 0}</div>
             <div className="text-[11px] font-semibold text-amber-600 flex items-center gap-1 group-hover:underline">
               <span>Manage articles</span>
               <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
             </div>
           </Link>
 
-          {/* Student Zone Resources */}
+          {/* Published News */}
           <Link
-            href="/admin/student-zone"
-            className="group bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-emerald-500/50 hover:shadow-md transition-all space-y-2"
+            href="/admin/news"
+            className="group bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-sky-500/50 hover:shadow-md transition-all space-y-2"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Student Zone</span>
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-                <LifeBuoy className="w-5 h-5" />
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">News</span>
+              <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold">
+                <Newspaper className="w-5 h-5" />
               </div>
             </div>
-            <div className="text-3xl font-black text-slate-900">{stats.totalStudentResources ?? 0}</div>
-            <div className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1 group-hover:underline">
-              <span>Manage resources</span>
+            <div className="text-3xl font-black text-slate-900">{stats.totalNews ?? 0}</div>
+            <div className="text-[11px] font-semibold text-sky-600 flex items-center gap-1 group-hover:underline">
+              <span>Manage news</span>
               <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
             </div>
           </Link>
