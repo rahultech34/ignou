@@ -27,6 +27,7 @@ export function AdminLayoutWrapper({
   storageStatus: initialStorageStatus,
 }: AdminLayoutWrapperProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [desktopOpen, setDesktopOpen] = useState(true);
   const [fetchedAdmin, setFetchedAdmin] = useState<{ email?: string; name?: string }>({});
   const [fetchedStorage, setFetchedStorage] = useState<{
     connected: boolean;
@@ -64,10 +65,12 @@ export function AdminLayoutWrapper({
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row font-sans text-slate-900">
-      <Suspense fallback={<aside className="hidden lg:block w-64 bg-[#0b2545] shrink-0" />}>
+      <Suspense fallback={desktopOpen ? <aside className="hidden lg:block w-64 bg-[#0b2545] shrink-0" /> : null}>
         <AdminSidebar
           mobileOpen={mobileOpen}
           setMobileOpen={setMobileOpen}
+          desktopOpen={desktopOpen}
+          setDesktopOpen={setDesktopOpen}
           adminEmail={resolvedEmail}
           adminName={resolvedName}
         />
@@ -75,6 +78,8 @@ export function AdminLayoutWrapper({
       <div className="flex-1 flex flex-col min-w-0">
         <AdminHeader
           onToggleMobile={() => setMobileOpen(!mobileOpen)}
+          desktopOpen={desktopOpen}
+          onToggleDesktop={() => setDesktopOpen(!desktopOpen)}
           title={title}
           subtitle={subtitle || description}
           adminName={resolvedName}

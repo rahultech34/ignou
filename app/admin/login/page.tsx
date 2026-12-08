@@ -11,8 +11,8 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("from") || "/admin/dashboard";
 
-  const [email, setEmail] = useState("admin@edukyu.com");
-  const [password, setPassword] = useState("admin123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,7 +68,7 @@ function LoginForm() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@edukyu.com"
+              placeholder="Enter administrator email"
               className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:border-[#009FE3] focus:ring-2 focus:ring-[#009FE3]/20 outline-none text-sm text-slate-900 transition-all"
             />
           </div>
@@ -118,19 +118,6 @@ function LoginForm() {
           )}
         </button>
       </form>
-
-      {/* Quick Credential Helper Note */}
-      <div className="mt-6 pt-5 border-t border-slate-100 text-center space-y-1">
-        <p className="text-xs text-slate-500">
-          Default Superadmin:{" "}
-          <span className="font-semibold text-slate-800">admin@edukyu.com</span> (Password:{" "}
-          <span className="font-mono text-slate-700">admin123</span>)
-        </p>
-        <p className="text-[11px] text-slate-400">
-          Alternative: <span className="font-semibold text-slate-600">admin@ignou.ac.in</span> /{" "}
-          <span className="font-mono">ignou2026</span>
-        </p>
-      </div>
     </div>
   );
 }
@@ -145,22 +132,22 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-md relative z-10">
         {/* Brand Card Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center gap-3 p-3 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-md mb-4 shadow-xl">
+          <div className="inline-flex items-center justify-center gap-3 px-4 py-2.5 rounded-2xl bg-white/95 border border-white/40 backdrop-blur-md mb-4 shadow-xl">
             <Image
               src="/edukyu-logo.png"
               alt="EduKyu Logo"
               width={100}
               height={28}
-              className="h-6 w-auto object-contain brightness-0 invert"
+              className="h-6 w-auto object-contain"
               priority
             />
-            <div className="w-px h-5 bg-white/30" />
+            <div className="w-px h-5 bg-slate-200" />
             <Image
               src="/ignou-logo.png"
               alt="IGNOU Logo"
               width={100}
               height={28}
-              className="h-6 w-auto object-contain brightness-0 invert"
+              className="h-6 w-auto object-contain"
               priority
             />
           </div>

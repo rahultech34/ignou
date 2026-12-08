@@ -23,24 +23,81 @@ export interface Program {
   updatedAt: string;
 }
 
+export interface BlogSection {
+  id: string | number;
+  content: string;
+  spacing: number;
+  innerSpacing: number;
+}
+
+export interface BlogContentImage {
+  id?: string;
+  url: string;
+  alt?: string;
+}
+
+export interface BlogYouTubeVideo {
+  id?: string;
+  url: string;
+  title?: string;
+}
+
+export interface BlogUploadedVideo {
+  id?: string;
+  url: string;
+  alt: string;
+  name?: string;
+  mimeType?: string;
+}
+
+export interface BlogFAQ {
+  question: string;
+  answer: string;
+}
+
+export interface BlogUrlRedirect {
+  from: string;
+  to: string;
+}
+
 export interface Blog {
   id: string;
   title: string;
   slug: string;
   excerpt: string;
   content: string;
+  sections?: BlogSection[];
   category: string;
   author: string;
   readTime: string;
   coverImage?: string;
+  coverImageAlt?: string;
+  headerBgImage?: string;
+  headerBgAlt?: string;
+  headerFgImage?: string;
+  headerFgAlt?: string;
+  contentImages?: BlogContentImage[];
+  youtubeVideos?: BlogYouTubeVideo[];
+  uploadedVideos?: BlogUploadedVideo[];
+  faqs?: BlogFAQ[];
+  customFormHtml?: string;
+  googleFormUrl?: string;
   tags?: string[];
   metaTitle?: string;
   metaDescription?: string;
+  metaKeywords?: string;
+  canonicalUrl?: string;
+  redirectType?: "none" | "301" | "302";
+  redirectUrl?: string;
+  urlRedirects?: BlogUrlRedirect[];
+  schemaMarkup?: string;
   status: "published" | "draft";
   displayOrder?: number;
   createdAt: string;
   updatedAt: string;
 }
+
+export type NewsArticle = Blog;
 
 export interface MbaSpecialization {
   id: string;
@@ -182,6 +239,7 @@ export interface DashboardStats {
   totalPg: number;
   totalMba: number;
   totalBlogs: number;
+  totalNews?: number;
   totalStudentResources: number;
   totalMedia: number;
   totalLeads?: number;
@@ -191,7 +249,7 @@ export interface DashboardStats {
   recentLeads?: Lead[];
   recentActivity: {
     id: string;
-    type: "ug" | "pg" | "mba" | "blog" | "student";
+    type: "ug" | "pg" | "mba" | "blog" | "news" | "student";
     title: string;
     href: string;
     status: "published" | "draft";

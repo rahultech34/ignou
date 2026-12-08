@@ -11,6 +11,8 @@ import Link from "next/link";
 
 interface AdminHeaderProps {
   onToggleMobile: () => void;
+  desktopOpen?: boolean;
+  onToggleDesktop?: () => void;
   title: string;
   subtitle?: string;
   adminName?: string;
@@ -22,6 +24,8 @@ interface AdminHeaderProps {
 
 export function AdminHeader({
   onToggleMobile,
+  desktopOpen = true,
+  onToggleDesktop,
   title,
   subtitle,
   adminName = "Administrator",
@@ -53,6 +57,18 @@ export function AdminHeader({
         >
           <Menu className="w-5 h-5" />
         </button>
+
+        {!desktopOpen && onToggleDesktop && (
+          <button
+            type="button"
+            onClick={onToggleDesktop}
+            className="hidden lg:inline-flex p-2 -ml-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer shrink-0"
+            aria-label="Open sidebar"
+            title="Open sidebar"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+        )}
 
         <div className="min-w-0">
           <h1 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 leading-tight truncate">

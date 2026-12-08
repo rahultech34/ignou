@@ -19,16 +19,21 @@ export const ALLOWED_IMAGE_MIME_TYPES = [
   "image/png",
   "image/webp",
   "image/gif",
+  "image/avif",
 ] as const;
 
 export const ALLOWED_IMAGE_ACCEPT =
-  "image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif";
+  "image/jpeg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp,.gif,.avif";
 
 export const MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
 
 export function validateImageFile(file: File): string | null {
-  if (!ALLOWED_IMAGE_MIME_TYPES.includes(file.type as (typeof ALLOWED_IMAGE_MIME_TYPES)[number])) {
-    return "Invalid file type. Only JPG, PNG, WebP, and GIF images are allowed.";
+  const hasValidExt = /\.(jpg|jpeg|png|webp|gif|avif)$/i.test(file.name);
+  const hasValidMime = ALLOWED_IMAGE_MIME_TYPES.includes(
+    file.type as (typeof ALLOWED_IMAGE_MIME_TYPES)[number]
+  );
+  if (!hasValidMime && !(hasValidExt && (!file.type || file.type === "application/octet-stream"))) {
+    return "Invalid file type. Only JPG, PNG, WebP, GIF, and AVIF images are allowed.";
   }
   if (file.size > MAX_IMAGE_SIZE_BYTES) {
     return "File exceeds 10MB limit. Please choose a smaller image.";
@@ -79,7 +84,7 @@ function MediaLibraryModalContent({
           const imageOnly = items.filter(
             (m) =>
               m.mimeType?.startsWith("image/") ||
-              /\.(jpg|jpeg|png|webp|gif)$/i.test(m.url)
+              /\.(jpg|jpeg|png|webp|gif|avif)$/i.test(m.url)
           );
           setMedia(imageOnly);
         } else {
@@ -114,9 +119,14 @@ function MediaLibraryModalContent({
         method: "POST",
         body: formData,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Upload failed.");
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.url) {
+        setError(
+          data?.error ||
+            (res.status === 413
+              ? "Image is too large for server upload (max ~4MB on live)."
+              : `Upload failed (${res.status}).`)
+        );
         setUploading(false);
         return;
       }

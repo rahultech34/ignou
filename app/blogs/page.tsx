@@ -62,7 +62,7 @@ export default async function PublicBlogsPage({
 
           <div className="site-container text-center relative z-10">
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
-              IGNOU Student Blog &amp; News
+              IGNOU Student Blog
             </h1>
             <p className="mt-3 text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
               Comprehensive updates on Indira Gandhi National Open University admissions, syllabus revisions, assignment submissions, TEE hall tickets, and career roadmaps.

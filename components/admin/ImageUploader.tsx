@@ -61,9 +61,14 @@ export function ImageUploader({
         body: formData,
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Upload failed");
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.url) {
+        setError(
+          data?.error ||
+            (res.status === 413
+              ? "Image is too large for server upload (max ~4MB on live)."
+              : `Upload failed (${res.status})`)
+        );
         setUploading(false);
         return;
       }

@@ -5,6 +5,36 @@ import { saveMediaFile } from "@/lib/media-storage";
 import path from "path";
 import crypto from "crypto";
 
+const ALLOWED_MIME_TO_EXT: Record<string, string> = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+  "image/gif": ".gif",
+  "image/avif": ".avif",
+  "application/pdf": ".pdf",
+  "video/mp4": ".mp4",
+  "video/x-m4v": ".mp4",
+  "video/webm": ".webm",
+  "video/ogg": ".ogg",
+  "video/quicktime": ".mov",
+};
+
+const ALLOWED_EXT_TO_MIME: Record<string, string> = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".avif": "image/avif",
+  ".pdf": "application/pdf",
+  ".mp4": "video/mp4",
+  ".m4v": "video/mp4",
+  ".webm": "video/webm",
+  ".ogg": "video/ogg",
+  ".ogv": "video/ogg",
+  ".mov": "video/quicktime",
+};
+
 export async function POST(request: NextRequest) {
   const admin = await getAdminFromRequest(request);
   if (!admin) {
@@ -19,26 +49,32 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
-    const allowedMimeToExt: Record<string, string> = {
-      "image/jpeg": ".jpg",
-      "image/png": ".png",
-      "image/webp": ".webp",
-      "image/gif": ".gif",
-      "application/pdf": ".pdf",
-    };
-    const safeExt = allowedMimeToExt[file.type];
+    const rawExt = path.extname(file.name).toLowerCase();
+    let effectiveMime = file.type;
+    if (!effectiveMime || effectiveMime === "application/octet-stream") {
+      effectiveMime = ALLOWED_EXT_TO_MIME[rawExt] || "";
+    }
+
+    const safeExt = ALLOWED_MIME_TO_EXT[effectiveMime];
     if (!safeExt) {
       return NextResponse.json(
-        { error: "Invalid file type. Supported types: JPG, PNG, WebP, GIF, PDF." },
+        {
+          error:
+            "Invalid file type. Supported types: JPG, PNG, WebP, GIF, AVIF, PDF, MP4, WebM, OGG, MOV.",
+        },
         { status: 400 }
       );
     }
 
-    // Max 10MB
-    const MAX_SIZE = 10 * 1024 * 1024;
+    const isVideo = effectiveMime.startsWith("video/");
+    const MAX_SIZE = isVideo ? 4 * 1024 * 1024 : 10 * 1024 * 1024;
     if (file.size > MAX_SIZE) {
       return NextResponse.json(
-        { error: "File exceeds 10MB limit. Please upload a smaller file." },
+        {
+          error: isVideo
+            ? "Video exceeds 4MB limit. Please upload a video smaller than 4MB."
+            : "File exceeds 10MB limit. Please upload a smaller file.",
+        },
         { status: 400 }
       );
     }
@@ -46,9 +82,8 @@ export async function POST(request: NextRequest) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    const rawExt = path.extname(file.name).toLowerCase();
     const ext =
-      file.type === "image/jpeg" && (rawExt === ".jpg" || rawExt === ".jpeg")
+      effectiveMime === "image/jpeg" && (rawExt === ".jpg" || rawExt === ".jpeg")
         ? rawExt
         : safeExt;
     const baseName = path
@@ -58,7 +93,7 @@ export async function POST(request: NextRequest) {
     const randomHash = crypto.randomBytes(4).toString("hex");
     const uniqueFileName = `${baseName || "upload"}_${randomHash}${ext}`;
 
-    await saveMediaFile(uniqueFileName, file.type, buffer);
+    await saveMediaFile(uniqueFileName, effectiveMime, buffer);
 
     const publicUrl = `/api/uploads/${uniqueFileName}`;
 
@@ -67,7 +102,7 @@ export async function POST(request: NextRequest) {
       name: file.name,
       url: publicUrl,
       size: file.size,
-      mimeType: file.type,
+      mimeType: effectiveMime,
       uploadedAt: new Date().toISOString(),
     });
 

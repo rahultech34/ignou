@@ -44,7 +44,34 @@ const SAFE_ALLOWED_TAGS = [
   "caption",
   "figure",
   "figcaption",
+  "details",
+  "summary",
+  "video",
+  "source",
+  "iframe",
+  "form",
+  "fieldset",
+  "legend",
+  "label",
+  "input",
+  "textarea",
+  "select",
+  "option",
+  "button",
 ];
+
+const TRUSTED_IFRAME_PREFIXES = [
+  "https://www.youtube.com/embed/",
+  "https://www.youtube-nocookie.com/embed/",
+  "https://player.vimeo.com/video/",
+  "https://docs.google.com/forms/",
+];
+
+export function isTrustedEmbedUrl(rawUrl?: string | null): boolean {
+  const safe = sanitizeSafeUrl(rawUrl);
+  if (!safe) return false;
+  return TRUSTED_IFRAME_PREFIXES.some((prefix) => safe.startsWith(prefix));
+}
 
 const BLOCKED_LINK_DOMAIN_REGEX =
   /^https?:\/\/[^"']*(?:distanceeducationschool\.com|ignou\.ac\.in)/i;
@@ -98,15 +125,112 @@ function buildSanitizerOptions(allowClasses: boolean): sanitizeHtml.IOptions {
   return {
     allowedTags: SAFE_ALLOWED_TAGS,
     allowedAttributes: {
-      ...(allowClasses ? { "*": ["class"] } : {}),
-      a: ["href", "title", "target", "rel"],
-      img: ["src", "alt", "title", "width", "height", "loading"],
-      td: ["colspan", "rowspan"],
-      th: ["colspan", "rowspan", "scope"],
+      ...(allowClasses ? { "*": ["class", "style"] } : {}),
+      a: ["href", "title", "target", "rel", ...(allowClasses ? ["style"] : [])],
+      img: ["src", "alt", "title", "width", "height", "loading", ...(allowClasses ? ["style"] : [])],
+      video: [
+        "src",
+        "controls",
+        "preload",
+        "poster",
+        "width",
+        "height",
+        "playsinline",
+        "muted",
+        "loop",
+        "title",
+        "aria-label",
+        ...(allowClasses ? ["class", "style"] : []),
+      ],
+      source: ["src", "type"],
+      iframe: [
+        "src",
+        "title",
+        "width",
+        "height",
+        "allow",
+        "allowfullscreen",
+        "frameborder",
+        "loading",
+        "referrerpolicy",
+        ...(allowClasses ? ["class", "style"] : []),
+      ],
+      form: ["action", "method", ...(allowClasses ? ["class", "style"] : [])],
+      label: ["for", ...(allowClasses ? ["class", "style"] : [])],
+      input: [
+        "type",
+        "name",
+        "id",
+        "value",
+        "placeholder",
+        "required",
+        "disabled",
+        "readonly",
+        "checked",
+        "min",
+        "max",
+        "minlength",
+        "maxlength",
+        "pattern",
+        "autocomplete",
+        ...(allowClasses ? ["class", "style"] : []),
+      ],
+      textarea: [
+        "name",
+        "id",
+        "rows",
+        "cols",
+        "placeholder",
+        "required",
+        "disabled",
+        "readonly",
+        "maxlength",
+        ...(allowClasses ? ["class", "style"] : []),
+      ],
+      select: [
+        "name",
+        "id",
+        "required",
+        "disabled",
+        ...(allowClasses ? ["class", "style"] : []),
+      ],
+      option: ["value", "selected", "disabled"],
+      button: ["type", "name", "value", "disabled", ...(allowClasses ? ["class", "style"] : [])],
+      td: ["colspan", "rowspan", ...(allowClasses ? ["style"] : [])],
+      th: ["colspan", "rowspan", "scope", ...(allowClasses ? ["style"] : [])],
     },
+    ...(allowClasses
+      ? {
+        allowedStyles: {
+          "*": {
+            color: [/^#[0-9a-fA-F]{3,8}$/, /^rgb\(/, /^rgba\(/],
+            "background-color": [/^#[0-9a-fA-F]{3,8}$/, /^rgb\(/, /^rgba\(/],
+            "text-align": [/^left$/, /^right$/, /^center$/, /^justify$/],
+            "margin": [/^[0-9.\spxem%-]+$/],
+            "margin-top": [/^[0-9.]+(px|em|rem|%)$/],
+            "margin-bottom": [/^[0-9.]+(px|em|rem|%)$/],
+            "padding": [/^[0-9.\spxem%-]+$/],
+            "line-height": [/^[0-9.]+(px|em|rem|%)?$/],
+            "letter-spacing": [/^[0-9.-]+(px|em|rem)?$/],
+            "font-weight": [/^(normal|bold|bolder|lighter|[1-9]00)$/],
+            "font-size": [/^[0-9.]+(px|em|rem|%)$/],
+            "border": [/^[0-9a-zA-Z\s#.,()-]+$/],
+            "border-collapse": [/^collapse$/, /^separate$/],
+            "border-radius": [/^[0-9.\spxem%-]+$/],
+            "width": [/^[0-9.]+(px|em|rem|%)$/],
+            "max-width": [/^[0-9.]+(px|em|rem|%)$/],
+            "height": [/^(auto|[0-9.]+(px|em|rem|%))$/],
+            "aspect-ratio": [/^[0-9.\s/]+$/],
+          },
+        },
+      }
+      : {}),
     allowedSchemes: ["http", "https", "mailto", "tel"],
     allowedSchemesByTag: {
       img: ["http", "https"],
+      video: ["http", "https"],
+      source: ["http", "https"],
+      iframe: ["https"],
     },
     allowProtocolRelative: false,
     disallowedTagsMode: "discard",
@@ -144,6 +268,63 @@ function buildSanitizerOptions(allowClasses: boolean): sanitizeHtml.IOptions {
           },
         };
       },
+      video: (tagName, attribs) => {
+        const nextAttribs: Record<string, string> = { ...attribs };
+        if (attribs.src) {
+          const safeSrc = sanitizeSafeUrl(attribs.src);
+          if (!safeSrc) {
+            delete nextAttribs.src;
+          } else {
+            nextAttribs.src = safeSrc;
+          }
+        }
+        if (attribs.poster) {
+          const safePoster = sanitizeSafeUrl(attribs.poster);
+          if (!safePoster) {
+            delete nextAttribs.poster;
+          } else {
+            nextAttribs.poster = safePoster;
+          }
+        }
+        return { tagName, attribs: nextAttribs };
+      },
+      source: (tagName, attribs) => {
+        const safeSrc = sanitizeSafeUrl(attribs.src);
+        if (!safeSrc) {
+          return { tagName: "span", attribs: {} };
+        }
+        return {
+          tagName,
+          attribs: {
+            ...attribs,
+            src: safeSrc,
+          },
+        };
+      },
+      iframe: (tagName, attribs) => {
+        if (!isTrustedEmbedUrl(attribs.src)) {
+          return { tagName: "span", attribs: {} };
+        }
+        return {
+          tagName,
+          attribs: {
+            ...attribs,
+            src: attribs.src.trim(),
+          },
+        };
+      },
+      form: (tagName, attribs) => {
+        const nextAttribs: Record<string, string> = { ...attribs };
+        if (attribs.action) {
+          const safeAction = sanitizeSafeUrl(attribs.action, { allowHash: true });
+          if (!safeAction) {
+            delete nextAttribs.action;
+          } else {
+            nextAttribs.action = safeAction;
+          }
+        }
+        return { tagName, attribs: nextAttribs };
+      },
     },
   };
 }
@@ -161,6 +342,26 @@ export function sanitizePastedHtml(html: string): string {
   if (!html) return "";
   const sanitized = sanitizeHtml(html, buildSanitizerOptions(false));
   return sanitized.replace(/&nbsp;/g, " ");
+}
+
+export function sanitizeSchemaMarkup(raw?: string | null): string | undefined {
+  if (!raw || !raw.trim()) return undefined;
+  let candidate = raw.trim();
+  const scriptMatch = candidate.match(
+    /^<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>$/i
+  );
+  if (scriptMatch) {
+    candidate = scriptMatch[1].trim();
+  }
+  try {
+    const parsed = JSON.parse(candidate);
+    if (parsed && typeof parsed === "object") {
+      return JSON.stringify(parsed, null, 2);
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
 }
 
 export function sanitizeGuideLinkUrl(url?: string): string {

@@ -21,14 +21,16 @@ import {
   LifeBuoy,
   Globe,
   Layers,
-  Users,
   BarChart3,
   TrendingUp,
+  Newspaper,
 } from "lucide-react";
 
 interface AdminSidebarProps {
   mobileOpen: boolean;
   setMobileOpen: (open: boolean) => void;
+  desktopOpen?: boolean;
+  setDesktopOpen?: (open: boolean) => void;
   adminEmail?: string;
   adminName?: string;
 }
@@ -36,6 +38,8 @@ interface AdminSidebarProps {
 export function AdminSidebar({
   mobileOpen,
   setMobileOpen,
+  desktopOpen = true,
+  setDesktopOpen,
   adminEmail = "admin@edukyu.com",
   adminName = "Edukyu Admin",
 }: AdminSidebarProps) {
@@ -47,6 +51,7 @@ export function AdminSidebar({
   const [mbaExpanded, setMbaExpanded] = useState(pathname.startsWith("/admin/mba-specializations"));
   const [studentZoneExpanded, setStudentZoneExpanded] = useState(pathname.startsWith("/admin/student-zone"));
   const [blogsExpanded, setBlogsExpanded] = useState(pathname.startsWith("/admin/blogs"));
+  const [newsExpanded, setNewsExpanded] = useState(pathname.startsWith("/admin/news"));
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const handleLogout = async () => {
@@ -107,22 +112,26 @@ export function AdminSidebar({
           </div>
         </Link>
 
-        {mobileOpen && (
-          <button
-            onClick={() => setMobileOpen(false)}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 lg:hidden"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => {
+            setMobileOpen(false);
+            setDesktopOpen?.(false);
+          }}
+          aria-label="Close sidebar"
+          title="Close sidebar"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0 transition-colors"
+        >
+          <X className="w-5 h-5" />
+        </button>
       </div>
 
       {/* Navigation List */}
       <div className="flex-1 overflow-y-auto px-3.5 py-4 space-y-4">
-        {/* SECTION: Overview & CRM */}
+        {/* SECTION: Overview */}
         <div className="space-y-1">
           <div className="px-3.5 pb-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
-            Overview & CRM
+            Overview
           </div>
 
           {/* Dashboard */}
@@ -135,23 +144,6 @@ export function AdminSidebar({
               <LayoutDashboard className="w-4 h-4 shrink-0" />
               <span>Dashboard</span>
             </div>
-          </Link>
-
-          {/* Leads CRM */}
-          <Link
-            href="/admin/leads"
-            onClick={() => setMobileOpen(false)}
-            className={navLinkClass(isActive("/admin/leads"))}
-          >
-            <div className="flex items-center gap-3">
-              <Users className="w-4 h-4 shrink-0 text-sky-600" />
-              <span>Admission Leads</span>
-            </div>
-            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-              isActive("/admin/leads") ? "bg-white/20 text-white" : "bg-sky-50 text-[#009FE3]"
-            }`}>
-              CRM
-            </span>
           </Link>
 
           {/* Analytics */}
@@ -412,6 +404,49 @@ export function AdminSidebar({
             )}
           </div>
 
+          {/* News Dropdown */}
+          <div className="space-y-1">
+            <button
+              type="button"
+              onClick={() => setNewsExpanded(!newsExpanded)}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                isActive("/admin/news", false)
+                  ? "text-[#009FE3] bg-[#009FE3]/5"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <Newspaper className="w-4 h-4 shrink-0 text-sky-600" />
+                <span>News</span>
+              </div>
+              <ChevronDown
+                className={`w-4 h-4 transition-transform duration-200 ${
+                  newsExpanded ? "rotate-180 text-[#009FE3]" : ""
+                }`}
+              />
+            </button>
+
+            {newsExpanded && (
+              <div className="pl-6 space-y-1 pt-0.5">
+                <Link
+                  href="/admin/news"
+                  onClick={() => setMobileOpen(false)}
+                  className={subNavLinkClass(pathname === "/admin/news")}
+                >
+                  <span>All News</span>
+                </Link>
+                <Link
+                  href="/admin/news/new"
+                  onClick={() => setMobileOpen(false)}
+                  className={subNavLinkClass(pathname === "/admin/news/new")}
+                >
+                  <PlusCircle className="w-3.5 h-3.5" />
+                  <span>Write New News</span>
+                </Link>
+              </div>
+            )}
+          </div>
+
           {/* Media Library */}
           <Link
             href="/admin/media"
@@ -511,9 +546,11 @@ export function AdminSidebar({
   return (
     <>
       {/* Desktop Persistent Sidebar (1024px+) */}
-      <aside className="hidden lg:block w-64 h-screen sticky top-0 shrink-0 z-30">
-        {sidebarContent}
-      </aside>
+      {desktopOpen && (
+        <aside className="hidden lg:block w-64 h-screen sticky top-0 shrink-0 z-30">
+          {sidebarContent}
+        </aside>
+      )}
 
       {/* Mobile & Tablet Off-canvas Drawer (<1024px) */}
       {mobileOpen && (

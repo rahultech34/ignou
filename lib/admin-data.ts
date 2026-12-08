@@ -12,12 +12,14 @@ import {
   sanitizePublicHtml,
   sanitizeResourceLinkUrl,
   sanitizeSafeUrl,
+  sanitizeSchemaMarkup,
   stripDecorativeIcons,
 } from "./sanitize";
 import { slugify } from "./slug";
 import {
   Program,
   Blog,
+  NewsArticle,
   MbaSpecialization,
   StudentResource,
   HomePageData,
@@ -34,6 +36,7 @@ const DATA_FILE = path.join(DATA_DIR, "admin-store.json");
 interface DataStore {
   programs: Program[];
   blogs: Blog[];
+  news?: NewsArticle[];
   mbaSpecializations?: MbaSpecialization[];
   studentResources: StudentResource[];
   homePage: HomePageData;
@@ -342,6 +345,8 @@ const INITIAL_DATA: DataStore = {
     }
   ],
 
+  news: [],
+
   studentResources: [
     {
       id: "res-hall-ticket",
@@ -526,8 +531,16 @@ function getStore(): DataStore {
     }
     const content = fs.readFileSync(DATA_FILE, "utf8");
     const store = JSON.parse(content) as DataStore;
+    let storeDirty = false;
     if (!store.adminUsers || store.adminUsers.length === 0) {
       store.adminUsers = [...DEFAULT_ADMIN_USERS];
+      storeDirty = true;
+    }
+    if (!Array.isArray(store.news)) {
+      store.news = [...(INITIAL_DATA.news || [])];
+      storeDirty = true;
+    }
+    if (storeDirty) {
       saveStore(store);
     }
     return store;
@@ -570,8 +583,16 @@ let seedPromise: Promise<void> | null = null;
 let firestoreBackoffUntil = 0;
 const FIRESTORE_BACKOFF_MS = 60_000;
 const CACHE_TTL_MS = 30_000;
-const readCache = new Map<string, { data: unknown; expiresAt: number }>();
-const inFlightCache = new Map<string, Promise<unknown>>();
+const globalCacheStore = globalThis as unknown as {
+  __ignouReadCache?: Map<string, { data: unknown; expiresAt: number }>;
+  __ignouInFlightCache?: Map<string, Promise<unknown>>;
+};
+const readCache =
+  globalCacheStore.__ignouReadCache ??
+  (globalCacheStore.__ignouReadCache = new Map<string, { data: unknown; expiresAt: number }>());
+const inFlightCache =
+  globalCacheStore.__ignouInFlightCache ??
+  (globalCacheStore.__ignouInFlightCache = new Map<string, Promise<unknown>>());
 
 function getActiveDb() {
   if (Date.now() < firestoreBackoffUntil) {
@@ -827,6 +848,22 @@ function sanitizeBlog(b: Blog): Blog {
     title: stripDecorativeIcons(b.title),
     excerpt: b.excerpt ? stripDecorativeIcons(b.excerpt) : b.excerpt,
     content: b.content ? sanitizePublicHtml(b.content) : b.content,
+    ...(Array.isArray(b.sections)
+      ? {
+        sections: b.sections.map((s) => ({
+          ...s,
+          content: s.content ? sanitizePublicHtml(s.content) : s.content,
+        })),
+      }
+      : {}),
+    ...(b.customFormHtml ? { customFormHtml: sanitizePublicHtml(b.customFormHtml) } : {}),
+    ...(b.googleFormUrl ? { googleFormUrl: sanitizeSafeUrl(b.googleFormUrl) || "" } : {}),
+    ...(b.headerBgImage ? { headerBgImage: sanitizeSafeUrl(b.headerBgImage) || "" } : {}),
+    ...(b.headerFgImage ? { headerFgImage: sanitizeSafeUrl(b.headerFgImage) || "" } : {}),
+    ...(b.canonicalUrl ? { canonicalUrl: sanitizeSafeUrl(b.canonicalUrl) || "" } : {}),
+    ...(b.redirectUrl
+      ? { redirectUrl: sanitizeSafeUrl(b.redirectUrl, { allowHash: false }) || "" }
+      : {}),
   };
 }
 
@@ -862,51 +899,71 @@ function sortBlogsList(list: Blog[]): Blog[] {
   });
 }
 
-export async function getBlogs(): Promise<Blog[]> {
-  return getCached("blogs:all", async () => {
+async function getArticleCollection(
+  collectionName: "blogs" | "news",
+  cacheKey: string,
+  storeKey: "blogs" | "news"
+): Promise<Blog[]> {
+  return getCached(cacheKey, async () => {
     await ensureFirestoreSeeded();
     const db = getActiveDb();
     if (db) {
       try {
-        const snap = await withTimeout(db.collection("blogs").get(), 2500);
+        const snap = await withTimeout(db.collection(collectionName).get(), 2500);
         if (!snap.empty) {
           const list = snap.docs.map((d: QueryDocumentSnapshot) => sanitizeBlog(d.data() as Blog));
           return sortBlogsList(list);
         }
+        if (collectionName === "news") {
+          return [];
+        }
       } catch (err) {
-        logFirestoreFallback("getBlogs", err);
+        logFirestoreFallback(`get${collectionName}`, err);
       }
     }
 
     const store = getStore();
-    return sortBlogsList(store.blogs.map(sanitizeBlog));
+    const localList = store[storeKey] || [];
+    return sortBlogsList(localList.map(sanitizeBlog));
   });
 }
 
-export async function getBlogById(id: string): Promise<Blog | null> {
+async function getArticleByIdFromCollection(
+  collectionName: "blogs" | "news",
+  storeKey: "blogs" | "news",
+  id: string
+): Promise<Blog | null> {
   await ensureFirestoreSeeded();
   const db = getActiveDb();
   if (db) {
     try {
-      const docSnap = await withTimeout(db.collection("blogs").doc(id).get(), 2500);
+      const docSnap = await withTimeout(db.collection(collectionName).doc(id).get(), 2500);
       if (docSnap.exists) {
         return sanitizeBlog(docSnap.data() as Blog);
       }
       const slugSnap = await withTimeout(
-        db.collection("blogs").where("slug", "==", id).limit(1).get(),
+        db.collection(collectionName).where("slug", "==", id).limit(1).get(),
         2500
       );
       if (!slugSnap.empty) {
         return sanitizeBlog(slugSnap.docs[0].data() as Blog);
       }
     } catch (err) {
-      logFirestoreFallback("getBlogById", err);
+      logFirestoreFallback(`get${collectionName}ById`, err);
     }
   }
 
   const store = getStore();
-  const found = store.blogs.find((b) => b.id === id || b.slug === id);
+  const found = (store[storeKey] || []).find((b) => b.id === id || b.slug === id);
   return found ? sanitizeBlog(found) : null;
+}
+
+export async function getBlogs(): Promise<Blog[]> {
+  return getArticleCollection("blogs", "blogs:all", "blogs");
+}
+
+export async function getBlogById(id: string): Promise<Blog | null> {
+  return getArticleByIdFromCollection("blogs", "blogs", id);
 }
 
 export class BlogValidationError extends Error {
@@ -917,6 +974,8 @@ export class BlogValidationError extends Error {
     this.statusCode = statusCode;
   }
 }
+
+export const NewsValidationError = BlogValidationError;
 
 export async function getBlogBySlug(slug: string): Promise<Blog | null> {
   const all = await getBlogs();
@@ -931,13 +990,61 @@ export async function getBlogBySlug(slug: string): Promise<Blog | null> {
   );
 }
 
-export async function saveBlog(blog: Blog): Promise<Blog> {
-  const cleanTitle = blog.title?.trim() || "";
+async function getCollectionRedirectBySlug(
+  all: Blog[],
+  prefix: "blogs" | "news",
+  slug: string
+): Promise<{ to: string; type: "301" | "302" } | null> {
+  const cleanSlug = slug.toLowerCase().trim().replace(/^\/+|\/+$/g, "");
+  const cleanWithPrefix = `${prefix}/${cleanSlug}`;
+
+  for (const item of all) {
+    if (!Array.isArray(item.urlRedirects)) continue;
+    for (const rule of item.urlRedirects) {
+      const fromNorm = (rule.from || "").toLowerCase().trim().replace(/^\/+|\/+$/g, "");
+      if (!fromNorm || !rule.to?.trim()) continue;
+      if (fromNorm === cleanSlug || fromNorm === cleanWithPrefix) {
+        const rawTo = rule.to.trim();
+        const safeTo = rawTo.startsWith("http")
+          ? sanitizeSafeUrl(rawTo)
+          : rawTo.startsWith("/")
+            ? rawTo
+            : `/${prefix}/${slugify(rawTo)}`;
+        if (safeTo) {
+          return {
+            to: safeTo,
+            type: item.redirectType === "302" ? "302" : "301",
+          };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+export async function getBlogRedirectBySlug(slug: string): Promise<{ to: string; type: "301" | "302" } | null> {
+  const all = await getBlogs();
+  return getCollectionRedirectBySlug(all, "blogs", slug);
+}
+
+async function saveArticleToCollection(
+  article: Blog,
+  options: {
+    collectionName: "blogs" | "news";
+    storeKey: "blogs" | "news";
+    cachePrefix: "blogs:" | "news:";
+    idPrefix: "blog" | "news";
+    entityLabel: "Article" | "News";
+    duplicateLabel: "blog" | "news item";
+    existingList: Blog[];
+  }
+): Promise<Blog> {
+  const cleanTitle = article.title?.trim() || "";
   if (!cleanTitle) {
-    throw new BlogValidationError("Article title is required.", 400);
+    throw new BlogValidationError(`${options.entityLabel} title is required.`, 400);
   }
 
-  const normalizedSlug = slugify(blog.slug || cleanTitle);
+  const normalizedSlug = slugify(article.slug || cleanTitle);
   if (!normalizedSlug) {
     throw new BlogValidationError(
       "A valid URL slug (using letters, numbers, or hyphens) is required.",
@@ -947,37 +1054,102 @@ export async function saveBlog(blog: Blog): Promise<Blog> {
 
   const now = new Date().toISOString();
   const id =
-    blog.id || `blog-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    article.id || `${options.idPrefix}-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
 
-  const existingBlogs = await getBlogs();
-  const existing = existingBlogs.find((b) => b.id === id);
-  const duplicate = existingBlogs.find(
+  const existing = options.existingList.find((b) => b.id === id);
+  const duplicate = options.existingList.find(
     (b) => b.slug.toLowerCase() === normalizedSlug && b.id !== id
   );
   if (duplicate) {
     throw new BlogValidationError(
-      `A blog with the URL slug "${normalizedSlug}" already exists. Please choose a unique slug.`,
+      `A ${options.duplicateLabel} with the URL slug "${normalizedSlug}" already exists. Please choose a unique slug.`,
       409
     );
   }
 
   const normalizedDisplayOrder =
-    blog.displayOrder !== undefined &&
-    blog.displayOrder !== null &&
-    String(blog.displayOrder).trim() !== "" &&
-    Number.isFinite(Number(blog.displayOrder))
-      ? Number(blog.displayOrder)
+    article.displayOrder !== undefined &&
+      article.displayOrder !== null &&
+      String(article.displayOrder).trim() !== "" &&
+      Number.isFinite(Number(article.displayOrder))
+      ? Number(article.displayOrder)
       : undefined;
 
   const toSave: Blog = {
-    ...blog,
+    ...article,
     id,
     title: stripDecorativeIcons(cleanTitle),
     slug: normalizedSlug,
-    excerpt: blog.excerpt ? stripDecorativeIcons(blog.excerpt) : blog.excerpt,
-    content: blog.content ? sanitizePublicHtml(blog.content) : blog.content,
-    coverImage: blog.coverImage ? sanitizeSafeUrl(blog.coverImage) || "" : blog.coverImage,
-    createdAt: blog.createdAt || existing?.createdAt || now,
+    excerpt: article.excerpt ? stripDecorativeIcons(article.excerpt) : article.excerpt,
+    content: article.content ? sanitizePublicHtml(article.content) : article.content,
+    ...(Array.isArray(article.sections)
+      ? {
+        sections: article.sections.map((s) => ({
+          ...s,
+          content: s.content ? sanitizePublicHtml(s.content) : s.content,
+        })),
+      }
+      : {}),
+    coverImage: article.coverImage ? sanitizeSafeUrl(article.coverImage) || "" : article.coverImage,
+    coverImageAlt: article.coverImageAlt?.trim() || "",
+    headerBgImage: article.headerBgImage ? sanitizeSafeUrl(article.headerBgImage) || "" : "",
+    headerBgAlt: article.headerBgAlt?.trim() || "",
+    headerFgImage: article.headerFgImage ? sanitizeSafeUrl(article.headerFgImage) || "" : "",
+    headerFgAlt: article.headerFgAlt?.trim() || "",
+    contentImages: Array.isArray(article.contentImages)
+      ? article.contentImages
+        .map((img) => ({
+          ...(img.id ? { id: img.id } : {}),
+          url: sanitizeSafeUrl(img.url) || "",
+          alt: img.alt?.trim() || "",
+        }))
+        .filter((img) => Boolean(img.url))
+      : [],
+    youtubeVideos: Array.isArray(article.youtubeVideos)
+      ? article.youtubeVideos
+        .map((v) => ({
+          ...(v.id ? { id: v.id } : {}),
+          url: sanitizeSafeUrl(v.url) || "",
+          title: v.title?.trim() || "",
+        }))
+        .filter((v) => Boolean(v.url))
+      : [],
+    uploadedVideos: Array.isArray(article.uploadedVideos)
+      ? article.uploadedVideos
+        .map((v) => ({
+          ...(v.id ? { id: v.id } : {}),
+          url: sanitizeSafeUrl(v.url) || "",
+          alt: v.alt?.trim() || "",
+          ...(v.name ? { name: v.name } : {}),
+          ...(v.mimeType ? { mimeType: v.mimeType } : {}),
+        }))
+        .filter((v) => Boolean(v.url))
+      : [],
+    faqs: Array.isArray(article.faqs)
+      ? article.faqs
+        .map((f) => ({
+          question: f.question?.trim() || "",
+          answer: f.answer?.trim() || "",
+        }))
+        .filter((f) => Boolean(f.question && f.answer))
+      : [],
+    customFormHtml: article.customFormHtml ? sanitizePublicHtml(article.customFormHtml) : "",
+    googleFormUrl: article.googleFormUrl ? sanitizeSafeUrl(article.googleFormUrl) || "" : "",
+    metaKeywords: article.metaKeywords?.trim() || "",
+    canonicalUrl: article.canonicalUrl ? sanitizeSafeUrl(article.canonicalUrl) || "" : "",
+    redirectType:
+      article.redirectType === "301" || article.redirectType === "302" ? article.redirectType : "none",
+    redirectUrl: article.redirectUrl ? sanitizeSafeUrl(article.redirectUrl) || "" : "",
+    urlRedirects: Array.isArray(article.urlRedirects)
+      ? article.urlRedirects
+        .map((r) => ({
+          from: r.from?.trim() || "",
+          to: r.to?.trim() || "",
+        }))
+        .filter((r) => Boolean(r.from && r.to))
+      : [],
+    schemaMarkup: article.schemaMarkup ? sanitizeSchemaMarkup(article.schemaMarkup) || "" : "",
+    createdAt: article.createdAt || existing?.createdAt || now,
     updatedAt: now,
   };
 
@@ -990,49 +1162,125 @@ export async function saveBlog(blog: Blog): Promise<Blog> {
   const db = getDb();
   if (db) {
     try {
-      await withTimeout(db.collection("blogs").doc(id).set(toSave), 4000);
+      await withTimeout(db.collection(options.collectionName).doc(id).set(toSave), 4000);
+      if (options.collectionName === "news") {
+        await db.collection("settings").doc("news_seeded").set({
+          seededAt: now,
+        });
+      }
     } catch (err) {
-      console.error("[admin-data:firestore] saveBlog error:", err);
+      console.error(`[admin-data:firestore] save${options.collectionName} error:`, err);
       throw new Error(
-        "Failed to save blog to Cloud Firestore. Local fallback was skipped to prevent out-of-sync data."
+        `Failed to save ${options.duplicateLabel} to Cloud Firestore. Local fallback was skipped to prevent out-of-sync data.`
       );
     }
   }
 
   const store = getStore();
-  const idx = store.blogs.findIndex((b) => b.id === id);
+  const list = [...(store[options.storeKey] || [])];
+  const idx = list.findIndex((b) => b.id === id);
   if (idx >= 0) {
-    store.blogs[idx] = toSave;
+    list[idx] = toSave;
   } else {
-    store.blogs.unshift(toSave);
+    list.unshift(toSave);
   }
+  store[options.storeKey] = list;
   saveStore(store);
-  invalidateCache("blogs:");
+  invalidateCache(options.cachePrefix);
 
   return toSave;
 }
 
-export async function deleteBlog(id: string): Promise<boolean> {
+async function deleteArticleFromCollection(
+  id: string,
+  collectionName: "blogs" | "news",
+  storeKey: "blogs" | "news",
+  cachePrefix: "blogs:" | "news:"
+): Promise<boolean> {
   let deleted = false;
   const db = getDb();
   if (db) {
     try {
-      await db.collection("blogs").doc(id).delete();
+      await db.collection(collectionName).doc(id).delete();
       deleted = true;
     } catch (err) {
-      console.error("[admin-data:firestore] deleteBlog error:", err);
+      console.error(`[admin-data:firestore] delete${collectionName} error:`, err);
     }
   }
 
   const store = getStore();
-  const initialLen = store.blogs.length;
-  store.blogs = store.blogs.filter((b) => b.id !== id);
-  if (store.blogs.length !== initialLen) {
+  const currentList = store[storeKey] || [];
+  const nextList = currentList.filter((b) => b.id !== id);
+  if (nextList.length !== currentList.length) {
+    store[storeKey] = nextList;
     saveStore(store);
     deleted = true;
   }
-  invalidateCache("blogs:");
+  invalidateCache(cachePrefix);
   return deleted;
+}
+
+export async function saveBlog(blog: Blog): Promise<Blog> {
+  const existingList = await getBlogs();
+  return saveArticleToCollection(blog, {
+    collectionName: "blogs",
+    storeKey: "blogs",
+    cachePrefix: "blogs:",
+    idPrefix: "blog",
+    entityLabel: "Article",
+    duplicateLabel: "blog",
+    existingList,
+  });
+}
+
+export async function deleteBlog(id: string): Promise<boolean> {
+  return deleteArticleFromCollection(id, "blogs", "blogs", "blogs:");
+}
+
+// NEWS CRUD
+export async function getNews(): Promise<NewsArticle[]> {
+  return getArticleCollection("news", "news:all", "news");
+}
+
+export async function getNewsById(id: string): Promise<NewsArticle | null> {
+  return getArticleByIdFromCollection("news", "news", id);
+}
+
+export async function getNewsBySlug(slug: string): Promise<NewsArticle | null> {
+  const all = await getNews();
+  const cleanSlug = slug.toLowerCase().trim();
+
+  return (
+    all.find(
+      (item) =>
+        item.slug.toLowerCase() === cleanSlug ||
+        item.id.toLowerCase() === cleanSlug
+    ) || null
+  );
+}
+
+export async function getNewsRedirectBySlug(
+  slug: string
+): Promise<{ to: string; type: "301" | "302" } | null> {
+  const all = await getNews();
+  return getCollectionRedirectBySlug(all, "news", slug);
+}
+
+export async function saveNews(newsItem: NewsArticle): Promise<NewsArticle> {
+  const existingList = await getNews();
+  return saveArticleToCollection(newsItem, {
+    collectionName: "news",
+    storeKey: "news",
+    cachePrefix: "news:",
+    idPrefix: "news",
+    entityLabel: "News",
+    duplicateLabel: "news item",
+    existingList,
+  });
+}
+
+export async function deleteNews(id: string): Promise<boolean> {
+  return deleteArticleFromCollection(id, "news", "news", "news:");
 }
 
 // MBA SPECIALIZATIONS CRUD
@@ -1326,9 +1574,10 @@ export async function saveSiteSettings(data: Partial<SiteSettings>): Promise<Sit
 
 // DASHBOARD STATS
 export async function getDashboardStats(): Promise<DashboardStats> {
-  const [programs, blogs, resources, media, leads] = await Promise.all([
+  const [programs, blogs, news, resources, media, leads] = await Promise.all([
     getPrograms(),
     getBlogs(),
+    getNews(),
     getStudentResources(),
     getMediaList(),
     getLeads({ limit: 250 }),
@@ -1338,6 +1587,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
   const totalPg = programs.filter((p) => p.type === "pg").length;
   const totalMba = programs.filter((p) => p.type === "mba").length;
   const totalBlogs = blogs.length;
+  const totalNews = news.length;
   const totalStudentResources = resources.length;
   const totalMedia = media.length;
 
@@ -1374,6 +1624,17 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     });
   });
 
+  news.slice(0, 3).forEach((n) => {
+    activityList.push({
+      id: n.id,
+      type: "news",
+      title: n.title,
+      href: `/admin/news/${n.id}`,
+      status: n.status,
+      updatedAt: n.updatedAt,
+    });
+  });
+
   resources.slice(0, 2).forEach((r) => {
     activityList.push({
       id: r.id,
@@ -1394,6 +1655,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     totalPg,
     totalMba,
     totalBlogs,
+    totalNews,
     totalStudentResources,
     totalMedia,
     totalLeads,

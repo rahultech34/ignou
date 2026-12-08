@@ -265,6 +265,11 @@ export default function Footer({ settings }: FooterProps) {
                 </Link>
               </li>
               <li>
+                <Link href="/news" className="hover:text-white transition-colors block truncate">
+                  IGNOU News
+                </Link>
+              </li>
+              <li>
                 <a href="#disclaimer" className="hover:text-white transition-colors block truncate">
                   Disclaimer Policy
                 </a>

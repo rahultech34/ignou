@@ -700,6 +700,14 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
               >
                 Blogs
               </Link>
+
+              {/* 6. News */}
+              <Link
+                href="/news"
+                className="px-2 xl:px-3 py-2 text-[13px] xl:text-[14px] font-semibold text-slate-800 hover:text-[#009FE3] hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+              >
+                News
+              </Link>
             </nav>
 
             {/* RIGHT ACTION BUTTON (COMPARE UNIVERSITIES & MOBILE TRIGGER - ONE LINE) */}
@@ -913,6 +921,17 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
                     className="block py-2 text-base font-bold text-slate-900 hover:text-sky-600"
                   >
                     Blogs &amp; Admission Guides
+                  </Link>
+                </div>
+
+                {/* News Link */}
+                <div className="pt-2">
+                  <Link
+                    href="/news"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block py-2 text-base font-bold text-slate-900 hover:text-sky-600"
+                  >
+                    News &amp; Updates
                   </Link>
                 </div>
               </div>
