@@ -12,6 +12,7 @@ import {
   sanitizePublicHtml,
   sanitizeResourceLinkUrl,
   sanitizeSafeUrl,
+  sanitizeSchemaMarkup,
   stripDecorativeIcons,
 } from "./sanitize";
 import { slugify } from "./slug";
@@ -835,6 +836,14 @@ function sanitizeBlog(b: Blog): Blog {
           })),
         }
       : {}),
+    ...(b.customFormHtml ? { customFormHtml: sanitizePublicHtml(b.customFormHtml) } : {}),
+    ...(b.googleFormUrl ? { googleFormUrl: sanitizeSafeUrl(b.googleFormUrl) || "" } : {}),
+    ...(b.headerBgImage ? { headerBgImage: sanitizeSafeUrl(b.headerBgImage) || "" } : {}),
+    ...(b.headerFgImage ? { headerFgImage: sanitizeSafeUrl(b.headerFgImage) || "" } : {}),
+    ...(b.canonicalUrl ? { canonicalUrl: sanitizeSafeUrl(b.canonicalUrl) || "" } : {}),
+    ...(b.redirectUrl
+      ? { redirectUrl: sanitizeSafeUrl(b.redirectUrl, { allowHash: false }) || "" }
+      : {}),
   };
 }
 
@@ -939,6 +948,35 @@ export async function getBlogBySlug(slug: string): Promise<Blog | null> {
   );
 }
 
+export async function getBlogRedirectBySlug(slug: string): Promise<{ to: string; type: "301" | "302" } | null> {
+  const all = await getBlogs();
+  const cleanSlug = slug.toLowerCase().trim().replace(/^\/+|\/+$/g, "");
+  const cleanWithBlogs = `blogs/${cleanSlug}`;
+
+  for (const blog of all) {
+    if (!Array.isArray(blog.urlRedirects)) continue;
+    for (const rule of blog.urlRedirects) {
+      const fromNorm = (rule.from || "").toLowerCase().trim().replace(/^\/+|\/+$/g, "");
+      if (!fromNorm || !rule.to?.trim()) continue;
+      if (fromNorm === cleanSlug || fromNorm === cleanWithBlogs) {
+        const rawTo = rule.to.trim();
+        const safeTo = rawTo.startsWith("http")
+          ? sanitizeSafeUrl(rawTo)
+          : rawTo.startsWith("/")
+            ? rawTo
+            : `/blogs/${slugify(rawTo)}`;
+        if (safeTo) {
+          return {
+            to: safeTo,
+            type: blog.redirectType === "302" ? "302" : "301",
+          };
+        }
+      }
+    }
+  }
+  return null;
+}
+
 export async function saveBlog(blog: Blog): Promise<Blog> {
   const cleanTitle = blog.title?.trim() || "";
   if (!cleanTitle) {
@@ -993,6 +1031,64 @@ export async function saveBlog(blog: Blog): Promise<Blog> {
         }
       : {}),
     coverImage: blog.coverImage ? sanitizeSafeUrl(blog.coverImage) || "" : blog.coverImage,
+    coverImageAlt: blog.coverImageAlt?.trim() || "",
+    headerBgImage: blog.headerBgImage ? sanitizeSafeUrl(blog.headerBgImage) || "" : "",
+    headerBgAlt: blog.headerBgAlt?.trim() || "",
+    headerFgImage: blog.headerFgImage ? sanitizeSafeUrl(blog.headerFgImage) || "" : "",
+    headerFgAlt: blog.headerFgAlt?.trim() || "",
+    contentImages: Array.isArray(blog.contentImages)
+      ? blog.contentImages
+          .map((img) => ({
+            ...(img.id ? { id: img.id } : {}),
+            url: sanitizeSafeUrl(img.url) || "",
+            alt: img.alt?.trim() || "",
+          }))
+          .filter((img) => Boolean(img.url))
+      : [],
+    youtubeVideos: Array.isArray(blog.youtubeVideos)
+      ? blog.youtubeVideos
+          .map((v) => ({
+            ...(v.id ? { id: v.id } : {}),
+            url: sanitizeSafeUrl(v.url) || "",
+            title: v.title?.trim() || "",
+          }))
+          .filter((v) => Boolean(v.url))
+      : [],
+    uploadedVideos: Array.isArray(blog.uploadedVideos)
+      ? blog.uploadedVideos
+          .map((v) => ({
+            ...(v.id ? { id: v.id } : {}),
+            url: sanitizeSafeUrl(v.url) || "",
+            alt: v.alt?.trim() || "",
+            ...(v.name ? { name: v.name } : {}),
+            ...(v.mimeType ? { mimeType: v.mimeType } : {}),
+          }))
+          .filter((v) => Boolean(v.url))
+      : [],
+    faqs: Array.isArray(blog.faqs)
+      ? blog.faqs
+          .map((f) => ({
+            question: f.question?.trim() || "",
+            answer: f.answer?.trim() || "",
+          }))
+          .filter((f) => Boolean(f.question && f.answer))
+      : [],
+    customFormHtml: blog.customFormHtml ? sanitizePublicHtml(blog.customFormHtml) : "",
+    googleFormUrl: blog.googleFormUrl ? sanitizeSafeUrl(blog.googleFormUrl) || "" : "",
+    metaKeywords: blog.metaKeywords?.trim() || "",
+    canonicalUrl: blog.canonicalUrl ? sanitizeSafeUrl(blog.canonicalUrl) || "" : "",
+    redirectType:
+      blog.redirectType === "301" || blog.redirectType === "302" ? blog.redirectType : "none",
+    redirectUrl: blog.redirectUrl ? sanitizeSafeUrl(blog.redirectUrl) || "" : "",
+    urlRedirects: Array.isArray(blog.urlRedirects)
+      ? blog.urlRedirects
+          .map((r) => ({
+            from: r.from?.trim() || "",
+            to: r.to?.trim() || "",
+          }))
+          .filter((r) => Boolean(r.from && r.to))
+      : [],
+    schemaMarkup: blog.schemaMarkup ? sanitizeSchemaMarkup(blog.schemaMarkup) || "" : "",
     createdAt: blog.createdAt || existing?.createdAt || now,
     updatedAt: now,
   };

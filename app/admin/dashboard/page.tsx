@@ -95,17 +95,14 @@ export default function AdminDashboardPage() {
       adminName={admin.name}
     >
       <div className="space-y-8">
-        {/* Welcome Banner */}
-        <div className="bg-gradient-to-r from-[#0b2545] via-[#00609C] to-[#009FE3] rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
-          <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-white/5 transform skew-x-12 pointer-events-none" />
-          <div className="relative z-10 max-w-2xl space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Welcome back, {admin.name}
-            </h2>
-            <p className="text-xs sm:text-sm text-sky-100 leading-relaxed">
-              Monitor website performance, update course fees & syllabus, and manage portal content.
-            </p>
-          </div>
+        {/* Welcome Header */}
+        <div className="max-w-2xl space-y-1.5">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Welcome back, {admin.name}
+          </h2>
+          <p className="text-xs sm:text-sm leading-relaxed">
+            Monitor website performance, update course fees & syllabus, and manage portal content.
+          </p>
         </div>
 
         {/* Primary KPI Metrics: Catalog + Content */}

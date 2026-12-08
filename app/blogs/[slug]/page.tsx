@@ -1,18 +1,24 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { getBlogBySlug, getBlogs, getSiteSettings, getMbaSpecializationBySlug } from "@/lib/admin-data";
+import { getBlogBySlug, getBlogRedirectBySlug, getBlogs, getSiteSettings, getMbaSpecializationBySlug } from "@/lib/admin-data";
 import { getCurrentAdmin } from "@/lib/auth";
-import { sanitizePublicHtml } from "@/lib/sanitize";
+import { sanitizePublicHtml, sanitizeSafeUrl, sanitizeSchemaMarkup } from "@/lib/sanitize";
+import {
+  inferVideoMimeType,
+  normalizeGoogleFormEmbedUrl,
+  toYouTubeEmbedUrl,
+} from "@/lib/blog-media";
 import {
   Calendar,
   Clock,
   ArrowRight,
   Phone,
   Tag,
+  HelpCircle,
 } from "lucide-react";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
@@ -54,6 +60,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const siteUrl =
     process.env.NEXT_PUBLIC_SITE_URL || "https://ignouadmission.edukyu.com";
 
+  const keywordList = [
+    ...(blog.metaKeywords
+      ? blog.metaKeywords
+          .split(",")
+          .map((k) => k.trim())
+          .filter(Boolean)
+      : []),
+    ...(blog.tags || []),
+  ];
+
   return {
     title:
       blog.metaTitle ||
@@ -63,13 +79,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       blog.excerpt ||
       "Read verified IGNOU admission guides, assignment submission steps, and syllabus updates.",
     alternates: {
-      canonical: `${siteUrl}/blogs/${blog.slug}`,
+      canonical: sanitizeSafeUrl(blog.canonicalUrl) || `${siteUrl}/blogs/${blog.slug}`,
     },
     robots:
       blog.status === "draft" ? { index: false, follow: false } : undefined,
     keywords:
-      blog.tags && blog.tags.length > 0
-        ? blog.tags
+      keywordList.length > 0
+        ? Array.from(new Set(keywordList))
         : ["IGNOU Admission", "IGNOU Assignment", "IGNOU TEE Exam", "IGNOU Guide"],
     openGraph: {
       title: blog.metaTitle || blog.title,
@@ -90,9 +106,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function BlogPostPage({ params }: Props) {
+export default async function BlogPostPage({ params, searchParams }: Props) {
   await connection();
   const { slug } = await params;
+  const resolvedSearchParams = searchParams ? await searchParams : undefined;
+  const isPreviewQuery = resolvedSearchParams?.preview === "1";
+
   const [blog, allBlogs, siteSettings] = await Promise.all([
     getBlogBySlug(slug),
     getBlogs(),
@@ -100,6 +119,13 @@ export default async function BlogPostPage({ params }: Props) {
   ]);
 
   if (!blog) {
+    const redirectRule = await getBlogRedirectBySlug(slug);
+    if (redirectRule) {
+      if (redirectRule.type === "302") {
+        redirect(redirectRule.to);
+      }
+      permanentRedirect(redirectRule.to);
+    }
     const mba = await getMbaSpecializationBySlug(slug);
     if (mba) {
       redirect(`/mba-specializations/${mba.slug}`);
@@ -111,6 +137,18 @@ export default async function BlogPostPage({ params }: Props) {
     const admin = await getCurrentAdmin();
     if (!admin) {
       notFound();
+    }
+  } else if (
+    !isPreviewQuery &&
+    (blog.redirectType === "301" || blog.redirectType === "302") &&
+    blog.redirectUrl
+  ) {
+    const safeRedirectTarget = sanitizeSafeUrl(blog.redirectUrl);
+    if (safeRedirectTarget) {
+      if (blog.redirectType === "301") {
+        permanentRedirect(safeRedirectTarget);
+      }
+      redirect(safeRedirectTarget);
     }
   }
 
@@ -157,6 +195,35 @@ export default async function BlogPostPage({ params }: Props) {
     keywords: blog.tags && blog.tags.length > 0 ? blog.tags.join(", ") : undefined,
   };
 
+  const customSchemaJson = sanitizeSchemaMarkup(blog.schemaMarkup);
+  const validFaqs = (blog.faqs || []).filter((f) => f.question?.trim() && f.answer?.trim());
+  const faqJsonLd =
+    validFaqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: validFaqs.map((f) => ({
+            "@type": "Question",
+            name: f.question.trim(),
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: f.answer.trim(),
+            },
+          })),
+        }
+      : null;
+
+  const extraYoutubeVideos = (blog.youtubeVideos || []).filter((v) => {
+    const embed = toYouTubeEmbedUrl(v.url);
+    return embed && !blog.content.includes(embed);
+  });
+  const extraUploadedVideos = (blog.uploadedVideos || []).filter(
+    (v) => v.url && !blog.content.includes(v.url)
+  );
+  const googleFormEmbed = blog.googleFormUrl
+    ? normalizeGoogleFormEmbedUrl(blog.googleFormUrl)
+    : null;
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-sky-500 selection:text-white">
       <script
@@ -165,6 +232,22 @@ export default async function BlogPostPage({ params }: Props) {
           __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c"),
         }}
       />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
+      {customSchemaJson && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: customSchemaJson.replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
       <Navbar settings={siteSettings} />
 
       <main className="flex-1 flex flex-col">
@@ -225,12 +308,37 @@ export default async function BlogPostPage({ params }: Props) {
                   </div>
                 </div>
 
+                {/* Header Background & Foreground Images */}
+                {(blog.headerBgImage || blog.headerFgImage) && (
+                  <div className="relative aspect-video w-full rounded-2xl overflow-hidden bg-slate-900 border border-slate-100 shadow-xs flex items-center justify-center">
+                    {blog.headerBgImage && (
+                      <Image
+                        src={blog.headerBgImage}
+                        alt={blog.headerBgAlt || blog.title}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 66vw"
+                        className="object-cover"
+                      />
+                    )}
+                    {blog.headerFgImage && (
+                      <div className="relative z-10 max-w-[65%] max-h-[75%] p-4">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={blog.headerFgImage}
+                          alt={blog.headerFgAlt || blog.title}
+                          className="max-h-64 w-auto rounded-xl shadow-2xl object-contain"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {/* Featured / Cover Image */}
                 {blog.coverImage && (
                   <div className="relative aspect-video w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-100 shadow-xs">
                     <Image
                       src={blog.coverImage}
-                      alt={blog.title}
+                      alt={blog.coverImageAlt || blog.title}
                       fill
                       sizes="(max-width: 1024px) 100vw, 66vw"
                       priority
@@ -247,7 +355,7 @@ export default async function BlogPostPage({ params }: Props) {
                 )}
 
                 {/* Rich Article Body Content */}
-                <div className="prose prose-slate max-w-none overflow-x-hidden prose-headings:text-slate-900 prose-headings:font-bold prose-h2:text-xl sm:prose-h2:text-2xl prose-h2:mt-8 prose-h2:mb-3 prose-p:text-slate-700 prose-p:leading-relaxed prose-p:text-sm sm:prose-p:text-base prose-li:text-slate-700 prose-a:text-[#009FE3] prose-a:font-semibold hover:prose-a:underline [&_table]:block [&_table]:overflow-x-auto [&_img]:max-w-full [&_img]:h-auto">
+                <div className="prose prose-slate max-w-none overflow-x-hidden prose-headings:text-slate-900 prose-headings:font-bold prose-h2:text-xl sm:prose-h2:text-2xl prose-h2:mt-8 prose-h2:mb-3 prose-p:text-slate-700 prose-p:leading-relaxed prose-p:text-sm sm:prose-p:text-base prose-li:text-slate-700 prose-a:text-[#009FE3] prose-a:font-semibold hover:prose-a:underline [&_table]:block [&_table]:overflow-x-auto [&_img]:max-w-full [&_img]:h-auto [&_video]:w-full [&_video]:max-w-full [&_video]:rounded-2xl [&_iframe]:w-full [&_iframe]:aspect-video [&_iframe]:rounded-2xl">
                   {blog.content.includes("<") && blog.content.includes(">") ? (
                     <div dangerouslySetInnerHTML={{ __html: sanitizePublicHtml(blog.content) }} />
                   ) : (
@@ -256,6 +364,107 @@ export default async function BlogPostPage({ params }: Props) {
                     </div>
                   )}
                 </div>
+
+                {/* Extra Videos (YouTube & Uploaded) */}
+                {(extraYoutubeVideos.length > 0 || extraUploadedVideos.length > 0) && (
+                  <div className="space-y-4 pt-6 border-t border-slate-100">
+                    <h2 className="text-xl font-extrabold text-slate-900">Videos</h2>
+                    <div className="space-y-5">
+                      {extraYoutubeVideos.map((video, idx) => {
+                        const embed = toYouTubeEmbedUrl(video.url);
+                        if (!embed) return null;
+                        return (
+                          <div key={video.id || idx} className="space-y-2">
+                            {video.title && (
+                              <h3 className="text-sm font-bold text-slate-800">{video.title}</h3>
+                            )}
+                            <div className="aspect-video w-full rounded-2xl overflow-hidden border border-slate-200 bg-black">
+                              <iframe
+                                src={embed}
+                                title={video.title || `${blog.title} Video ${idx + 1}`}
+                                className="w-full h-full"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowFullScreen
+                                loading="lazy"
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                      {extraUploadedVideos.map((video, idx) => (
+                        <figure key={video.id || idx} className="space-y-1.5">
+                          <video
+                            controls
+                            preload="metadata"
+                            playsInline
+                            aria-label={video.alt || `${blog.title} Video ${idx + 1}`}
+                            className="w-full rounded-2xl border border-slate-200 bg-black"
+                          >
+                            <source
+                              src={video.url}
+                              type={inferVideoMimeType(video.url, video.mimeType)}
+                            />
+                          </video>
+                          {video.alt && (
+                            <figcaption className="text-xs text-slate-500">
+                              {video.alt}
+                            </figcaption>
+                          )}
+                        </figure>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* FAQ Section */}
+                {validFaqs.length > 0 && !blog.content.includes('data-blog-faq="true"') && (
+                  <div className="space-y-4 pt-6 border-t border-slate-100">
+                    <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                      <HelpCircle className="w-5 h-5 text-[#009FE3]" />
+                      <span>Frequently Asked Questions</span>
+                    </h2>
+                    <div className="space-y-3">
+                      {validFaqs.map((faq, idx) => (
+                        <details
+                          key={idx}
+                          className="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4 open:bg-white open:shadow-xs transition-all"
+                        >
+                          <summary className="cursor-pointer font-bold text-sm sm:text-base text-slate-900 list-none flex items-center justify-between gap-3">
+                            <span>{faq.question}</span>
+                            <span className="text-[#009FE3] text-lg font-bold group-open:rotate-45 transition-transform">
+                              +
+                            </span>
+                          </summary>
+                          <p className="mt-2.5 text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+                            {faq.answer}
+                          </p>
+                        </details>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Embedded Google Form */}
+                {googleFormEmbed && !blog.content.includes(googleFormEmbed) && (
+                  <div className="pt-6 border-t border-slate-100">
+                    <iframe
+                      src={googleFormEmbed}
+                      title="Registration Form"
+                      className="w-full h-[540px] rounded-2xl border border-slate-200"
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+
+                {/* Custom Form HTML */}
+                {blog.customFormHtml?.trim() && !blog.content.includes("<form") && (
+                  <div
+                    className="pt-6 border-t border-slate-100 prose prose-slate max-w-none"
+                    dangerouslySetInnerHTML={{
+                      __html: sanitizePublicHtml(blog.customFormHtml),
+                    }}
+                  />
+                )}
 
                 {/* Article Tags */}
                 {blog.tags && blog.tags.length > 0 && (

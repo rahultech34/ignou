@@ -22,6 +22,8 @@ import {
   Link as LinkIcon,
   Unlink,
   Image as ImageIcon,
+  Video as VideoIcon,
+  UploadCloud,
   Table as TableIcon,
   Palette,
   Undo2,
@@ -30,7 +32,17 @@ import {
   Eye,
 } from "lucide-react";
 import { sanitizePastedHtml, sanitizeSafeUrl } from "@/lib/sanitize";
-import { MediaLibraryModal } from "./MediaLibraryModal";
+import {
+  ALLOWED_IMAGE_ACCEPT,
+  MediaLibraryModal,
+  validateImageFile,
+} from "./MediaLibraryModal";
+import {
+  ALLOWED_VIDEO_ACCEPT,
+  inferVideoMimeType,
+  toYouTubeEmbedUrl,
+  validateVideoFile,
+} from "@/lib/blog-media";
 
 interface RichTextEditorProps {
   value: string;
@@ -99,7 +111,19 @@ export function RichTextEditor({
   const [imageUrl, setImageUrl] = useState("");
   const [imageAlt, setImageAlt] = useState("");
   const [imageError, setImageError] = useState<string | null>(null);
+  const [imageUploading, setImageUploading] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
+
+  // Video Modal
+  const [videoModalOpen, setVideoModalOpen] = useState(false);
+  const [videoTab, setVideoTab] = useState<"youtube" | "upload">("youtube");
+  const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [youtubeTitle, setYoutubeTitle] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
+  const [videoAlt, setVideoAlt] = useState("");
+  const [videoMime, setVideoMime] = useState("");
+  const [videoUploading, setVideoUploading] = useState(false);
+  const [videoError, setVideoError] = useState<string | null>(null);
 
   // Table Modal
   const [tableModalOpen, setTableModalOpen] = useState(false);
@@ -1028,6 +1052,141 @@ export function RichTextEditor({
     }
   };
 
+  const handleUploadInlineImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const validationError = validateImageFile(file);
+    if (validationError) {
+      setImageError(validationError);
+      return;
+    }
+    setImageError(null);
+    setImageUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.url) {
+        setImageError(
+          data?.error ||
+            (res.status === 413
+              ? "Image exceeds server limit (max ~4MB on live)."
+              : `Upload failed (${res.status}).`)
+        );
+        setImageUploading(false);
+        return;
+      }
+      setImageUrl(data.url);
+      if (!imageAlt.trim()) {
+        setImageAlt(file.name.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " "));
+      }
+    } catch (err: unknown) {
+      setImageError(err instanceof Error ? err.message : "Image upload failed.");
+    } finally {
+      setImageUploading(false);
+    }
+  };
+
+  const openVideoModal = () => {
+    const container = getActiveContainer();
+    container?.focus();
+    try {
+      const sel = window.getSelection();
+      savedRangeRef.current =
+        sel && sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
+    } catch {
+      savedRangeRef.current = null;
+    }
+    setVideoTab("youtube");
+    setYoutubeUrl("");
+    setYoutubeTitle("");
+    setVideoUrl("");
+    setVideoAlt("");
+    setVideoMime("");
+    setVideoError(null);
+    setVideoModalOpen(true);
+  };
+
+  const handleUploadInlineVideo = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const validationError = validateVideoFile(file);
+    if (validationError) {
+      setVideoError(validationError);
+      return;
+    }
+    setVideoError(null);
+    setVideoUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.url) {
+        setVideoError(
+          data?.error ||
+            (res.status === 413
+              ? "Video exceeds server limit (max 4MB)."
+              : `Video upload failed (${res.status}).`)
+        );
+        setVideoUploading(false);
+        return;
+      }
+      setVideoUrl(data.url);
+      setVideoMime(file.type || inferVideoMimeType(data.url));
+      if (!videoAlt.trim()) {
+        setVideoAlt(file.name.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " "));
+      }
+    } catch (err: unknown) {
+      setVideoError(err instanceof Error ? err.message : "Video upload failed.");
+    } finally {
+      setVideoUploading(false);
+    }
+  };
+
+  const handleInsertVideo = () => {
+    if (videoTab === "youtube") {
+      const embedUrl = toYouTubeEmbedUrl(youtubeUrl);
+      if (!embedUrl) {
+        setVideoError("Enter a valid YouTube URL (youtube.com/watch?v=... or youtu.be/...).");
+        return;
+      }
+      const safeTitle = (youtubeTitle.trim() || "YouTube Video")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;");
+      const html = `<div style="margin: 16px 0;"><iframe src="${embedUrl}" title="${safeTitle}" style="width: 100%; aspect-ratio: 16/9; border-radius: 12px; border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+      insertHtmlAtSelection(html, savedRangeRef.current);
+      savedRangeRef.current = null;
+      setVideoModalOpen(false);
+      return;
+    }
+
+    const safeVideoSrc = sanitizeSafeUrl(videoUrl);
+    if (!safeVideoSrc) {
+      setVideoError("Upload a video or paste a valid https:// or /api/uploads/... video URL.");
+      return;
+    }
+    if (!videoAlt.trim()) {
+      setVideoError("Alternative text is required for uploaded videos.");
+      return;
+    }
+    const mime = inferVideoMimeType(safeVideoSrc, videoMime);
+    const safeAlt = videoAlt.trim().replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    const html = `<figure style="margin: 16px 0;"><video controls preload="metadata" playsinline aria-label="${safeAlt}" style="width: 100%; max-width: 100%; border-radius: 12px;"><source src="${safeVideoSrc}" type="${mime}" /></video><figcaption style="font-size: 12px; color: #64748b; margin-top: 6px;">${safeAlt}</figcaption></figure>`;
+    insertHtmlAtSelection(html, savedRangeRef.current);
+    savedRangeRef.current = null;
+    setVideoModalOpen(false);
+  };
+
   const openTableModal = () => {
     try {
       const sel = window.getSelection();
@@ -1419,6 +1578,14 @@ export function RichTextEditor({
           </button>
           <button
             type="button"
+            onClick={openVideoModal}
+            title="Insert Video (YouTube or Upload)"
+            className="p-2 text-slate-700 hover:bg-slate-100 rounded transition-colors cursor-pointer"
+          >
+            <VideoIcon className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
             onClick={openTableModal}
             title="Insert Table"
             className="p-2 text-slate-700 hover:bg-slate-100 rounded transition-colors cursor-pointer"
@@ -1562,7 +1729,7 @@ export function RichTextEditor({
               onBlur={handleEditorInput}
               style={{ lineHeight: "1.6", fontSize: "16px" }}
               data-placeholder={placeholder}
-              className="p-4 min-h-[400px] focus:outline-none prose prose-slate max-w-none text-slate-900 prose-headings:text-slate-900 prose-headings:font-bold prose-h1:text-3xl prose-h2:text-2xl prose-h3:text-xl prose-h4:text-lg prose-h5:text-base prose-h6:text-sm empty:before:content-[attr(data-placeholder)] empty:before:text-slate-400 empty:before:pointer-events-none [&_img]:rounded-lg [&_img]:max-w-full [&_img]:h-auto [&_img]:my-2 [&_a]:text-[#009FE3] [&_a]:underline [&_pre]:bg-slate-100 [&_pre]:rounded-md [&_pre]:p-3 [&_pre]:my-2 [&_pre]:overflow-x-auto [&_code]:bg-slate-100 [&_code]:rounded [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono"
+              className="p-4 min-h-[400px] focus:outline-none prose prose-slate max-w-none text-slate-900 prose-headings:text-slate-900 prose-headings:font-bold prose-h1:text-3xl prose-h2:text-2xl prose-h3:text-xl prose-h4:text-lg prose-h5:text-base prose-h6:text-sm empty:before:content-[attr(data-placeholder)] empty:before:text-slate-400 empty:before:pointer-events-none [&_img]:rounded-lg [&_img]:max-w-full [&_img]:h-auto [&_img]:my-2 [&_video]:rounded-lg [&_video]:max-w-full [&_video]:my-2 [&_iframe]:w-full [&_iframe]:aspect-video [&_iframe]:rounded-lg [&_iframe]:my-2 [&_a]:text-[#009FE3] [&_a]:underline [&_pre]:bg-slate-100 [&_pre]:rounded-md [&_pre]:p-3 [&_pre]:my-2 [&_pre]:overflow-x-auto [&_code]:bg-slate-100 [&_code]:rounded [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono"
             />
           </div>
         )}
@@ -1590,7 +1757,7 @@ export function RichTextEditor({
               onBlur={handlePreviewInput}
               style={{ lineHeight: "1.6", fontSize: "16px" }}
               data-placeholder={placeholder}
-              className="p-4 min-h-[400px] focus:outline-none prose prose-slate max-w-none text-slate-900 empty:before:content-[attr(data-placeholder)] empty:before:text-slate-400 empty:before:pointer-events-none prose-headings:text-slate-900 prose-headings:font-bold prose-h1:text-3xl prose-h2:text-2xl prose-h3:text-xl prose-h4:text-lg prose-h5:text-base prose-h6:text-sm prose-p:text-slate-700 prose-a:text-[#009FE3] prose-a:underline [&_img]:rounded-lg [&_img]:max-w-full [&_img]:h-auto [&_img]:my-2 [&_pre]:bg-slate-100 [&_pre]:rounded-md [&_pre]:p-3 [&_pre]:my-2 [&_pre]:overflow-x-auto [&_code]:bg-slate-100 [&_code]:rounded [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono"
+              className="p-4 min-h-[400px] focus:outline-none prose prose-slate max-w-none text-slate-900 empty:before:content-[attr(data-placeholder)] empty:before:text-slate-400 empty:before:pointer-events-none prose-headings:text-slate-900 prose-headings:font-bold prose-h1:text-3xl prose-h2:text-2xl prose-h3:text-xl prose-h4:text-lg prose-h5:text-base prose-h6:text-sm prose-p:text-slate-700 prose-a:text-[#009FE3] prose-a:underline [&_img]:rounded-lg [&_img]:max-w-full [&_img]:h-auto [&_img]:my-2 [&_video]:rounded-lg [&_video]:max-w-full [&_video]:my-2 [&_iframe]:w-full [&_iframe]:aspect-video [&_iframe]:rounded-lg [&_iframe]:my-2 [&_pre]:bg-slate-100 [&_pre]:rounded-md [&_pre]:p-3 [&_pre]:my-2 [&_pre]:overflow-x-auto [&_code]:bg-slate-100 [&_code]:rounded [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono"
             />
           </div>
         )}
@@ -1690,18 +1857,31 @@ export function RichTextEditor({
             <h3 className="text-lg font-semibold text-slate-900 mb-4">Insert Image</h3>
             <div className="space-y-4">
               <div>
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center justify-between mb-1 gap-2">
                   <label className="block text-sm font-medium text-slate-700">Image URL</label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setImageModalOpen(false);
-                      setMediaOpen(true);
-                    }}
-                    className="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer"
-                  >
-                    Browse Media Library
-                  </button>
+                  <div className="flex items-center gap-2.5">
+                    <label className="text-xs font-semibold text-[#009FE3] hover:underline cursor-pointer inline-flex items-center gap-1">
+                      <UploadCloud className="w-3.5 h-3.5" />
+                      <span>{imageUploading ? "Uploading..." : "Upload File"}</span>
+                      <input
+                        type="file"
+                        accept={ALLOWED_IMAGE_ACCEPT}
+                        disabled={imageUploading}
+                        onChange={handleUploadInlineImage}
+                        className="hidden"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setImageModalOpen(false);
+                        setMediaOpen(true);
+                      }}
+                      className="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer"
+                    >
+                      Media Library
+                    </button>
+                  </div>
                 </div>
                 <input
                   type="url"
@@ -1710,7 +1890,7 @@ export function RichTextEditor({
                     setImageUrl(e.target.value);
                     setImageError(null);
                   }}
-                  placeholder="https://example.com/image.jpg"
+                  placeholder="https://example.com/image.jpg or /api/uploads/..."
                   autoFocus
                   className="w-full px-3 py-2 border border-slate-300 rounded-md text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
                 />
@@ -1743,12 +1923,154 @@ export function RichTextEditor({
                 </button>
                 <button
                   type="button"
+                  disabled={imageUploading}
                   onClick={handleInsertImage}
-                  className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 cursor-pointer"
+                  className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 cursor-pointer disabled:opacity-50"
                 >
                   Insert
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Insert Video Modal */}
+      {videoModalOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-[28rem] max-w-full mx-4 shadow-xl">
+            <h3 className="text-lg font-semibold text-slate-900 mb-3">Insert Video</h3>
+            <div className="flex gap-2 mb-4 border-b border-slate-200 pb-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setVideoTab("youtube");
+                  setVideoError(null);
+                }}
+                className={`px-3 py-1.5 rounded-md text-xs font-bold cursor-pointer ${
+                  videoTab === "youtube"
+                    ? "bg-[#009FE3] text-white"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                YouTube Embed
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setVideoTab("upload");
+                  setVideoError(null);
+                }}
+                className={`px-3 py-1.5 rounded-md text-xs font-bold cursor-pointer ${
+                  videoTab === "upload"
+                    ? "bg-[#009FE3] text-white"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                Upload / Video URL
+              </button>
+            </div>
+
+            {videoTab === "youtube" ? (
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    YouTube URL
+                  </label>
+                  <input
+                    type="url"
+                    value={youtubeUrl}
+                    onChange={(e) => {
+                      setYoutubeUrl(e.target.value);
+                      setVideoError(null);
+                    }}
+                    placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
+                    autoFocus
+                    className="w-full px-3 py-2 border border-slate-300 rounded-md text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Video Title (optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={youtubeTitle}
+                    onChange={(e) => setYoutubeTitle(e.target.value)}
+                    placeholder="e.g. IGNOU Admission Guide Walkthrough"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-md text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none text-sm"
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-sm font-medium text-slate-700">
+                      Video File or URL
+                    </label>
+                    <label className="text-xs font-semibold text-[#009FE3] hover:underline cursor-pointer inline-flex items-center gap-1">
+                      <UploadCloud className="w-3.5 h-3.5" />
+                      <span>{videoUploading ? "Uploading..." : "Upload Video (Max 4MB)"}</span>
+                      <input
+                        type="file"
+                        accept={ALLOWED_VIDEO_ACCEPT}
+                        disabled={videoUploading}
+                        onChange={handleUploadInlineVideo}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                  <input
+                    type="url"
+                    value={videoUrl}
+                    onChange={(e) => {
+                      setVideoUrl(e.target.value);
+                      setVideoError(null);
+                    }}
+                    placeholder="https://example.com/video.mp4 or /api/uploads/..."
+                    className="w-full px-3 py-2 border border-slate-300 rounded-md text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Alternative Text (Required)
+                  </label>
+                  <input
+                    type="text"
+                    value={videoAlt}
+                    onChange={(e) => {
+                      setVideoAlt(e.target.value);
+                      setVideoError(null);
+                    }}
+                    placeholder="Describe the video content"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-md text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none text-sm"
+                  />
+                </div>
+              </div>
+            )}
+
+            {videoError && <p className="text-xs text-rose-600 font-medium mt-3">{videoError}</p>}
+
+            <div className="flex gap-2 justify-end pt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setVideoModalOpen(false);
+                  setVideoError(null);
+                }}
+                className="px-4 py-2 border border-slate-300 rounded-md text-slate-700 hover:bg-slate-50 cursor-pointer text-sm"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={videoUploading}
+                onClick={handleInsertVideo}
+                className="px-4 py-2 bg-[#009FE3] text-white rounded-md hover:bg-[#0086bf] cursor-pointer text-sm font-semibold disabled:opacity-50"
+              >
+                Insert Video
+              </button>
             </div>
           </div>
         </div>

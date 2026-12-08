@@ -30,6 +30,36 @@ export interface BlogSection {
   innerSpacing: number;
 }
 
+export interface BlogContentImage {
+  id?: string;
+  url: string;
+  alt?: string;
+}
+
+export interface BlogYouTubeVideo {
+  id?: string;
+  url: string;
+  title?: string;
+}
+
+export interface BlogUploadedVideo {
+  id?: string;
+  url: string;
+  alt: string;
+  name?: string;
+  mimeType?: string;
+}
+
+export interface BlogFAQ {
+  question: string;
+  answer: string;
+}
+
+export interface BlogUrlRedirect {
+  from: string;
+  to: string;
+}
+
 export interface Blog {
   id: string;
   title: string;
@@ -41,9 +71,26 @@ export interface Blog {
   author: string;
   readTime: string;
   coverImage?: string;
+  coverImageAlt?: string;
+  headerBgImage?: string;
+  headerBgAlt?: string;
+  headerFgImage?: string;
+  headerFgAlt?: string;
+  contentImages?: BlogContentImage[];
+  youtubeVideos?: BlogYouTubeVideo[];
+  uploadedVideos?: BlogUploadedVideo[];
+  faqs?: BlogFAQ[];
+  customFormHtml?: string;
+  googleFormUrl?: string;
   tags?: string[];
   metaTitle?: string;
   metaDescription?: string;
+  metaKeywords?: string;
+  canonicalUrl?: string;
+  redirectType?: "none" | "301" | "302";
+  redirectUrl?: string;
+  urlRedirects?: BlogUrlRedirect[];
+  schemaMarkup?: string;
   status: "published" | "draft";
   displayOrder?: number;
   createdAt: string;
