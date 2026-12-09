@@ -83,14 +83,16 @@ export function BlogPreviewModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden"
+        className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[90dvh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
           <div className="flex items-center gap-2">
             <Eye className="w-4 h-4 text-[#009FE3]" />
             <span className="text-sm font-extrabold text-slate-900">
@@ -124,7 +126,7 @@ export function BlogPreviewModal({
           </div>
         </div>
 
-        <div className="p-6 sm:p-10 overflow-y-auto space-y-6">
+        <div className="p-4 sm:p-6 lg:p-10 overflow-y-auto space-y-6">
           <div className="flex flex-wrap items-center gap-2.5 text-xs">
             <span className="px-2.5 py-1 rounded-full bg-sky-50 text-[#009FE3] font-bold">
               {category}
@@ -269,7 +271,7 @@ export function BlogPreviewModal({
               <iframe
                 src={googleEmbed}
                 title="Embedded Google Form"
-                className="w-full h-[520px] rounded-2xl border border-slate-200"
+                className="w-full h-[420px] sm:h-[520px] rounded-2xl border border-slate-200"
               />
             </div>
           )}

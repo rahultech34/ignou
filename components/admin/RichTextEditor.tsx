@@ -1707,7 +1707,7 @@ export function RichTextEditor({
       {/* Editor & Preview Surfaces */}
       <div className={viewMode === "split" ? "grid grid-cols-1 md:grid-cols-2" : ""}>
         {(viewMode === "editor" || viewMode === "split") && (
-          <div className={viewMode === "split" ? "border-r border-slate-200" : ""}>
+          <div className={viewMode === "split" ? "border-b md:border-b-0 md:border-r border-slate-200 min-w-0" : "min-w-0"}>
             <div className="p-2 bg-slate-50 border-b border-slate-200 text-xs font-medium text-slate-600 flex items-center justify-between gap-2">
               <span>Editor</span>
               {activeFormatLabels.length > 0 && (
@@ -1765,8 +1765,8 @@ export function RichTextEditor({
 
       {/* Insert Link Modal */}
       {linkModalOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-96 max-w-full mx-4 shadow-xl">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <div className="bg-white rounded-xl p-5 sm:p-6 w-96 max-w-full max-h-[90dvh] overflow-y-auto shadow-xl">
             <h3 className="text-lg font-semibold text-slate-900 mb-4">Insert Link</h3>
             <div className="space-y-4">
               <div>
@@ -1852,12 +1852,12 @@ export function RichTextEditor({
 
       {/* Insert Image Modal */}
       {imageModalOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-96 max-w-full mx-4 shadow-xl">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <div className="bg-white rounded-xl p-5 sm:p-6 w-96 max-w-full max-h-[90dvh] overflow-y-auto shadow-xl">
             <h3 className="text-lg font-semibold text-slate-900 mb-4">Insert Image</h3>
             <div className="space-y-4">
               <div>
-                <div className="flex items-center justify-between mb-1 gap-2">
+                <div className="flex flex-wrap items-center justify-between mb-1 gap-2">
                   <label className="block text-sm font-medium text-slate-700">Image URL</label>
                   <div className="flex items-center gap-2.5">
                     <label className="text-xs font-semibold text-[#009FE3] hover:underline cursor-pointer inline-flex items-center gap-1">
@@ -1937,8 +1937,8 @@ export function RichTextEditor({
 
       {/* Insert Video Modal */}
       {videoModalOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-[28rem] max-w-full mx-4 shadow-xl">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <div className="bg-white rounded-xl p-5 sm:p-6 w-[28rem] max-w-full max-h-[90dvh] overflow-y-auto shadow-xl">
             <h3 className="text-lg font-semibold text-slate-900 mb-3">Insert Video</h3>
             <div className="flex gap-2 mb-4 border-b border-slate-200 pb-2">
               <button
@@ -2078,8 +2078,8 @@ export function RichTextEditor({
 
       {/* Insert Table Modal */}
       {tableModalOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl p-6 max-w-md w-full mx-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <div className="bg-white rounded-xl shadow-xl p-5 sm:p-6 max-w-md w-full max-h-[90dvh] overflow-y-auto">
             <h3 className="text-lg font-semibold text-slate-900 mb-4">Insert Table</h3>
             <div className="space-y-4">
               <div>

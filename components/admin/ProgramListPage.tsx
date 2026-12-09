@@ -222,12 +222,12 @@ export function ProgramListPage({ type }: ProgramListPageProps) {
             />
           </div>
 
-          <div className="flex items-center gap-2 text-xs w-full sm:w-auto">
-            <Filter className="w-3.5 h-3.5 text-slate-400" />
+          <div className="flex flex-wrap items-center gap-2 text-xs w-full sm:w-auto">
+            <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <select
               value={modeFilter}
               onChange={(e) => setModeFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold outline-none focus:border-[#009FE3]"
+              className="flex-1 sm:flex-none px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold outline-none focus:border-[#009FE3]"
             >
               <option value="all">All Modes</option>
               <option value="Distance & Online">Distance & Online</option>
@@ -238,7 +238,7 @@ export function ProgramListPage({ type }: ProgramListPageProps) {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold outline-none focus:border-[#009FE3]"
+              className="flex-1 sm:flex-none px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold outline-none focus:border-[#009FE3]"
             >
               <option value="all">All Statuses</option>
               <option value="published">Published</option>

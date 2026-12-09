@@ -148,8 +148,8 @@ export default function AdminMediaPage() {
         )}
 
         {/* Upload Box */}
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-2xs">
-          <label className="border-2 border-dashed border-slate-300 hover:border-[#009FE3] rounded-2xl p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-all bg-slate-50/50 hover:bg-sky-50/30">
+        <div className="bg-white p-4 sm:p-6 lg:p-8 rounded-3xl border border-slate-200/80 shadow-2xs">
+          <label className="border-2 border-dashed border-slate-300 hover:border-[#009FE3] rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-all bg-slate-50/50 hover:bg-sky-50/30">
             <input
               type="file"
               accept="image/*,application/pdf"
@@ -180,8 +180,8 @@ export default function AdminMediaPage() {
         </div>
 
         {/* Media Grid */}
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-2xs">
-          <div className="flex items-center justify-between mb-6 pb-3 border-b border-slate-100">
+        <div className="bg-white p-4 sm:p-6 lg:p-8 rounded-3xl border border-slate-200/80 shadow-2xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-6 pb-3 border-b border-slate-100">
             <h3 className="text-base font-bold text-slate-900">
               Uploaded Files ({media.length})
             </h3>

@@ -356,11 +356,11 @@ export function ProgramDetailPage({ program }: ProgramDetailPageProps) {
                 </div>
 
                 <div className="p-5 rounded-2xl bg-gradient-to-r from-sky-50 via-blue-50 to-indigo-50/30 border border-sky-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                       Total Course Fee
                     </span>
-                    <div className="text-2xl sm:text-3xl font-black text-[#009FE3] mt-0.5">
+                    <div className="text-xl sm:text-2xl lg:text-3xl font-black text-[#009FE3] mt-0.5 break-words">
                       {program.fee}
                     </div>
                   </div>
@@ -418,22 +418,25 @@ export function ProgramDetailPage({ program }: ProgramDetailPageProps) {
                         >
                           <button
                             type="button"
+                            aria-expanded={isOpen}
                             onClick={() =>
                               setOpenFaqIdx(isOpen ? null : idx)
                             }
-                            className="w-full p-4 text-left font-bold text-sm text-slate-800 flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
+                            className="w-full p-4 text-left font-bold text-sm text-slate-800 flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors cursor-pointer"
                           >
                             <span>{faq.question}</span>
                             <ChevronDown
-                              className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""
+                              className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""
                                 }`}
                             />
                           </button>
-                          {isOpen && (
-                            <div className="p-4 pt-0 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/50">
-                              {faq.answer}
+                          <div className="accordion-panel" data-open={isOpen ? "true" : "false"}>
+                            <div>
+                              <div className="p-4 pt-3 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/50">
+                                {faq.answer}
+                              </div>
                             </div>
-                          )}
+                          </div>
                         </div>
                       );
                     })}

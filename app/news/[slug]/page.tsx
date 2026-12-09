@@ -310,12 +310,12 @@ export default async function NewsDetailPage({ params, searchParams }: Props) {
                       />
                     )}
                     {newsItem.headerFgImage && (
-                      <div className="relative z-10 max-w-[65%] max-h-[75%] p-4">
+                      <div className="relative z-10 max-w-[65%] max-h-[75%] p-2 sm:p-4">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={newsItem.headerFgImage}
                           alt={newsItem.headerFgAlt || newsItem.title}
-                          className="max-h-64 w-auto rounded-xl shadow-2xl object-contain"
+                          className="max-h-36 sm:max-h-64 w-auto rounded-xl shadow-2xl object-contain"
                         />
                       </div>
                     )}
@@ -439,7 +439,7 @@ export default async function NewsDetailPage({ params, searchParams }: Props) {
                     <iframe
                       src={googleFormEmbed}
                       title="Registration Form"
-                      className="w-full h-[540px] rounded-2xl border border-slate-200"
+                      className="w-full h-[420px] sm:h-[540px] rounded-2xl border border-slate-200"
                       loading="lazy"
                     />
                   </div>

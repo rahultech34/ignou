@@ -85,7 +85,7 @@ export function AdminLayoutWrapper({
           adminName={resolvedName}
           storageStatus={resolvedStorage}
         />
-        <main className="flex-1 px-5 py-5 lg:px-10 lg:py-8 max-w-[1807px] w-full mx-auto min-w-0">
+        <main className="flex-1 px-4 py-4 sm:px-6 sm:py-6 lg:px-8 xl:px-10 lg:py-8 max-w-[1807px] w-full mx-auto min-w-0">
           {children}
         </main>
       </div>

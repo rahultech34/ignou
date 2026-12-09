@@ -228,12 +228,12 @@ export default function AdminAnalyticsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Trends Visualizer */}
           <div className="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-bold text-slate-900">Inquiry & Traffic Trends</h3>
                 <p className="text-xs text-slate-500">Daily student inquiries vs estimated site traffic</p>
               </div>
-              <div className="flex items-center gap-3 text-xs font-medium">
+              <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
                 <div className="flex items-center gap-1.5">
                   <span className="w-3 h-3 rounded-full bg-[#009FE3]"></span>
                   <span className="text-slate-600">Inquiries</span>
@@ -347,11 +347,11 @@ export default function AdminAnalyticsPage() {
               {data && data.topPrograms.length > 0 ? (
                 data.topPrograms.map((prog, idx) => (
                   <div key={idx} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-800 truncate max-w-[200px]">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-bold text-slate-800 truncate min-w-0">
                         {idx + 1}. {prog.name}
                       </span>
-                      <span className="text-slate-500 font-semibold">{prog.count} leads</span>
+                      <span className="text-slate-500 font-semibold shrink-0">{prog.count} leads</span>
                     </div>
                     <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
                       <div

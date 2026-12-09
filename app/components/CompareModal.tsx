@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { X, Check, ArrowRight, Award, ShieldCheck, DollarSign, BookOpen, Laptop, Scale } from "lucide-react";
 import { openEnquiryModal } from "./EnquiryModal";
 
@@ -109,6 +109,19 @@ export default function CompareModal({ isOpen, onClose }: CompareModalProps) {
   const [selectedU1, setSelectedU1] = useState<string>("ignou");
   const [selectedU2, setSelectedU2] = useState<string>("amity");
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const u1 = UNIVERSITIES.find((u) => u.id === selectedU1) || UNIVERSITIES[0];
@@ -123,7 +136,12 @@ export default function CompareModal({ isOpen, onClose }: CompareModalProps) {
       />
 
       {/* Dialog Content */}
-      <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-10">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Compare Universities Side-by-Side"
+        className="relative w-full max-w-4xl max-h-[92dvh] flex flex-col bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-10"
+      >
         {/* Header */}
         <div className="relative px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-sky-900 via-blue-900 to-indigo-950 text-white flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -236,9 +254,9 @@ export default function CompareModal({ isOpen, onClose }: CompareModalProps) {
             <div className="bg-slate-100/70 px-4 py-2 text-xs font-bold text-slate-600 uppercase flex items-center gap-1.5">
               <DollarSign className="w-3.5 h-3.5 text-amber-600" /> Total MBA Program Fee
             </div>
-            <div className="grid grid-cols-2 divide-x divide-slate-200 p-3 sm:p-4 bg-white">
-              <div className="font-bold text-sky-700 text-base pr-3">{u1.mbaFee}</div>
-              <div className="font-bold text-indigo-700 text-base pl-3">{u2.mbaFee}</div>
+            <div className="grid grid-cols-2 divide-x divide-slate-200 p-2.5 sm:p-4 bg-white">
+              <div className="font-bold text-sky-700 text-xs sm:text-base pr-2 sm:pr-3 break-words">{u1.mbaFee}</div>
+              <div className="font-bold text-indigo-700 text-xs sm:text-base pl-2 sm:pl-3 break-words">{u2.mbaFee}</div>
             </div>
 
             {/* Total BCA Program Fee */}
@@ -280,7 +298,7 @@ export default function CompareModal({ isOpen, onClose }: CompareModalProps) {
         </div>
 
         {/* Footer Guidance CTA */}
-        <div className="bg-slate-50 border-t border-slate-200 px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="bg-slate-50 border-t border-slate-200 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="text-xs text-slate-600 text-center sm:text-left">
             Need personalized admission guidance for July 2026-27 session?
           </div>
