@@ -170,8 +170,9 @@ export default function AboutSection({ homePageData }: AboutSectionProps) {
                   <button
                     type="button"
                     onClick={() => setIsPaused(!isPaused)}
+                    aria-pressed={isPaused}
                     title={isPaused ? "Resume auto scroll" : "Pause auto scroll"}
-                    className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors"
+                    className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer"
                   >
                     {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
                   </button>
@@ -179,7 +180,7 @@ export default function AboutSection({ homePageData }: AboutSectionProps) {
               </div>
 
               {/* Ticker Viewport with Top & Bottom Gradients */}
-              <div className="relative h-[340px] sm:h-[355px] overflow-hidden bg-slate-50/30 group">
+              <div className="relative h-[300px] sm:h-[340px] lg:h-[355px] overflow-hidden bg-slate-50/30 group">
                 {/* Top Subtle Fade */}
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-white via-white/80 to-transparent z-10" />
 
@@ -221,7 +222,7 @@ export default function AboutSection({ homePageData }: AboutSectionProps) {
               </div>
 
               {/* Box Footer Action */}
-              <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs">
+              <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="text-slate-500 font-medium text-[11.5px]">
                   Updated live from IGNOU official circulars
                 </span>

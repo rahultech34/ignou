@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AdmissionForm } from "@/components/public/AdmissionForm";
+import { lockBodyScroll } from "@/lib/scroll-lock";
 
 const WHY_CHOOSE_ITEMS = [
   {
@@ -115,11 +116,11 @@ export function IgnouAdmissionPage() {
       if (e.key === "Escape") setIsPopupOpen(false);
     };
 
-    document.body.style.overflow = "hidden";
+    const unlockScroll = lockBodyScroll();
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = "";
+      unlockScroll();
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isPopupOpen]);
@@ -140,7 +141,7 @@ export function IgnouAdmissionPage() {
         <div className="absolute inset-0 bg-slate-950/75" />
 
         <div className="relative z-10 site-container text-center space-y-5">
-          <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-black tracking-tight text-white leading-tight">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-black tracking-tight text-white leading-tight">
             IGNOU Admission: A Complete Guide for Learners and Working Professionals
           </h1>
 
@@ -397,6 +398,7 @@ export function IgnouAdmissionPage() {
                       >
                         <button
                           type="button"
+                          aria-expanded={isOpen}
                           onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
                           className="w-full flex items-center justify-between gap-3 p-4 text-left bg-slate-50/70 hover:bg-sky-50/50 transition-colors cursor-pointer"
                         >
@@ -407,11 +409,13 @@ export function IgnouAdmissionPage() {
                             {isOpen ? "−" : "+"}
                           </span>
                         </button>
-                        {isOpen && (
-                          <div className="p-4 bg-white border-t border-slate-100 text-sm text-slate-700 leading-relaxed">
-                            {faq.answer}
+                        <div className="accordion-panel" data-open={isOpen ? "true" : "false"}>
+                          <div>
+                            <div className="p-4 bg-white border-t border-slate-100 text-sm text-slate-700 leading-relaxed">
+                              {faq.answer}
+                            </div>
                           </div>
-                        )}
+                        </div>
                       </div>
                     );
                   })}
@@ -446,7 +450,7 @@ export function IgnouAdmissionPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[390px] max-h-[92dvh] overflow-y-auto overscroll-contain"
+            className="relative w-full max-w-[420px] max-h-[92dvh] overflow-y-auto overscroll-contain"
           >
             <button
               type="button"

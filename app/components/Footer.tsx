@@ -97,7 +97,7 @@ export default function Footer({ settings }: FooterProps) {
 
           {/* COLUMN 2: UG PROGRAMS */}
           <div className="col-span-2 md:col-span-2 lg:col-span-2 min-w-0 space-y-3">
-            <div className="flex items-center gap-2 text-white font-bold text-xs sm:text-sm tracking-wider uppercase mb-3.5 whitespace-nowrap">
+            <div className="flex items-center gap-2 text-white font-bold text-xs sm:text-sm tracking-wider uppercase mb-3.5 sm:whitespace-nowrap">
               <GraduationCap className="w-4 h-4 text-[#009FE3] shrink-0" />
               <span>UG PROGRAMS</span>
             </div>
@@ -158,7 +158,7 @@ export default function Footer({ settings }: FooterProps) {
 
           {/* COLUMN 3: PG & MBA */}
           <div className="col-span-2 md:col-span-2 lg:col-span-2 min-w-0 space-y-3">
-            <div className="flex items-center gap-2 text-white font-bold text-xs sm:text-sm tracking-wider uppercase mb-3.5 whitespace-nowrap">
+            <div className="flex items-center gap-2 text-white font-bold text-xs sm:text-sm tracking-wider uppercase mb-3.5 sm:whitespace-nowrap">
               <BookOpen className="w-4 h-4 text-[#009FE3] shrink-0" />
               <span>PG &amp; MBA</span>
             </div>
@@ -228,8 +228,8 @@ export default function Footer({ settings }: FooterProps) {
           </div>
 
           {/* COLUMN 4: STUDENT ZONE */}
-          <div className="col-span-2 md:col-span-4 lg:col-span-2 min-w-0 space-y-3">
-            <div className="text-white font-bold text-xs sm:text-sm tracking-wider uppercase mb-3.5 whitespace-nowrap">
+          <div className="col-span-4 sm:col-span-2 md:col-span-4 lg:col-span-2 min-w-0 space-y-3">
+            <div className="text-white font-bold text-xs sm:text-sm tracking-wider uppercase mb-3.5 sm:whitespace-nowrap">
               STUDENT ZONE
             </div>
 
@@ -298,8 +298,8 @@ export default function Footer({ settings }: FooterProps) {
           </div>
 
           {/* COLUMN 5: CONTACT US */}
-          <div className="col-span-2 md:col-span-4 lg:col-span-3 min-w-0 space-y-4">
-            <div className="flex items-center gap-2 text-white font-bold text-xs sm:text-sm tracking-wider uppercase mb-3.5 whitespace-nowrap">
+          <div className="col-span-4 sm:col-span-2 md:col-span-4 lg:col-span-3 min-w-0 space-y-4">
+            <div className="flex items-center gap-2 text-white font-bold text-xs sm:text-sm tracking-wider uppercase mb-3.5 sm:whitespace-nowrap">
               <Phone className="w-4 h-4 text-[#009FE3] shrink-0" />
               <span>CONTACT US</span>
             </div>
@@ -314,7 +314,7 @@ export default function Footer({ settings }: FooterProps) {
                 className="inline-flex items-center gap-2 text-white hover:text-[#009FE3] font-extrabold text-sm sm:text-base tracking-wide transition-colors"
               >
                 <PhoneCall className="w-4 h-4 text-[#009FE3] shrink-0" />
-                <span className="whitespace-nowrap">{phone}</span>
+                <span className="break-words sm:whitespace-nowrap">{phone}</span>
               </a>
             </div>
 

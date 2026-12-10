@@ -25,6 +25,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { HomePageData, SiteSettings } from "@/lib/types";
+import { lockBodyScroll } from "@/lib/scroll-lock";
 
 const EnquiryModal = dynamic(() => import("./EnquiryModal"), { ssr: false });
 
@@ -210,7 +211,7 @@ function CourseDropdownPanel({
 }) {
   return (
     <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2 z-50">
-      <div className="w-[520px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl shadow-slate-900/15 border border-slate-200/90 p-4 grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-150">
+      <div className="w-[520px] max-w-[calc(100vw-2rem)] max-h-[78vh] overflow-y-auto overscroll-contain bg-white rounded-2xl shadow-2xl shadow-slate-900/15 border border-slate-200/90 p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-150">
         {/* Column 1: Undergraduate (UG) */}
         <div>
           <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
@@ -280,7 +281,7 @@ function CourseDropdownPanel({
         </div>
 
         {/* Bottom Quick Action Bar */}
-        <div className="col-span-2 pt-2.5 mt-1 border-t border-slate-100 flex items-center justify-between text-xs bg-slate-50/70 -mx-4 -mb-4 px-4 py-2.5 rounded-b-2xl">
+        <div className="sm:col-span-2 pt-2.5 mt-1 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50/70 -mx-4 -mb-4 px-4 py-2.5 rounded-b-2xl">
           <span className="text-slate-500 font-medium">{footerLabel}</span>
           <Link
             href="/programs"
@@ -326,13 +327,8 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
 
   // Lock body scroll when mobile menu drawer is open
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = "";
-      };
-    }
-    return undefined;
+    if (!mobileMenuOpen) return undefined;
+    return lockBodyScroll();
   }, [mobileMenuOpen]);
 
   // Global event listener for modal triggers across the page
@@ -397,6 +393,7 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setActiveDropdown(null);
+        setMobileMenuOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -439,12 +436,12 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
         }`}
       >
         <div className="site-container">
-          <div className="flex items-center justify-between gap-2 sm:gap-3 lg:gap-6 flex-nowrap whitespace-nowrap">
+          <div className="flex items-center justify-between gap-2 sm:gap-3 lg:gap-3 xl:gap-5 flex-nowrap whitespace-nowrap">
             
             {/* BRAND LOGO AREA (LEFT: EDUKYU LOGO THEN IGNOU LOGO) */}
             <Link
               href="/"
-              className="shrink-0 flex items-center gap-2 sm:gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-lg p-0.5 whitespace-nowrap"
+              className="shrink-0 flex items-center gap-2 sm:gap-2.5 xl:gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-lg p-0.5 whitespace-nowrap"
             >
               {/* Edukyu Official Logo */}
               <div className="shrink-0 flex items-center">
@@ -489,7 +486,7 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
                 <button
                   type="button"
                   onClick={() => setActiveDropdown(activeDropdown === "distance" ? null : "distance")}
-                  className={`flex items-center gap-1.5 px-2 xl:px-3 py-2 text-[13px] xl:text-[14px] font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                  className={`flex items-center gap-1 xl:gap-1.5 px-1.5 xl:px-3 py-2 text-[12.5px] xl:text-[14px] font-semibold rounded-lg transition-colors whitespace-nowrap ${
                     activeDropdown === "distance"
                       ? "text-[#009FE3] bg-sky-50 shadow-2xs"
                       : "text-slate-800 hover:text-[#009FE3] hover:bg-slate-50"
@@ -523,7 +520,7 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
                 <button
                   type="button"
                   onClick={() => setActiveDropdown(activeDropdown === "online" ? null : "online")}
-                  className={`flex items-center gap-1.5 px-2 xl:px-3 py-2 text-[13px] xl:text-[14px] font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                  className={`flex items-center gap-1 xl:gap-1.5 px-1.5 xl:px-3 py-2 text-[12.5px] xl:text-[14px] font-semibold rounded-lg transition-colors whitespace-nowrap ${
                     activeDropdown === "online"
                       ? "text-[#009FE3] bg-sky-50 shadow-2xs"
                       : "text-slate-800 hover:text-[#009FE3] hover:bg-slate-50"
@@ -557,7 +554,7 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
                 <button
                   type="button"
                   onClick={() => setActiveDropdown(activeDropdown === "mba" ? null : "mba")}
-                  className={`flex items-center gap-1.5 px-2 xl:px-3 py-2 text-[13px] xl:text-[14px] font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                  className={`flex items-center gap-1 xl:gap-1.5 px-1.5 xl:px-3 py-2 text-[12.5px] xl:text-[14px] font-semibold rounded-lg transition-colors whitespace-nowrap ${
                     activeDropdown === "mba"
                       ? "text-[#009FE3] bg-sky-50 shadow-2xs"
                       : "text-slate-800 hover:text-[#009FE3] hover:bg-slate-50"
@@ -574,7 +571,7 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
                 {/* Dropdown Menu - MBA Specializations */}
                 {activeDropdown === "mba" && (
                   <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2 z-50">
-                    <div className="w-[620px] max-w-[calc(100vw-2rem)] max-h-[80vh] overflow-y-auto bg-white rounded-2xl shadow-2xl shadow-slate-900/15 border border-slate-200/90 p-5 whitespace-normal animate-in fade-in slide-in-from-top-2 duration-150">
+                    <div className="w-[620px] max-w-[calc(100vw-2rem)] max-h-[78vh] overflow-y-auto overscroll-contain bg-white rounded-2xl shadow-2xl shadow-slate-900/15 border border-slate-200/90 p-5 whitespace-normal animate-in fade-in slide-in-from-top-2 duration-150">
                       <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-100">
                         <span className="flex items-center gap-1.5 text-xs font-bold text-sky-700 uppercase tracking-wider">
                           <Briefcase className="w-4 h-4 text-sky-600" />
@@ -655,7 +652,7 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
                 <button
                   type="button"
                   onClick={() => setActiveDropdown(activeDropdown === "student" ? null : "student")}
-                  className={`flex items-center gap-1.5 px-2 xl:px-3 py-2 text-[13px] xl:text-[14px] font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                  className={`flex items-center gap-1 xl:gap-1.5 px-1.5 xl:px-3 py-2 text-[12.5px] xl:text-[14px] font-semibold rounded-lg transition-colors whitespace-nowrap ${
                     activeDropdown === "student"
                       ? "text-[#009FE3] bg-sky-50 shadow-2xs"
                       : "text-slate-800 hover:text-[#009FE3] hover:bg-slate-50"
@@ -671,8 +668,8 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
 
                 {/* Dropdown Menu - Student Zone */}
                 {activeDropdown === "student" && (
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2 z-50">
-                    <div className="w-[580px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl shadow-slate-900/15 border border-slate-200/90 p-5 whitespace-normal animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div className="absolute top-full lg:right-0 xl:left-1/2 xl:right-auto xl:-translate-x-1/2 pt-2 z-50">
+                    <div className="w-[580px] max-w-[calc(100vw-2rem)] max-h-[78vh] overflow-y-auto overscroll-contain bg-white rounded-2xl shadow-2xl shadow-slate-900/15 border border-slate-200/90 p-5 whitespace-normal animate-in fade-in slide-in-from-top-2 duration-150">
                       <div className="grid grid-cols-2 gap-2">
                         {STUDENT_ZONE_ITEMS.map((item) => (
                           <Link
@@ -696,7 +693,7 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
               {/* 5. Blogs */}
               <Link
                 href="/blogs"
-                className="px-2 xl:px-3 py-2 text-[13px] xl:text-[14px] font-semibold text-slate-800 hover:text-[#009FE3] hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                className="px-1.5 xl:px-3 py-2 text-[12.5px] xl:text-[14px] font-semibold text-slate-800 hover:text-[#009FE3] hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
                 Blogs
               </Link>
@@ -704,20 +701,20 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
               {/* 6. News */}
               <Link
                 href="/news"
-                className="px-2 xl:px-3 py-2 text-[13px] xl:text-[14px] font-semibold text-slate-800 hover:text-[#009FE3] hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                className="px-1.5 xl:px-3 py-2 text-[12.5px] xl:text-[14px] font-semibold text-slate-800 hover:text-[#009FE3] hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
                 News
               </Link>
             </nav>
 
             {/* RIGHT ACTION BUTTON (COMPARE UNIVERSITIES & MOBILE TRIGGER - ONE LINE) */}
-            <div className="flex items-center gap-3 shrink-0 whitespace-nowrap">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0 whitespace-nowrap">
               {/* "Compare Universities" Primary Button - Hidden on mobile to prevent overlapping hamburger */}
               <a
                 href="https://edukyu.com/compare-colleges"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden md:inline-flex items-center justify-center px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-white bg-[#009FE3] hover:bg-[#008ec9] rounded-lg shadow-xs hover:shadow transition-all whitespace-nowrap shrink-0 active:scale-[0.98] cursor-pointer"
+                className="hidden md:inline-flex items-center justify-center px-3.5 lg:px-4 xl:px-5 py-2 sm:py-2.5 text-xs xl:text-sm font-bold text-white bg-[#009FE3] hover:bg-[#008ec9] rounded-lg shadow-xs hover:shadow transition-all whitespace-nowrap shrink-0 active:scale-[0.98] cursor-pointer"
               >
                 Compare Universities
               </a>
@@ -737,8 +734,13 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
 
         {/* MOBILE RESPONSIVE DRAWER / PANEL */}
         {mobileMenuOpen && (
-          <div className="lg:hidden fixed inset-x-0 top-full h-[calc(100dvh-64px)] bg-slate-900/40 backdrop-blur-xs z-50 overflow-y-auto overscroll-contain animate-in fade-in duration-200">
-            <div className="bg-white border-b border-slate-200 shadow-xl px-5 py-4 md:py-6 space-y-4 max-h-full overflow-y-auto">
+          <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setMobileMenuOpen(false);
+            }}
+            className="lg:hidden absolute inset-x-0 top-full h-[100dvh] bg-slate-900/40 backdrop-blur-xs z-50 overflow-y-auto overscroll-contain animate-in fade-in duration-200"
+          >
+            <div className="bg-white border-b border-slate-200 shadow-xl px-4 sm:px-5 py-4 md:py-6 space-y-4 max-h-[calc(100dvh-5rem)] overflow-y-auto animate-in slide-in-from-top-2">
               
               {/* Accordion Menu List */}
               <div className="space-y-1 divide-y divide-slate-100 font-sans">

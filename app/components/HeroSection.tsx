@@ -237,11 +237,11 @@ export default function HeroSection({
               </div>
 
               {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-6">
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-6 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => openEnquiryModal("IGNOU Admission 2026-27")}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-xs sm:text-sm bg-white hover:bg-slate-100 active:bg-slate-200 text-[#0b2545] shadow-lg shadow-black/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-xl font-bold text-xs sm:text-sm bg-white hover:bg-slate-100 active:bg-slate-200 text-[#0b2545] shadow-lg shadow-black/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
                 >
                   <span>Apply For Admission 2026-27</span>
                   <ArrowRight className="w-4 h-4 text-[#009FE3]" />
@@ -250,7 +250,7 @@ export default function HeroSection({
                 <button
                   type="button"
                   onClick={() => openEnquiryModal("Request Callback")}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-extrabold text-xs sm:text-sm bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 shadow-lg shadow-black/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-extrabold text-xs sm:text-sm bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 shadow-lg shadow-black/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
                 >
                   <Phone className="w-4 h-4 text-slate-950" />
                   <span>Request Callback</span>
@@ -403,7 +403,7 @@ export default function HeroSection({
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div className="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => openEnquiryModal({ course: c.code, source: `Course Card - ${c.code}` })}

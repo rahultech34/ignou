@@ -113,8 +113,8 @@ function FilterDropdown({
       {open && (
         <div
           role="listbox"
-          className={`absolute ${align === "right" ? "right-0" : "left-0"
-            } mt-1 min-w-full sm:w-max sm:max-w-[260px] bg-white border border-gray-300 rounded-md shadow-lg z-50 max-h-60 overflow-y-auto py-1`}
+          className={`absolute ${align === "right" ? "left-0 lg:left-auto lg:right-0" : "left-0"
+            } mt-1 w-full sm:min-w-full sm:w-max max-w-[calc(100vw-2.5rem)] sm:max-w-[260px] bg-white border border-gray-300 rounded-md shadow-lg z-50 max-h-60 overflow-y-auto py-1 animate-in fade-in slide-in-from-top-1`}
         >
           {options.map((opt) => {
             const selected = opt.value === value;
@@ -552,7 +552,7 @@ export function BlogListPage({ mode = "blog" }: { mode?: "blog" | "news" }) {
         {/* Search, Filter & Summary Bar Card */}
         <div className="bg-white p-4 rounded-lg border border-gray-200 mb-6">
           <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap gap-3">
-            <div className="flex-1 min-w-[200px] relative">
+            <div className="w-full lg:flex-1 min-w-0 lg:min-w-[200px] relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"

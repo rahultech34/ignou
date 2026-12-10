@@ -46,7 +46,7 @@ export function AdminHeader({
   };
 
   return (
-    <header className="h-16 bg-white border-b border-slate-200 sticky top-0 z-20 px-5 lg:px-10 flex items-center justify-between gap-3">
+    <header className="h-16 bg-white border-b border-slate-200 sticky top-0 z-20 px-4 sm:px-5 lg:px-8 xl:px-10 flex items-center justify-between gap-2 sm:gap-3">
       {/* Left: Mobile/Tablet hamburger & Page Title */}
       <div className="flex items-center gap-3 min-w-0">
         <button
@@ -81,7 +81,7 @@ export function AdminHeader({
       </div>
 
       {/* Right: Status badge & Actions */}
-      <div className="flex items-center gap-2.5 sm:gap-4">
+      <div className="flex items-center gap-2 sm:gap-3 lg:gap-4 shrink-0">
         {/* Real-time Storage / Database Status Indicator */}
         {storageStatus ? (
           <div
@@ -110,9 +110,10 @@ export function AdminHeader({
         <Link
           href="/"
           target="_blank"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-slate-300 bg-white text-slate-700 text-xs font-semibold transition-colors shadow-2xs hover:bg-slate-50"
+          title="View Live Site"
+          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 hover:border-slate-300 bg-white text-slate-700 text-xs font-semibold transition-colors shadow-2xs hover:bg-slate-50"
         >
-          <span>Live Site</span>
+          <span className="hidden sm:inline">Live Site</span>
           <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
         </Link>
 

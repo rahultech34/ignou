@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { ArrowRight, ZoomIn, X, Award, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { openEnquiryModal } from "./EnquiryModal";
+import { lockBodyScroll } from "@/lib/scroll-lock";
 
 interface CertificateSectionProps {
   admissionYear?: string;
@@ -47,6 +48,19 @@ export default function CertificateSection({
   onOpenConsultation,
 }: CertificateSectionProps) {
   const [isZoomOpen, setIsZoomOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isZoomOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsZoomOpen(false);
+    };
+    const unlockScroll = lockBodyScroll();
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      unlockScroll();
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isZoomOpen]);
 
   const handleConsultationClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -184,25 +198,28 @@ export default function CertificateSection({
       {/* Lightbox / Zoom Modal for Certificate */}
       {isZoomOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Official IGNOU Degree Certificate Sample"
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200"
           onClick={() => setIsZoomOpen(false)}
         >
           <div
-            className="relative bg-[#003057] p-2 sm:p-3 rounded-2xl max-w-lg w-full shadow-2xl border border-sky-600/50"
+            className="relative bg-[#003057] p-2 sm:p-3 rounded-2xl max-w-lg w-full max-h-[92dvh] overflow-y-auto overscroll-contain shadow-2xl border border-sky-600/50"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
             <div className="flex items-center justify-between px-3 py-2 border-b border-sky-800/80 mb-3 text-white">
-              <div className="flex items-center gap-2">
-                <Award className="w-4 h-4 text-sky-400" />
-                <span className="text-xs sm:text-sm font-bold">
+              <div className="flex items-center gap-2 min-w-0">
+                <Award className="w-4 h-4 text-sky-400 shrink-0" />
+                <span className="text-xs sm:text-sm font-bold truncate">
                   Official IGNOU Degree Certificate Sample
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setIsZoomOpen(false)}
-                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
+                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                 aria-label="Close Preview"
               >
                 <X className="w-4 h-4" />
@@ -216,7 +233,7 @@ export default function CertificateSection({
                 alt="Full IGNOU Degree Certificate Sample"
                 width={494}
                 height={720}
-                className="w-full h-auto rounded block bg-white"
+                className="w-full max-h-[65dvh] object-contain h-auto rounded block bg-white mx-auto"
               />
             </div>
 

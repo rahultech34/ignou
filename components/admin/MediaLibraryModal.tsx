@@ -182,10 +182,14 @@ function MediaLibraryModalContent({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+    <div
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in"
+    >
+      <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-3xl w-full max-h-[90dvh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-sky-50 text-[#009FE3] flex items-center justify-center">
               <ImageIcon className="w-5 h-5" />
@@ -208,7 +212,7 @@ function MediaLibraryModalContent({
         </div>
 
         {/* Tabs */}
-        <div className="px-6 pt-3 pb-2 border-b border-slate-100 flex items-center gap-2 bg-slate-50/70">
+        <div className="px-4 sm:px-6 pt-3 pb-2 border-b border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar bg-slate-50/70">
           <button
             type="button"
             onClick={() => {
@@ -262,7 +266,7 @@ function MediaLibraryModalContent({
         )}
 
         {/* Body */}
-        <div className="p-6 overflow-y-auto flex-1">
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1">
           {activeTab === "library" && (
             <div className="space-y-4">
               <div className="relative">

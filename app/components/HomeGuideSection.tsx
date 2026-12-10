@@ -159,7 +159,7 @@ export default function HomeGuideSection({ guide }: HomeGuideSectionProps) {
             <p className="text-sm text-slate-600 leading-relaxed font-normal mb-5">
               {data.whatIsIgnou}
             </p>
-            <div className="pt-4 border-t border-slate-100 grid grid-cols-2 gap-3 text-xs text-slate-700 font-semibold">
+            <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700 font-semibold">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>Established in 1985</span>
@@ -453,18 +453,21 @@ export default function HomeGuideSection({ guide }: HomeGuideSectionProps) {
                   <button
                     type="button"
                     onClick={() => toggleFaq(idx)}
+                    aria-expanded={isOpen}
                     className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 font-bold text-slate-900 hover:text-[#009FE3] text-sm sm:text-base transition-colors cursor-pointer"
                   >
                     <span>{faq.question}</span>
-                    <span className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center shrink-0 text-slate-600">
+                    <span className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center shrink-0 text-slate-600 transition-transform duration-200">
                       {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                     </span>
                   </button>
-                  {isOpen && (
-                    <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100">
-                      {faq.answer}
+                  <div className="accordion-panel" data-open={isOpen ? "true" : "false"}>
+                    <div>
+                      <div className="px-4 pb-4 pt-3 sm:px-5 sm:pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100">
+                        {faq.answer}
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })}

@@ -982,7 +982,7 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
           )}
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
           <button
             type="button"
             onClick={() => setPreviewOpen(true)}
@@ -1000,7 +1000,7 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
           <button
             type="submit"
             disabled={saving || redirecting}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#009FE3] hover:bg-[#0086bf] text-white font-bold text-xs sm:text-sm shadow-md shadow-[#009FE3]/20 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-[#009FE3] hover:bg-[#0086bf] text-white font-bold text-xs sm:text-sm shadow-md shadow-[#009FE3]/20 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {saving ? (
               <>
@@ -1076,7 +1076,7 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
       <div className="site-grid items-start">
         {/* Left Column: Title, Excerpt, Content */}
         <div className="col-span-4 md:col-span-8 lg:col-span-8 space-y-6 min-w-0">
-          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-2xs space-y-6">
+          <div className="bg-white p-4 sm:p-6 lg:p-8 rounded-3xl border border-slate-200/80 shadow-2xs space-y-6">
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                 {entityLabel} Title <span className="text-rose-500">*</span>
@@ -1096,7 +1096,7 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
                 URL Slug <span className="text-rose-500">*</span>
               </label>
               <div className="flex items-center rounded-xl border border-slate-200 focus-within:border-[#009FE3] focus-within:ring-2 focus-within:ring-[#009FE3]/10 overflow-hidden">
-                <span className="px-3 py-2.5 bg-slate-50 border-r border-slate-200 text-xs font-mono text-slate-400 shrink-0">
+                <span className="px-2.5 sm:px-3 py-2.5 bg-slate-50 border-r border-slate-200 text-[11px] sm:text-xs font-mono text-slate-400 shrink-0 max-w-[35%] truncate">
                   {publicBasePath}/
                 </span>
                 <input
@@ -1109,7 +1109,7 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
                   }}
                   onBlur={() => setSlug((prev) => slugify(prev))}
                   placeholder={isNews ? "ignou-admission-news-july-2026-27" : "ignou-admission-july-2026-27"}
-                  className="w-full px-3.5 py-2.5 outline-none text-xs sm:text-sm font-mono text-slate-900"
+                  className="w-full min-w-0 flex-1 px-3 sm:px-3.5 py-2.5 outline-none text-xs sm:text-sm font-mono text-slate-900"
                 />
               </div>
             </div>
@@ -1519,7 +1519,7 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
           </div>
 
           {/* Videos: YouTube & Direct Video Upload */}
-          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-2xs space-y-6">
+          <div className="bg-white p-4 sm:p-6 lg:p-8 rounded-3xl border border-slate-200/80 shadow-2xs space-y-6">
             <div>
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <VideoIcon className="w-4 h-4 text-[#009FE3]" />
@@ -1762,7 +1762,7 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
           </div>
 
           {/* FAQs & Interactive Forms */}
-          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-2xs space-y-6">
+          <div className="bg-white p-4 sm:p-6 lg:p-8 rounded-3xl border border-slate-200/80 shadow-2xs space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
