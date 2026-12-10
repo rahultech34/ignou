@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
+import { lockBodyScroll } from "@/lib/scroll-lock";
 import {
   LayoutDashboard,
   FileText,
@@ -59,10 +60,10 @@ export function AdminSidebar({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMobileOpen(false);
     };
-    document.body.style.overflow = "hidden";
+    const unlockScroll = lockBodyScroll();
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = "";
+      unlockScroll();
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [mobileOpen, setMobileOpen]);

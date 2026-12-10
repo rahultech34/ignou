@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AdmissionForm } from "@/components/public/AdmissionForm";
 import type { ContentBlock, StudentZonePageData } from "@/lib/student-zone-pages";
+import { lockBodyScroll } from "@/lib/scroll-lock";
 
 interface StudentZoneGuidePageProps {
   page: StudentZonePageData;
@@ -180,11 +181,11 @@ export function StudentZoneGuidePage({ page }: StudentZoneGuidePageProps) {
       if (e.key === "Escape") setIsPopupOpen(false);
     };
 
-    document.body.style.overflow = "hidden";
+    const unlockScroll = lockBodyScroll();
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = "";
+      unlockScroll();
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isPopupOpen]);

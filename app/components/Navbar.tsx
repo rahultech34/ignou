@@ -25,6 +25,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { HomePageData, SiteSettings } from "@/lib/types";
+import { lockBodyScroll } from "@/lib/scroll-lock";
 
 const EnquiryModal = dynamic(() => import("./EnquiryModal"), { ssr: false });
 
@@ -326,13 +327,8 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
 
   // Lock body scroll when mobile menu drawer is open
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = "";
-      };
-    }
-    return undefined;
+    if (!mobileMenuOpen) return undefined;
+    return lockBodyScroll();
   }, [mobileMenuOpen]);
 
   // Global event listener for modal triggers across the page
@@ -742,9 +738,9 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
             onClick={(e) => {
               if (e.target === e.currentTarget) setMobileMenuOpen(false);
             }}
-            className="lg:hidden fixed inset-x-0 top-full h-[calc(100dvh-100%)] bg-slate-900/40 backdrop-blur-xs z-50 overflow-y-auto overscroll-contain animate-in fade-in duration-200"
+            className="lg:hidden absolute inset-x-0 top-full h-[100dvh] bg-slate-900/40 backdrop-blur-xs z-50 overflow-y-auto overscroll-contain animate-in fade-in duration-200"
           >
-            <div className="bg-white border-b border-slate-200 shadow-xl px-4 sm:px-5 py-4 md:py-6 space-y-4 max-h-full overflow-y-auto animate-in slide-in-from-top-2">
+            <div className="bg-white border-b border-slate-200 shadow-xl px-4 sm:px-5 py-4 md:py-6 space-y-4 max-h-[calc(100dvh-5rem)] overflow-y-auto animate-in slide-in-from-top-2">
               
               {/* Accordion Menu List */}
               <div className="space-y-1 divide-y divide-slate-100 font-sans">

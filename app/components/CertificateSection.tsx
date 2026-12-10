@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { ArrowRight, ZoomIn, X, Award, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { openEnquiryModal } from "./EnquiryModal";
+import { lockBodyScroll } from "@/lib/scroll-lock";
 
 interface CertificateSectionProps {
   admissionYear?: string;
@@ -53,10 +54,10 @@ export default function CertificateSection({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setIsZoomOpen(false);
     };
-    document.body.style.overflow = "hidden";
+    const unlockScroll = lockBodyScroll();
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = "";
+      unlockScroll();
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isZoomOpen]);

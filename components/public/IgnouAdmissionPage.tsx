@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AdmissionForm } from "@/components/public/AdmissionForm";
+import { lockBodyScroll } from "@/lib/scroll-lock";
 
 const WHY_CHOOSE_ITEMS = [
   {
@@ -115,11 +116,11 @@ export function IgnouAdmissionPage() {
       if (e.key === "Escape") setIsPopupOpen(false);
     };
 
-    document.body.style.overflow = "hidden";
+    const unlockScroll = lockBodyScroll();
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = "";
+      unlockScroll();
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isPopupOpen]);

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { AdminLayoutWrapper } from "@/components/admin/AdminLayoutWrapper";
+import { lockBodyScroll } from "@/lib/scroll-lock";
 import {
   Users,
   Shield,
@@ -43,10 +44,10 @@ export default function AdminUsersPage() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setShowAddModal(false);
     };
-    document.body.style.overflow = "hidden";
+    const unlockScroll = lockBodyScroll();
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = "";
+      unlockScroll();
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [showAddModal]);

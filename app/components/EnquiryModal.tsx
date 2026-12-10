@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import { HOME_PAGE_COURSES } from "@/lib/form-constants";
 import { AdmissionForm } from "@/components/public/AdmissionForm";
+import { lockBodyScroll } from "@/lib/scroll-lock";
 
 export interface EnquiryOptions {
   course?: string;
@@ -65,11 +66,11 @@ export default function EnquiryModal({
       if (e.key === "Escape") onClose();
     };
 
-    document.body.style.overflow = "hidden";
+    const unlockScroll = lockBodyScroll();
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = "";
+      unlockScroll();
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen, onClose]);

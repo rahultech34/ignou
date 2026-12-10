@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { X, Check, ArrowRight, Award, ShieldCheck, DollarSign, BookOpen, Laptop, Scale } from "lucide-react";
 import { openEnquiryModal } from "./EnquiryModal";
+import { lockBodyScroll } from "@/lib/scroll-lock";
 
 interface University {
   id: string;
@@ -114,10 +115,10 @@ export default function CompareModal({ isOpen, onClose }: CompareModalProps) {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
-    document.body.style.overflow = "hidden";
+    const unlockScroll = lockBodyScroll();
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = "";
+      unlockScroll();
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen, onClose]);

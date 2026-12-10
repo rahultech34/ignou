@@ -5,6 +5,7 @@ import Image from "next/image";
 import { MbaSpecialization } from "@/lib/types";
 import { sanitizePublicHtml } from "@/lib/sanitize";
 import { AdmissionForm } from "./AdmissionForm";
+import { lockBodyScroll } from "@/lib/scroll-lock";
 
 interface MbaDetailPageProps {
   item: MbaSpecialization;
@@ -140,11 +141,11 @@ export function MbaDetailPage({ item }: MbaDetailPageProps) {
       if (e.key === "Escape") setIsPopupOpen(false);
     };
 
-    document.body.style.overflow = "hidden";
+    const unlockScroll = lockBodyScroll();
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = "";
+      unlockScroll();
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isPopupOpen]);
