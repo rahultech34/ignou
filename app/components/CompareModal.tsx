@@ -225,8 +225,8 @@ export default function CompareModal({ isOpen, onClose }: CompareModalProps) {
               <Award className="w-3.5 h-3.5 text-sky-600" /> NAAC Accreditation
             </div>
             <div className="grid grid-cols-2 divide-x divide-slate-200 p-3 sm:p-4 bg-white">
-              <div className="font-semibold text-slate-800 pr-3">{u1.naac}</div>
-              <div className="font-semibold text-slate-800 pl-3">{u2.naac}</div>
+              <div className="min-w-0 font-semibold text-slate-800 pr-2.5 sm:pr-3 break-words">{u1.naac}</div>
+              <div className="min-w-0 font-semibold text-slate-800 pl-2.5 sm:pl-3 break-words">{u2.naac}</div>
             </div>
 
             {/* Approvals & Recognition */}
@@ -234,17 +234,17 @@ export default function CompareModal({ isOpen, onClose }: CompareModalProps) {
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Regulatory Recognitions
             </div>
             <div className="grid grid-cols-2 divide-x divide-slate-200 p-3 sm:p-4 bg-white">
-              <div className="flex flex-wrap gap-1.5 pr-3">
+              <div className="min-w-0 flex flex-wrap gap-1.5 pr-2.5 sm:pr-3">
                 {u1.approvals.map((app) => (
                   <span key={app} className="inline-flex items-center gap-1 text-xs px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md font-medium">
-                    <Check className="w-3 h-3" /> {app}
+                    <Check className="w-3 h-3 shrink-0" /> {app}
                   </span>
                 ))}
               </div>
-              <div className="flex flex-wrap gap-1.5 pl-3">
+              <div className="min-w-0 flex flex-wrap gap-1.5 pl-2.5 sm:pl-3">
                 {u2.approvals.map((app) => (
                   <span key={app} className="inline-flex items-center gap-1 text-xs px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md font-medium">
-                    <Check className="w-3 h-3" /> {app}
+                    <Check className="w-3 h-3 shrink-0" /> {app}
                   </span>
                 ))}
               </div>
@@ -264,8 +264,8 @@ export default function CompareModal({ isOpen, onClose }: CompareModalProps) {
               <DollarSign className="w-3.5 h-3.5 text-amber-600" /> Total BCA / UG Fee
             </div>
             <div className="grid grid-cols-2 divide-x divide-slate-200 p-3 sm:p-4 bg-white">
-              <div className="font-medium text-slate-800 pr-3">{u1.bcaFee}</div>
-              <div className="font-medium text-slate-800 pl-3">{u2.bcaFee}</div>
+              <div className="min-w-0 font-medium text-slate-800 pr-2.5 sm:pr-3 break-words">{u1.bcaFee}</div>
+              <div className="min-w-0 font-medium text-slate-800 pl-2.5 sm:pl-3 break-words">{u2.bcaFee}</div>
             </div>
 
             {/* Examination Mode */}
@@ -273,8 +273,8 @@ export default function CompareModal({ isOpen, onClose }: CompareModalProps) {
               <BookOpen className="w-3.5 h-3.5 text-sky-600" /> Examination Mode & Centers
             </div>
             <div className="grid grid-cols-2 divide-x divide-slate-200 p-3 sm:p-4 bg-white">
-              <div className="text-slate-700 text-xs sm:text-sm pr-3">{u1.examMode}</div>
-              <div className="text-slate-700 text-xs sm:text-sm pl-3">{u2.examMode}</div>
+              <div className="min-w-0 text-slate-700 text-xs sm:text-sm pr-2.5 sm:pr-3 break-words">{u1.examMode}</div>
+              <div className="min-w-0 text-slate-700 text-xs sm:text-sm pl-2.5 sm:pl-3 break-words">{u2.examMode}</div>
             </div>
 
             {/* Learning Format */}
@@ -282,8 +282,8 @@ export default function CompareModal({ isOpen, onClose }: CompareModalProps) {
               <Laptop className="w-3.5 h-3.5 text-blue-600" /> Learning Material & LMS
             </div>
             <div className="grid grid-cols-2 divide-x divide-slate-200 p-3 sm:p-4 bg-white">
-              <div className="text-slate-700 text-xs sm:text-sm pr-3">{u1.studyFormat}</div>
-              <div className="text-slate-700 text-xs sm:text-sm pl-3">{u2.studyFormat}</div>
+              <div className="min-w-0 text-slate-700 text-xs sm:text-sm pr-2.5 sm:pr-3 break-words">{u1.studyFormat}</div>
+              <div className="min-w-0 text-slate-700 text-xs sm:text-sm pl-2.5 sm:pl-3 break-words">{u2.studyFormat}</div>
             </div>
 
             {/* Key Highlight */}
@@ -291,8 +291,8 @@ export default function CompareModal({ isOpen, onClose }: CompareModalProps) {
               <Award className="w-3.5 h-3.5 text-amber-500" /> Student Verdict & Best For
             </div>
             <div className="grid grid-cols-2 divide-x divide-slate-200 p-3 sm:p-4 bg-white">
-              <div className="text-xs text-slate-600 leading-relaxed pr-3">{u1.highlight}</div>
-              <div className="text-xs text-slate-600 leading-relaxed pl-3">{u2.highlight}</div>
+              <div className="min-w-0 text-xs text-slate-600 leading-relaxed pr-2.5 sm:pr-3 break-words">{u1.highlight}</div>
+              <div className="min-w-0 text-xs text-slate-600 leading-relaxed pl-2.5 sm:pl-3 break-words">{u2.highlight}</div>
             </div>
           </div>
         </div>
@@ -317,7 +317,7 @@ export default function CompareModal({ isOpen, onClose }: CompareModalProps) {
               }}
               className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 rounded-lg shadow-sm transition-all cursor-pointer"
             >
-              Free Career Counseling <ArrowRight className="w-3.5 h-3.5" />
+              Free Admission Counselling <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>

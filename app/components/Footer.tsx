@@ -13,6 +13,7 @@ import {
   Mail,
 } from "lucide-react";
 import { SiteSettings } from "@/lib/types";
+import { PORTAL_DISCLAIMER } from "@/lib/disclaimer";
 
 interface FooterProps {
   settings?: SiteSettings;
@@ -45,8 +46,8 @@ export default function Footer({ settings }: FooterProps) {
           {/* COLUMN 1: Brand & Accreditation */}
           <div className="col-span-4 md:col-span-4 lg:col-span-3 min-w-0 space-y-4">
             
-            {/* Logo + University Brand Badge */}
-            <div className="flex items-center flex-wrap gap-y-2">
+            {/* Brand Logo */}
+            <div className="flex items-center">
               <div className="bg-white px-2.5 py-1.5 rounded-lg inline-flex items-center shadow-xs shrink-0">
                 <Image
                   src="/edukyu-logo.png"
@@ -55,19 +56,6 @@ export default function Footer({ settings }: FooterProps) {
                   height={24}
                   className="h-5 w-auto object-contain"
                 />
-              </div>
-
-              {/* Vertical Divider */}
-              <div className="h-6 w-[1.5px] bg-slate-700/80 mx-2.5 shrink-0" />
-
-              {/* University Title */}
-              <div className="flex flex-col justify-center min-w-0">
-                <span className="text-base sm:text-lg font-black tracking-wider text-white leading-none">
-                  IGNOU
-                </span>
-                <span className="text-[9px] tracking-widest uppercase font-semibold text-slate-400 mt-1 truncate">
-                  DISTANCE & ONLINE EDUCATION
-                </span>
               </div>
             </div>
 
@@ -209,11 +197,6 @@ export default function Footer({ settings }: FooterProps) {
                   Distance &amp; Online MLIS (Library Science)
                 </Link>
               </li>
-              <li>
-                <Link href="/mba-specializations" className="hover:text-white transition-colors block truncate">
-                  MBA Specializations (Finance, HR, IT, etc.)
-                </Link>
-              </li>
             </ul>
 
             <div className="pt-1.5">
@@ -227,17 +210,17 @@ export default function Footer({ settings }: FooterProps) {
             </div>
           </div>
 
-          {/* COLUMN 4: STUDENT ZONE */}
+          {/* COLUMN 4: QUICK LINKS */}
           <div className="col-span-4 sm:col-span-2 md:col-span-4 lg:col-span-2 min-w-0 space-y-3">
             <div className="text-white font-bold text-xs sm:text-sm tracking-wider uppercase mb-3.5 sm:whitespace-nowrap">
-              STUDENT ZONE
+              QUICK LINKS
             </div>
 
             <ul className="space-y-2 text-xs sm:text-[13px] text-slate-400 font-medium">
               <li>
-                <a href="#admission-form" className="hover:text-white transition-colors block truncate">
+                <Link href="/ignou-admission" className="hover:text-white transition-colors block truncate">
                   Admission Details
-                </a>
+                </Link>
               </li>
               <li>
                 <Link href="/programs" className="hover:text-white transition-colors block truncate">
@@ -245,19 +228,19 @@ export default function Footer({ settings }: FooterProps) {
                 </Link>
               </li>
               <li>
-                <a href="#hall-ticket" className="hover:text-white transition-colors block truncate">
+                <Link href="/ignou-hall-ticket" className="hover:text-white transition-colors block truncate">
                   Admit Card / Hall Ticket
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#egyankosh" className="hover:text-white transition-colors block truncate">
+                <Link href="/ignou-study-material" className="hover:text-white transition-colors block truncate">
                   Study Materials
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#grade-card" className="hover:text-white transition-colors block truncate">
+                <Link href="/ignou-exam-result" className="hover:text-white transition-colors block truncate">
                   Examination Results
-                </a>
+                </Link>
               </li>
               <li>
                 <Link href="/blogs" className="hover:text-white transition-colors block truncate">
@@ -287,13 +270,13 @@ export default function Footer({ settings }: FooterProps) {
             </ul>
 
             <div className="pt-1.5">
-              <a
-                href="#student-login"
+              <Link
+                href="/ignou-admission-status"
                 className="text-[#009FE3] hover:text-sky-300 font-semibold inline-flex items-center gap-1.5 text-xs transition-colors"
               >
                 <span>Student Portal</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -336,7 +319,7 @@ export default function Footer({ settings }: FooterProps) {
         </div>
 
         {/* Bottom Horizontal Divider & Legal Bar */}
-        <div className="mt-14 pt-6 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 text-center sm:text-left">
+        <div className="mt-10 sm:mt-14 pt-6 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 text-center sm:text-left">
           <div>
             © {new Date().getFullYear()} EduKyu • Independent University Information & Admission Guidance Portal.
           </div>
@@ -351,6 +334,19 @@ export default function Footer({ settings }: FooterProps) {
               Disclaimer
             </Link>
           </div>
+        </div>
+
+        {/* Bottom Disclaimer */}
+        <div
+          id="disclaimer"
+          className="mt-6 pt-5 border-t border-slate-900/80 scroll-mt-24 text-center sm:text-left"
+        >
+          <p className="text-[11px] sm:text-xs text-slate-400 leading-relaxed">
+            <span className="font-bold text-amber-400 uppercase tracking-wider mr-1.5">
+              Disclaimer:
+            </span>
+            {PORTAL_DISCLAIMER}
+          </p>
         </div>
 
       </div>

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getProgramBySlug, getSiteSettings } from "@/lib/admin-data";
+import { getCurrentAdmin } from "@/lib/auth";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
 import { ProgramDetailPage } from "@/components/public/ProgramDetailPage";
@@ -20,6 +21,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title: "Program Not Found | IGNOU Admission Portal",
     };
+  }
+
+  if (program.status === "draft") {
+    const admin = await getCurrentAdmin();
+    if (!admin) {
+      return {
+        title: "Program Not Found | IGNOU Admission Portal",
+      };
+    }
   }
 
   return {
@@ -59,6 +69,13 @@ export default async function ProgramDetailRoute({ params }: Props) {
 
   if (!program) {
     notFound();
+  }
+
+  if (program.status === "draft") {
+    const admin = await getCurrentAdmin();
+    if (!admin) {
+      notFound();
+    }
   }
 
   return (

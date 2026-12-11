@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
 
     if (error || !user) {
       return NextResponse.json(
-        { error: error || "Invalid credentials. Use demo: admin@edukyu.com / admin123" },
+        { error: error || "Invalid email or password." },
         { status: 401 }
       );
     }

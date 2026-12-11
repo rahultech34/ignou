@@ -2,26 +2,23 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import {
   GraduationCap,
   Clock,
-  BookOpen,
   DollarSign,
-  Briefcase,
   CheckCircle2,
   ShieldCheck,
   ChevronDown,
-  HelpCircle,
-  Phone,
-  Mail,
-  ChevronRight,
-  Send,
-  Lock,
 } from "lucide-react";
 import { Program } from "@/lib/types";
 import { openEnquiryModal } from "@/app/components/EnquiryModal";
 import { AdmissionForm } from "./AdmissionForm";
+import { CustomSectionsRenderer } from "./CustomSectionsRenderer";
+import {
+  getCustomSectionAnchorId,
+  getVisibleCustomSections,
+} from "@/lib/custom-sections";
+import { sanitizeSafeUrl } from "@/lib/sanitize";
 
 interface ProgramDetailPageProps {
   program: Program;
@@ -31,8 +28,22 @@ export function ProgramDetailPage({ program }: ProgramDetailPageProps) {
   const [activeSection, setActiveSection] = useState<string>("overview");
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
-  const isMBA =
-    program.type === "mba" || program.code.toUpperCase().includes("MBA");
+  const visibleCustomSections = useMemo(
+    () => getVisibleCustomSections(program.customSections),
+    [program.customSections]
+  );
+
+  const customHeroImage = sanitizeSafeUrl(program.heroImage);
+
+  const admissionChecklist =
+    program.admissionHighlights && program.admissionHighlights.length > 0
+      ? program.admissionHighlights
+      : [
+          "Direct Online Admission: Merit-based admission without CUET examination requirement.",
+          "Flexible Installments: Pay semester-wise fee starting from low economical rates.",
+          "Self-Paced Learning: Printed books delivered home plus 24x7 eGyanKosh digital access.",
+          "Government Degree: UGC-DEB entitled degree accepted for UPSC & Govt Jobs.",
+        ];
 
   const navItems = useMemo(
     () => [
@@ -45,11 +56,20 @@ export function ProgramDetailPage({ program }: ProgramDetailPageProps) {
       ...(program.highlights && program.highlights.length > 0
         ? [{ id: "highlights", label: "Key Highlights" }]
         : []),
+      ...visibleCustomSections.map((sec, idx) => ({
+        id: getCustomSectionAnchorId(sec, idx),
+        label: sec.heading || `Section ${idx + 1}`,
+      })),
       ...(program.faqs && program.faqs.length > 0
         ? [{ id: "faqs", label: "FAQs" }]
         : []),
     ],
-    [program.curriculum, program.highlights, program.faqs]
+    [
+      program.curriculum,
+      program.highlights,
+      program.faqs,
+      visibleCustomSections,
+    ]
   );
 
   useEffect(() => {
@@ -78,25 +98,12 @@ export function ProgramDetailPage({ program }: ProgramDetailPageProps) {
     setActiveSection(id);
     const element = document.getElementById(id);
     if (element) {
-      const yOffset = -135; // Navbar (~65px) + Subnav (~52px) + breathing buffer (~18px)
+      const yOffset = -125; // Navbar + Subnav + breathing buffer
       const y =
         element.getBoundingClientRect().top + window.pageYOffset + yOffset;
       window.scrollTo({ top: y, behavior: "smooth" });
     }
   };
-
-  const directoryUrl =
-    program.type === "ug"
-      ? "/ug-programs"
-      : program.type === "pg"
-        ? "/pg-programs"
-        : "/programs";
-  const directoryLabel =
-    program.type === "ug"
-      ? "UG Programs"
-      : program.type === "pg"
-        ? "PG Programs"
-        : "All Programs";
 
   return (
     <main className="min-h-screen bg-slate-50 flex flex-col font-sans">
@@ -109,15 +116,24 @@ export function ProgramDetailPage({ program }: ProgramDetailPageProps) {
 
       {/* Hero Showcase */}
       <section className="relative overflow-hidden bg-slate-950 text-white py-12 lg:py-16">
-        <Image
-          src="/IGNOU-img.webp"
-          alt="Indira Gandhi National Open University (IGNOU)"
-          fill
-          sizes="100vw"
-          quality={75}
-          priority
-          className="object-cover object-center"
-        />
+        {customHeroImage ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={customHeroImage}
+            alt={program.heroImageAlt || program.title}
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+        ) : (
+          <Image
+            src="/IGNOU-img.webp"
+            alt={program.heroImageAlt || "Indira Gandhi National Open University (IGNOU)"}
+            fill
+            sizes="100vw"
+            quality={75}
+            priority
+            className="object-cover object-center"
+          />
+        )}
         <div className="absolute inset-0 bg-slate-950/75" />
 
         <div className="site-container relative z-10">
@@ -163,7 +179,12 @@ export function ProgramDetailPage({ program }: ProgramDetailPageProps) {
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => scrollToSection("admission-form")}
+                  onClick={() =>
+                    openEnquiryModal({
+                      course: program.code || program.title,
+                      source: `Program Hero - ${program.code}`,
+                    })
+                  }
                   className="px-6 py-3 rounded-xl bg-[#ffcc00] hover:bg-[#ffb700] text-slate-950 font-extrabold text-sm shadow-lg hover:shadow-xl transition-all cursor-pointer"
                 >
                   Apply for Admission 2026-27
@@ -181,22 +202,24 @@ export function ProgramDetailPage({ program }: ProgramDetailPageProps) {
                 </div>
 
                 <ul className="space-y-3 text-xs sm:text-sm text-slate-200">
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-                    <span><strong>Direct Online Admission:</strong> Merit-based admission without CUET examination requirement.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-                    <span><strong>Flexible Installments:</strong> Pay semester-wise fee starting from low economical rates.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-                    <span><strong>Self-Paced Learning:</strong> Printed books delivered home plus 24x7 eGyanKosh digital access.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-                    <span><strong>Government Degree:</strong> UGC-DEB entitled degree accepted for UPSC &amp; Govt Jobs.</span>
-                  </li>
+                  {admissionChecklist.map((item, idx) => {
+                    const colonIdx = item.indexOf(":");
+                    return (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                        <span>
+                          {colonIdx > 0 && colonIdx < 40 ? (
+                            <>
+                              <strong>{item.slice(0, colonIdx + 1)}</strong>
+                              {item.slice(colonIdx + 1)}
+                            </>
+                          ) : (
+                            item
+                          )}
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
 
                 <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
@@ -211,7 +234,7 @@ export function ProgramDetailPage({ program }: ProgramDetailPageProps) {
       </section>
 
       {/* Sticky Tab Navigation Bar — CENTERED */}
-      <section className="bg-white/95 backdrop-blur-md border-b border-slate-200/90 sticky top-[60px] sm:top-[64px] z-30 shadow-xs">
+      <section className="bg-white/95 backdrop-blur-md border-b border-slate-200/90 sticky top-[52px] sm:top-[56px] z-30 shadow-xs">
         <div className="site-container">
           <div className="flex items-center justify-start sm:justify-center gap-1.5 sm:gap-2.5 overflow-x-auto py-2.5 sm:py-3 no-scrollbar">
             {navItems.map((item) => (
@@ -396,6 +419,9 @@ export function ProgramDetailPage({ program }: ProgramDetailPageProps) {
                 </div>
               )}
 
+              {/* 5.5 Custom Dynamic Sections */}
+              <CustomSectionsRenderer sections={visibleCustomSections} />
+
               {/* 6. FAQs */}
               {program.faqs && program.faqs.length > 0 && (
                 <div
@@ -454,7 +480,7 @@ export function ProgramDetailPage({ program }: ProgramDetailPageProps) {
               {/* 1. Dedicated Admission & Counseling Form */}
               <AdmissionForm
                 formTitle={`Apply for ${program.code} 2026-27`}
-                formSubtitle="Direct Admission · No CUET · Free Counseling"
+                formSubtitle="Direct Admission · No CUET · Free Admission Counselling"
                 source={`Course Sticky Sidebar - ${program.code}`}
                 defaultCourse={program.title}
               />

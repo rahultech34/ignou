@@ -1,24 +1,17 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import {
   BookOpen,
   GraduationCap,
   Award,
   CheckCircle2,
-  AlertCircle,
-  FileText,
-  Clock,
   ChevronDown,
   ChevronUp,
   MapPin,
-  HelpCircle,
   ArrowRight,
   ShieldCheck,
   Building,
-  UploadCloud,
-  CheckSquare,
   AlertTriangle,
   Lightbulb,
 } from "lucide-react";
@@ -260,85 +253,6 @@ export default function HomeGuideSection({ guide }: HomeGuideSectionProps) {
           </div>
         </div>
 
-        {/* 3. How to Apply & Documents Required */}
-        <div className="bg-gradient-to-br from-[#0b2545] to-[#022859] rounded-3xl p-6 sm:p-10 text-white shadow-xl mb-12 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
-          
-          <div className="relative z-10">
-            <div className="max-w-3xl mb-8">
-              <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-                How to Apply for IGNOU Admission
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-300 mt-2">
-                Follow these 6 simple steps on the official online portal to secure your seat.
-              </p>
-            </div>
-
-            {/* Step-by-Step Flow */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-              {data.howToApply.steps.map((step, idx) => (
-                <div
-                  key={idx}
-                  className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 hover:border-sky-400/50 transition-colors"
-                >
-                  <div className="flex items-center gap-2.5 mb-2">
-                    <span className="w-7 h-7 rounded-xl bg-[#009FE3] text-white font-black text-xs flex items-center justify-center shadow-xs">
-                      {idx + 1}
-                    </span>
-                    <span className="text-xs font-bold uppercase tracking-wider text-sky-200">
-                      Step {idx + 1}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-200 leading-relaxed font-normal">
-                    {step}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            {/* Official Link Banner */}
-            <div className="p-4 rounded-2xl bg-white/15 border border-white/20 flex flex-col sm:flex-row items-center justify-between gap-4 mb-8">
-              <div className="text-xs sm:text-sm text-slate-200 text-center sm:text-left">
-                For admission help, registration &amp; latest updates, visit the{" "}
-                <Link
-                  href="/ignou-admission"
-                  className="font-bold text-[#ffcc00] underline hover:text-amber-300 inline-flex items-center gap-1"
-                >
-                  <span>IGNOU Admission Portal</span>
-                </Link>{" "}
-                page.
-              </div>
-              <button
-                type="button"
-                onClick={() => openEnquiryModal({ source: "Guide - Apply Now" })}
-                className="px-5 py-2.5 rounded-xl bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 font-extrabold text-xs shadow-md transition-all shrink-0 cursor-pointer"
-              >
-                Get Free Admission Help
-              </button>
-            </div>
-
-            {/* Documents Required Checklist */}
-            <div className="pt-6 border-t border-white/15">
-              <h4 className="text-sm sm:text-base font-bold text-white mb-3 flex items-center gap-2">
-                <FileText className="w-4 h-4 text-sky-300" />
-                Documents Required for Online Application:
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-                {data.documentsRequired.map((doc, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-200 flex items-center gap-2"
-                  >
-                    <CheckSquare className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>{doc}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-          </div>
-        </div>
-
         {/* 4. Academic Lifecycle: Study Material, Results & Regional Centres */}
         <div className="grid grid-cols-1 md:grid-cols-3 site-gutter mb-12">
           
@@ -493,7 +407,7 @@ export default function HomeGuideSection({ guide }: HomeGuideSectionProps) {
             </button>
             <button
               type="button"
-              onClick={() => openEnquiryModal({ course: "Free Career Counseling", source: "Guide - Callback CTA" })}
+              onClick={() => openEnquiryModal({ course: "Free Admission Counselling", source: "Guide - Callback CTA" })}
               className="px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm transition-all cursor-pointer"
             >
               Request Free Counselor Call

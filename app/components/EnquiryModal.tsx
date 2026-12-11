@@ -41,6 +41,7 @@ function resolveModalCourse(rawCourse?: string): string {
   if (
     lower.includes("request callback") ||
     lower.includes("free career counseling") ||
+    lower.includes("free admission counselling") ||
     lower.includes("general admission") ||
     lower.includes("ignou admission")
   ) {
@@ -86,7 +87,7 @@ export default function EnquiryModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Book 100% Free Counseling"
+      aria-label="Free Admission Counselling"
       onClick={onClose}
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200"
     >
@@ -104,7 +105,7 @@ export default function EnquiryModal({
         </button>
 
         <AdmissionForm
-          formTitle="Book 100% Free Counseling"
+          formTitle="Free Admission Counselling"
           formSubtitle={subtitleTarget}
           source={source || "Enquiry Popup"}
           defaultCourse={resolvedCourse}

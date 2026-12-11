@@ -1,6 +1,31 @@
+export type CustomSectionLayout =
+  | "rich"
+  | "image-top"
+  | "image-left"
+  | "image-right"
+  | "table";
+
+export interface CustomPageSection {
+  id: string;
+  heading: string;
+  layout: CustomSectionLayout;
+  contentHtml?: string;
+  imageUrl?: string;
+  imageAlt?: string;
+  tableRows?: string[][];
+  hasTableHeader?: boolean;
+  visible?: boolean;
+  order?: number;
+}
+
+export type NavbarMenuGroup =
+  | "distance-ug"
+  | "distance-pg"
+  | "student-zone";
+
 export interface Program {
   id: string;
-  type: "ug" | "pg" | "mba";
+  type: "ug" | "pg";
   title: string;
   code: string;
   slug: string;
@@ -10,13 +35,19 @@ export interface Program {
   eligibility: string;
   mode: "Distance" | "Online" | "Distance & Online";
   badge?: string;
+  heroImage?: string;
+  heroImageAlt?: string;
   shortDescription: string;
   overview?: string;
+  admissionHighlights?: string[];
   highlights?: string[];
   curriculum?: { semester: string; subjects: string[] }[];
+  customSections?: CustomPageSection[];
   faqs?: { question: string; answer: string }[];
   metaTitle?: string;
   metaDescription?: string;
+  showInNavbar?: boolean;
+  navbarGroup?: NavbarMenuGroup;
   status: "published" | "draft";
   displayOrder?: number;
   createdAt: string;
@@ -99,25 +130,6 @@ export interface Blog {
 
 export type NewsArticle = Blog;
 
-export interface MbaSpecialization {
-  id: string;
-  title: string;
-  slug: string;
-  excerpt: string;
-  content: string;
-  category: string;
-  author: string;
-  readTime: string;
-  coverImage?: string;
-  tags?: string[];
-  metaTitle?: string;
-  metaDescription?: string;
-  status: "published" | "draft";
-  displayOrder?: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface StudentResource {
   id: string;
   title: string;
@@ -128,6 +140,9 @@ export interface StudentResource {
   linkText: string;
   linkUrl: string;
   instructions?: string[];
+  heroImage?: string;
+  heroImageAlt?: string;
+  customSections?: CustomPageSection[];
   iconName?: string;
   status: "published" | "draft";
   displayOrder?: number;
@@ -199,6 +214,18 @@ export interface HomePageData {
   aboutParagraphs?: string[];
   latestNews?: NewsItem[];
   guide?: HomeGuideData;
+  heroImage?: string;
+  heroImageAlt?: string;
+  certificateImage?: string;
+  certificateImageAlt?: string;
+  customSections?: CustomPageSection[];
+  customSectionsPlacement?: "after-about" | "after-courses" | "after-guide";
+  showUtilitiesStrip?: boolean;
+  showAboutSection?: boolean;
+  showCertificateSection?: boolean;
+  showPopularCourses?: boolean;
+  showApplicationProcess?: boolean;
+  showHomeGuide?: boolean;
   updatedAt: string;
 }
 
@@ -237,7 +264,6 @@ export interface StoredAdminUser {
 export interface DashboardStats {
   totalUg: number;
   totalPg: number;
-  totalMba: number;
   totalBlogs: number;
   totalNews?: number;
   totalStudentResources: number;
@@ -249,7 +275,7 @@ export interface DashboardStats {
   recentLeads?: Lead[];
   recentActivity: {
     id: string;
-    type: "ug" | "pg" | "mba" | "blog" | "news" | "student";
+    type: "ug" | "pg" | "blog" | "news" | "student";
     title: string;
     href: string;
     status: "published" | "draft";
@@ -266,6 +292,55 @@ export interface MediaItem {
   uploadedAt: string;
 }
 
+export type CmsPageGroup = "course-guide" | "student-zone" | "custom";
+
+export type CmsContentBlock =
+  | { type: "subheading"; text: string }
+  | { type: "paragraph"; rich: string }
+  | { type: "ul"; items: string[] }
+  | { type: "ol"; items: string[] }
+  | { type: "table"; rows: string[][]; hasHeader?: boolean }
+  | { type: "image"; src: string; alt?: string; caption?: string }
+  | { type: "html"; html: string };
+
+export interface CmsPageSection {
+  heading: string;
+  blocks: CmsContentBlock[];
+}
+
+export interface CmsFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface CmsPage {
+  id: string;
+  key: string;
+  route: string;
+  group: CmsPageGroup;
+  navLabel: string;
+  defaultCourse: string;
+  metaTitle: string;
+  metaDescription: string;
+  canonicalUrl?: string;
+  title: string;
+  heroIntro: string[];
+  heroImage?: string;
+  heroImageAlt?: string;
+  sections: CmsPageSection[];
+  customSections?: CustomPageSection[];
+  faqs: CmsFaqItem[];
+  status: "published" | "draft";
+  isCustomPage?: boolean;
+  isCustomized?: boolean;
+  isDeleted?: boolean;
+  showInNavbar?: boolean;
+  navbarGroup?: NavbarMenuGroup;
+  displayOrder?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface Lead {
   id: string;
   name: string;
@@ -278,6 +353,7 @@ export interface Lead {
   prog_id?: string;
   university_name?: string;
   university_code?: string;
+  source?: string;
   source_name?: string;
   source_id?: string;
   supplier_id?: string;
@@ -287,6 +363,7 @@ export interface Lead {
   crm_status?: "synced" | "pending" | "failed";
   crm_lead_id?: string;
   crm_response?: string;
+  synced_at?: string;
   status?: "new" | "contacted" | "in-progress" | "enrolled" | "closed";
   notes?: string;
   created_at?: string | number | Date;

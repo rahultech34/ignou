@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPrograms, saveProgram } from "@/lib/admin-data";
+import { getAdminFromRequest } from "@/lib/auth";
 import { Program } from "@/lib/types";
 
 export async function GET(request: NextRequest) {
+  const admin = await getAdminFromRequest(request);
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const { searchParams } = new URL(request.url);
-    const type = searchParams.get("type") as "ug" | "pg" | "mba" | null;
+    const type = searchParams.get("type") as "ug" | "pg" | null;
     const programs = await getPrograms(type || undefined);
     return NextResponse.json({ success: true, programs });
   } catch (e: unknown) {
@@ -17,6 +23,11 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const admin = await getAdminFromRequest(request);
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const body = (await request.json()) as Program;
     if (!body.title || !body.type) {

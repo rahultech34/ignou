@@ -428,7 +428,7 @@ export function IgnouAdmissionPage() {
               className="col-span-4 md:col-span-8 lg:col-span-4 lg:sticky lg:top-[96px] self-start z-20 w-full max-w-[420px] lg:max-w-[440px] mx-auto lg:ml-auto scroll-mt-28"
             >
               <AdmissionForm
-                formTitle="Book 100% Free Counseling"
+                formTitle="Free Admission Counselling"
                 formSubtitle="Get 1 to 1 Expert Guidance for IGNOU Admission"
                 source="IGNOU Admission Page Sidebar"
                 defaultCourse="MBA"
@@ -460,10 +460,11 @@ export function IgnouAdmissionPage() {
               ×
             </button>
             <AdmissionForm
-              formTitle="Book 100% Free Counseling"
+              formTitle="Free Admission Counselling"
               formSubtitle="Get 1 to 1 Expert Guidance for IGNOU Admission"
               source="IGNOU Admission Hero Popup"
               defaultCourse="MBA"
+              onSuccess={() => setIsPopupOpen(false)}
             />
           </div>
         </div>

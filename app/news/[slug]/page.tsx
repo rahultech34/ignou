@@ -23,6 +23,7 @@ import {
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
 import { AdmissionForm } from "@/components/public/AdmissionForm";
+import { OpenEnquiryButton } from "@/components/public/OpenEnquiryButton";
 import { calculateReadingTime } from "@/lib/blog-constants";
 
 interface Props {
@@ -448,7 +449,7 @@ export default async function NewsDetailPage({ params, searchParams }: Props) {
                 {/* Custom Form HTML */}
                 {newsItem.customFormHtml?.trim() && !newsItem.content.includes("<form") && (
                   <div
-                    className="pt-6 border-t border-slate-100 prose prose-slate max-w-none"
+                    className="pt-6 border-t border-slate-100 prose prose-slate max-w-none overflow-x-auto [&_table]:block [&_table]:overflow-x-auto"
                     dangerouslySetInnerHTML={{
                       __html: sanitizePublicHtml(newsItem.customFormHtml),
                     }}
@@ -492,13 +493,14 @@ export default async function NewsDetailPage({ params, searchParams }: Props) {
                       <Phone className="w-4 h-4 text-emerald-400" />
                       <span>{phone}</span>
                     </a>
-                    <a
-                      href="#counseling-form"
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#ffcc00] hover:bg-[#e6b800] text-[#0b2545] text-xs font-extrabold shadow-md transition-all active:scale-95"
+                    <OpenEnquiryButton
+                      course="MBA"
+                      source={`News Bottom CTA - ${newsItem.slug}`}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#ffcc00] hover:bg-[#e6b800] text-[#0b2545] text-xs font-extrabold shadow-md transition-all active:scale-95 cursor-pointer"
                     >
                       <span>Get Free Guidance</span>
                       <ArrowRight className="w-4 h-4 text-[#0b2545]" />
-                    </a>
+                    </OpenEnquiryButton>
                   </div>
                 </div>
               </article>
@@ -524,7 +526,7 @@ export default async function NewsDetailPage({ params, searchParams }: Props) {
         {relatedNews.length > 0 && (
           <section className="py-12 bg-white border-t border-slate-200/80">
             <div className="site-container">
-              <div className="flex items-center justify-between mb-8">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
                 <div>
                   <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">
                     Related News &amp; Updates

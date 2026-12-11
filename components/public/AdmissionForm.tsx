@@ -141,7 +141,7 @@ interface AdmissionFormProps {
 
 export function AdmissionForm({
   formTitle = "Apply for IGNOU Admission 2026-27",
-  formSubtitle = "UGC-DEB Recognized · No CUET Required · Free Counseling",
+  formSubtitle = "UGC-DEB Recognized · No CUET Required · Free Admission Counselling",
   source = "Blog Sidebar",
   onSuccess,
   defaultCourse = "",
@@ -159,6 +159,15 @@ export function AdmissionForm({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [refId, setRefId] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const successTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (successTimerRef.current) {
+        clearTimeout(successTimerRef.current);
+      }
+    };
+  }, []);
 
   if (defaultCourse !== prevDefaultCourse) {
     setPrevDefaultCourse(defaultCourse);
@@ -187,16 +196,17 @@ export function AdmissionForm({
     e.preventDefault();
     setError(null);
 
-    if (!formData.fullName.trim()) {
+    if (!formData.fullName.trim() || formData.fullName.trim().length < 2) {
       setError("Please enter your full name.");
       return;
     }
-    if (!formData.email.trim() || !formData.email.includes("@")) {
+    const trimmedEmail = formData.email.trim().toLowerCase();
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       setError("Please enter a valid email address.");
       return;
     }
     const cleanMobile = formData.mobile.replace(/\D/g, "");
-    if (!cleanMobile || cleanMobile.length < 10) {
+    if (!cleanMobile || cleanMobile.length !== 10) {
       setError("Please enter a valid 10-digit mobile number.");
       return;
     }
@@ -234,6 +244,7 @@ export function AdmissionForm({
 
       try {
         localStorage.setItem("ignou_enquiry_submitted", "true");
+        sessionStorage.setItem("ignou_session_enquiry_submitted", "true");
       } catch {
         // Storage unavailable
       }
@@ -241,7 +252,7 @@ export function AdmissionForm({
       setRefId(`IGNOU-2026-${Math.floor(100000 + Math.random() * 900000)}`);
       setIsSubmitted(true);
       if (onSuccess) {
-        setTimeout(onSuccess, 2200);
+        successTimerRef.current = setTimeout(onSuccess, 2200);
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to submit enquiry. Please try again.";
@@ -260,7 +271,7 @@ export function AdmissionForm({
         </div>
         <h3 className="text-lg font-bold text-slate-900">Application Received!</h3>
         <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-          Thank you, <strong className="text-slate-800">{formData.fullName}</strong>. An official academic counselor will call you on{" "}
+          Thank you, <strong className="text-slate-800">{formData.fullName}</strong>. An academic advisor from our team will call you on{" "}
           <strong className="text-slate-800">+91 {formData.mobile}</strong> shortly with your syllabus and fee details.
         </p>
         <div className="mt-3.5 p-2 bg-slate-50 rounded-lg border border-slate-200/60 text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
@@ -390,7 +401,7 @@ export function AdmissionForm({
             <span>Submitting details...</span>
           ) : (
             <>
-              <span>Apply &amp; Get Free Counseling</span>
+              <span>Apply &amp; Get Free Admission Counselling</span>
               <ArrowRight className="w-4 h-4 text-[#0b2545]" />
             </>
           )}

@@ -3,16 +3,12 @@
 import React, { useState, useEffect } from "react";
 import { AdminLayoutWrapper } from "@/components/admin/AdminLayoutWrapper";
 import {
-  Users,
   Shield,
   Plus,
   Mail,
-  Key,
   Trash2,
   CheckCircle2,
-  AlertCircle,
   X,
-  Lock,
   UserCheck,
 } from "lucide-react";
 
@@ -259,7 +255,7 @@ export default function AdminUsersPage() {
                         : user.role === "counselor"
                         ? "Leads CRM, Admission Follow-ups, Call logs"
                         : user.role === "editor"
-                        ? "Blogs, Articles, FAQs, Student Zone"
+                        ? "Blogs, Articles, FAQs, Pages"
                         : "Programs, Content, Media & CRM"}
                     </td>
 

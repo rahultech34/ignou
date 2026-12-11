@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   Award,
   CheckCircle,
@@ -17,6 +18,9 @@ import CertificateSection from "./CertificateSection";
 import ApplicationProcessSection from "./ApplicationProcessSection";
 import { openEnquiryModal } from "./EnquiryModal";
 import { AdmissionForm } from "@/components/public/AdmissionForm";
+import { CustomSectionsRenderer } from "@/components/public/CustomSectionsRenderer";
+import { sanitizeSafeUrl } from "@/lib/sanitize";
+import { getVisibleCustomSections } from "@/lib/custom-sections";
 
 interface HeroSectionProps {
   onOpenSearch?: () => void;
@@ -39,9 +43,22 @@ export default function HeroSection({
   const heroSubtitle =
     homePageData?.heroSubtitle ||
     "Admissions open for July 2026-27 academic session. Choose from 150+ UGC-DEB recognized degree programs with flexible self-paced learning and pan-India exam centers.";
+  const formHeading =
+    homePageData?.admissionFormHeading || "Free Admission Counselling";
   const formSubheading =
     homePageData?.admissionFormSubheading ||
     "Check eligibility, course fee & get personalized expert counseling";
+  const customHeroImage = sanitizeSafeUrl(homePageData?.heroImage);
+  const visibleCustomSections = getVisibleCustomSections(
+    homePageData?.customSections
+  );
+  const customPlacement =
+    homePageData?.customSectionsPlacement || "after-courses";
+  const showUtilitiesStrip = homePageData?.showUtilitiesStrip !== false;
+  const showAboutSection = homePageData?.showAboutSection !== false;
+  const showCertificateSection = homePageData?.showCertificateSection !== false;
+  const showPopularCourses = homePageData?.showPopularCourses !== false;
+  const showApplicationProcess = homePageData?.showApplicationProcess !== false;
 
   // Priority 1: Courses from Cloud Firestore DB
   const popularCourses =
@@ -51,7 +68,6 @@ export default function HeroSection({
           const codeUpper = (p.code || "").toUpperCase();
           const titleLower = (p.title || "").toLowerCase();
           if (
-            p.type === "mba" ||
             codeUpper.includes("MBA") ||
             codeUpper.includes("BBA") ||
             titleLower.includes("mba") ||
@@ -101,7 +117,7 @@ export default function HeroSection({
                 : "Master's"),
             duration: p.duration,
             fee: p.fee,
-            badge: p.badge || (p.type === "mba" ? "AICTE Approved" : "UGC-DEB"),
+            badge: p.badge || (codeUpper.includes("MBA") ? "AICTE Approved" : "UGC-DEB"),
             mode: p.mode || "Distance & Online",
             eligibility: p.eligibility,
             stream,
@@ -190,15 +206,30 @@ export default function HeroSection({
     <div className="flex flex-col w-full bg-slate-50 font-sans">
       {/* 1. HERO BANNER WITH ADMISSION FORM */}
       <section className="relative overflow-hidden bg-slate-950 text-white pt-10 sm:pt-14 pb-16">
-        <Image
-          src="/IGNOU-img.webp"
-          alt="Indira Gandhi National Open University (IGNOU)"
-          fill
-          sizes="100vw"
-          quality={75}
-          priority
-          className="object-cover object-center"
-        />
+        {customHeroImage ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={customHeroImage}
+            alt={
+              homePageData?.heroImageAlt ||
+              "Indira Gandhi National Open University (IGNOU)"
+            }
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+        ) : (
+          <Image
+            src="/IGNOU-img.webp"
+            alt={
+              homePageData?.heroImageAlt ||
+              "Indira Gandhi National Open University (IGNOU)"
+            }
+            fill
+            sizes="100vw"
+            quality={75}
+            priority
+            className="object-cover object-center"
+          />
+        )}
         <div className="absolute inset-0 bg-slate-950/75" />
 
         <div className="site-container relative z-10">
@@ -220,7 +251,7 @@ export default function HeroSection({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-5 text-xs text-slate-200 font-medium w-full">
                 <div className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>100% Free Career & Admission Counseling</span>
+                  <span>Free Admission Counselling</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -261,7 +292,7 @@ export default function HeroSection({
             {/* Right Column: Unified AdmissionForm Card */}
             <div id="admission-form" className="col-span-4 md:col-span-8 lg:col-span-5 w-full flex justify-center lg:justify-end pt-2 sm:pt-3 lg:pt-0 scroll-mt-28">
               <AdmissionForm
-                formTitle="Book 100% Free Counseling"
+                formTitle={formHeading}
                 formSubtitle={formSubheading}
                 source="Home Hero Form"
                 defaultCourse="MBA"
@@ -273,10 +304,11 @@ export default function HeroSection({
       </section>
 
       {/* 2. STUDENT UTILITIES QUICK STRIP */}
+      {showUtilitiesStrip && (
       <div className="site-container -mt-4 relative z-20">
         <section className="bg-white border border-slate-200/80 py-5 sm:py-6 rounded-2xl shadow-lg shadow-slate-900/5 px-4 sm:px-6">
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4 lg:gap-6 text-center md:divide-x divide-slate-100">
-            <a href="#hall-ticket" className="p-2 group flex flex-col items-center">
+            <Link href="/ignou-hall-ticket" className="p-2 group flex flex-col items-center">
               <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-sky-600 group-hover:text-white transition-all">
                 <FileText className="w-5 h-5" />
               </div>
@@ -284,9 +316,9 @@ export default function HeroSection({
                 Hall Ticket TEE
               </span>
               <span className="text-[10px] text-slate-400">Download Admit Card</span>
-            </a>
+            </Link>
 
-            <a href="#assignments" className="p-2 group flex flex-col items-center">
+            <Link href="/ignou-assignment" className="p-2 group flex flex-col items-center">
               <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-emerald-600 group-hover:text-white transition-all">
                 <CheckCircle className="w-5 h-5" />
               </div>
@@ -294,9 +326,9 @@ export default function HeroSection({
                 Assignment Status
               </span>
               <span className="text-[10px] text-slate-400">Question Paper & Marks</span>
-            </a>
+            </Link>
 
-            <a href="#grade-card" className="p-2 group flex flex-col items-center">
+            <Link href="/ignou-gradecard" className="p-2 group flex flex-col items-center">
               <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-amber-600 group-hover:text-white transition-all">
                 <Award className="w-5 h-5" />
               </div>
@@ -304,9 +336,9 @@ export default function HeroSection({
                 Grade Card & Result
               </span>
               <span className="text-[10px] text-slate-400">Check Marks & Status</span>
-            </a>
+            </Link>
 
-            <a href="#re-registration" className="p-2 group flex flex-col items-center">
+            <Link href="/ignou-re-registration" className="p-2 group flex flex-col items-center">
               <div className="w-10 h-10 rounded-xl bg-sky-50 text-[#009FE3] flex items-center justify-center group-hover:scale-110 group-hover:bg-[#009FE3] group-hover:text-white transition-all">
                 <Clock className="w-5 h-5" />
               </div>
@@ -314,9 +346,9 @@ export default function HeroSection({
                 Re-Registration
               </span>
               <span className="text-[10px] text-slate-400">Samarth Portal</span>
-            </a>
+            </Link>
 
-            <a href="#egyankosh" className="col-span-2 md:col-span-1 p-2 group flex flex-col items-center">
+            <Link href="/ignou-study-material" className="col-span-2 md:col-span-1 p-2 group flex flex-col items-center">
               <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all">
                 <BookOpen className="w-5 h-5" />
               </div>
@@ -324,18 +356,33 @@ export default function HeroSection({
                 eGyanKosh Books
               </span>
               <span className="text-[10px] text-slate-400">Free PDF Downloads</span>
-            </a>
+            </Link>
           </div>
         </section>
       </div>
+      )}
 
       {/* 2.5 ABOUT IGNOU & LATEST NEWS TICKER SECTION */}
-      <AboutSection homePageData={homePageData} />
+      {showAboutSection && <AboutSection homePageData={homePageData} />}
 
       {/* 2.6 ELIGIBILITY CRITERIA & DEGREE CERTIFICATE SECTION */}
-      <CertificateSection admissionYear="2026" />
+      {showCertificateSection && (
+        <CertificateSection
+          admissionYear="2026"
+          certificateImage={homePageData?.certificateImage}
+          certificateImageAlt={homePageData?.certificateImageAlt}
+        />
+      )}
+
+      {/* Custom Home Sections (after-about placement) */}
+      {customPlacement === "after-about" && visibleCustomSections.length > 0 && (
+        <section className="site-container py-10 space-y-6">
+          <CustomSectionsRenderer sections={visibleCustomSections} />
+        </section>
+      )}
 
       {/* 3. POPULAR COURSES EXPLORER */}
+      {showPopularCourses && (
       <section className="site-container py-14 sm:py-16">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
           <div>
@@ -428,9 +475,17 @@ export default function HeroSection({
           ))}
         </div>
       </section>
+      )}
 
       {/* 3.5 IGNOU APPLICATION PROCESS FLOW */}
-      <ApplicationProcessSection />
+      {showApplicationProcess && <ApplicationProcessSection />}
+
+      {/* Custom Home Sections (after-courses placement) */}
+      {customPlacement === "after-courses" && visibleCustomSections.length > 0 && (
+        <section className="site-container py-10 space-y-6">
+          <CustomSectionsRenderer sections={visibleCustomSections} />
+        </section>
+      )}
     </div>
   );
 }

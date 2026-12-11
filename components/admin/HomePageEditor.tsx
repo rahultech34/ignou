@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   AlertCircle,
   Globe,
-  Bell,
   BarChart3,
   Layers,
   GraduationCap,
@@ -19,13 +18,13 @@ import {
   Plus,
   Trash2,
   BookOpen,
-  ArrowRight,
-  Pause,
-  Play,
-  Calendar,
+  LayoutTemplate,
+  Eye,
 } from "lucide-react";
 import { AdminLayoutWrapper } from "@/components/admin/AdminLayoutWrapper";
-import { HomePageData, NewsItem } from "@/lib/types";
+import { ImageUploader } from "@/components/admin/ImageUploader";
+import { SectionBuilder } from "@/components/admin/SectionBuilder";
+import { CustomPageSection, HomePageData, NewsItem } from "@/lib/types";
 
 const DEFAULT_PARAGRAPHS = [
   "Established in 1985, IGNOU, or Indira Gandhi National Open University, is India's sole national and the world's largest open university. Renowned for its comprehensive range of undergraduate and postgraduate courses. IGNOU is a popular choice for distance and online education.",
@@ -103,8 +102,26 @@ export function HomePageEditor() {
       "About IGNOU Distance Education – Indira Gandhi National Open University",
     aboutParagraphs: DEFAULT_PARAGRAPHS,
     latestNews: DEFAULT_NEWS,
+    heroImage: "",
+    heroImageAlt: "",
+    certificateImage: "",
+    certificateImageAlt: "",
+    customSections: [],
+    customSectionsPlacement: "after-courses",
+    showUtilitiesStrip: true,
+    showAboutSection: true,
+    showCertificateSection: true,
+    showPopularCourses: true,
+    showApplicationProcess: true,
+    showHomeGuide: true,
+    metaTitle: "",
+    metaDescription: "",
     updatedAt: "2026-10-27T00:00:00.000Z",
   });
+
+  const [activeTab, setActiveTab] = useState<
+    "hero" | "about-news" | "sections" | "seo"
+  >("hero");
 
   const [newNewsTitle, setNewNewsTitle] = useState("");
   const [newNewsLink, setNewNewsLink] = useState("#admission-form");
@@ -141,6 +158,17 @@ export function HomePageEditor() {
                 hp.latestNews && hp.latestNews.length > 0
                   ? hp.latestNews
                   : DEFAULT_NEWS,
+              customSections: Array.isArray(hp.customSections)
+                ? hp.customSections
+                : [],
+              customSectionsPlacement:
+                hp.customSectionsPlacement || "after-courses",
+              showUtilitiesStrip: hp.showUtilitiesStrip !== false,
+              showAboutSection: hp.showAboutSection !== false,
+              showCertificateSection: hp.showCertificateSection !== false,
+              showPopularCourses: hp.showPopularCourses !== false,
+              showApplicationProcess: hp.showApplicationProcess !== false,
+              showHomeGuide: hp.showHomeGuide !== false,
             });
           }
         }
@@ -333,7 +361,45 @@ export function HomePageEditor() {
           </div>
         )}
 
+        {/* Navigation Tabs */}
+        <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto pb-px">
+          {[
+            { id: "hero", label: "Hero, Stats & Images", icon: Globe },
+            { id: "about-news", label: "About, News & Certificate", icon: Newspaper },
+            {
+              id: "sections",
+              label: `Custom Sections & Visibility (${data.customSections?.length || 0})`,
+              icon: LayoutTemplate,
+            },
+            { id: "seo", label: "SEO Metadata", icon: BookOpen },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() =>
+                  setActiveTab(
+                    tab.id as "hero" | "about-news" | "sections" | "seo"
+                  )
+                }
+                className={`flex items-center gap-2 px-4 py-3 text-xs font-bold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+                  isActive
+                    ? "border-[#009FE3] text-[#009FE3]"
+                    : "border-transparent text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
         {/* SECTION 1: ABOUT IGNOU SECTION (Requested by User) */}
+        {activeTab === "about-news" && (
+        <div className="space-y-8">
         <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-2xs space-y-6">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2">
@@ -553,7 +619,34 @@ export function HomePageEditor() {
           </div>
         </div>
 
+        {/* CERTIFICATE SAMPLE IMAGE */}
+        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-2xs space-y-4">
+          <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
+            <Award className="w-5 h-5 text-[#009FE3]" />
+            <div>
+              <h3 className="text-base font-bold text-slate-900">
+                Sample Degree Certificate Image
+              </h3>
+              <p className="text-xs text-slate-500">
+                Optional custom sample certificate image (defaults to /ignou-degree-certificate-sample.png).
+              </p>
+            </div>
+          </div>
+          <ImageUploader
+            label="Certificate Sample Image"
+            value={data.certificateImage || ""}
+            onChange={(url) => setData({ ...data, certificateImage: url })}
+            altValue={data.certificateImageAlt || ""}
+            onAltChange={(alt) => setData({ ...data, certificateImageAlt: alt })}
+            altPlaceholder="IGNOU UGC-DEB Recognized Sample Degree Certificate"
+          />
+        </div>
+        </div>
+        )}
+
         {/* SECTION 3: HERO BANNER & HEADLINE */}
+        {activeTab === "hero" && (
+        <div className="space-y-8">
         <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-2xs space-y-6">
           <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
             <Globe className="w-5 h-5 text-[#009FE3]" />
@@ -590,6 +683,17 @@ export function HomePageEditor() {
                 }
                 placeholder="Detailed description below the headline..."
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#009FE3] focus:ring-2 focus:ring-[#009FE3]/10 outline-none text-xs sm:text-sm text-slate-900"
+              />
+            </div>
+
+            <div className="pt-2 border-t border-slate-100">
+              <ImageUploader
+                label="Home Hero Background Image (Optional — defaults to /IGNOU-img.webp)"
+                value={data.heroImage || ""}
+                onChange={(url) => setData({ ...data, heroImage: url })}
+                altValue={data.heroImageAlt || ""}
+                onAltChange={(alt) => setData({ ...data, heroImageAlt: alt })}
+                altPlaceholder="Indira Gandhi National Open University (IGNOU)"
               />
             </div>
           </div>
@@ -706,6 +810,131 @@ export function HomePageEditor() {
             </div>
           </div>
         </div>
+        </div>
+        )}
+
+        {/* TAB 3: CUSTOM SECTIONS & SECTION VISIBILITY */}
+        {activeTab === "sections" && (
+          <div className="space-y-8">
+            <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-2xs space-y-5">
+              <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
+                <Eye className="w-5 h-5 text-[#009FE3]" />
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">
+                    Home Page Built-in Sections Visibility
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Show or hide built-in Home Page blocks without losing any data.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs font-semibold text-slate-800">
+                {[
+                  { key: "showUtilitiesStrip", label: "Student Utilities Strip" },
+                  { key: "showAboutSection", label: "About IGNOU & News Ticker" },
+                  { key: "showCertificateSection", label: "Eligibility & Certificate" },
+                  { key: "showPopularCourses", label: "Popular Courses Explorer" },
+                  { key: "showApplicationProcess", label: "7-Step Application Process" },
+                  { key: "showHomeGuide", label: "Complete Study Guide & FAQs" },
+                ].map((toggle) => {
+                  const checked =
+                    data[toggle.key as keyof HomePageData] !== false;
+                  return (
+                    <label
+                      key={toggle.key}
+                      className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-sky-50/50 cursor-pointer transition-colors"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) =>
+                          setData({
+                            ...data,
+                            [toggle.key]: e.target.checked,
+                          })
+                        }
+                        className="rounded border-slate-300 text-[#009FE3] w-4 h-4"
+                      />
+                      <span>{toggle.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
+
+              <div className="pt-3 border-t border-slate-100">
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                  Where Should Custom Home Sections Appear?
+                </label>
+                <select
+                  value={data.customSectionsPlacement || "after-courses"}
+                  onChange={(e) =>
+                    setData({
+                      ...data,
+                      customSectionsPlacement: e.target.value as
+                        | "after-about"
+                        | "after-courses"
+                        | "after-guide",
+                    })
+                  }
+                  className="w-full sm:max-w-md px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-xs sm:text-sm font-semibold outline-none focus:border-[#009FE3]"
+                >
+                  <option value="after-about">
+                    After About &amp; Certificate Section
+                  </option>
+                  <option value="after-courses">
+                    After Popular Courses &amp; Application Process (Recommended)
+                  </option>
+                  <option value="after-guide">
+                    At the Bottom (After Study Guide &amp; FAQs)
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <SectionBuilder
+              sections={data.customSections || []}
+              onChange={(next: CustomPageSection[]) =>
+                setData({ ...data, customSections: next })
+              }
+              title="Custom Home Page Sections"
+              subtitle="Add banners, announcements, image + text blocks, or fee comparison tables directly to the Home Page."
+            />
+          </div>
+        )}
+
+        {/* TAB 4: SEO METADATA */}
+        {activeTab === "seo" && (
+          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-2xs space-y-5">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                Home Page Meta Title
+              </label>
+              <input
+                type="text"
+                value={data.metaTitle || ""}
+                onChange={(e) => setData({ ...data, metaTitle: e.target.value })}
+                placeholder="IGNOU: Courses, Admission, Eligibility and Study Guide"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-900 outline-none focus:border-[#009FE3]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                Home Page Meta Description
+              </label>
+              <textarea
+                rows={3}
+                value={data.metaDescription || ""}
+                onChange={(e) =>
+                  setData({ ...data, metaDescription: e.target.value })
+                }
+                placeholder="Learn about IGNOU, its courses, admission, eligibility, study material and exams..."
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-900 outline-none focus:border-[#009FE3]"
+              />
+            </div>
+          </div>
+        )}
 
       </form>
     </AdminLayoutWrapper>

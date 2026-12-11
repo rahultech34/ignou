@@ -15,7 +15,7 @@ import { Program } from "@/lib/types";
 import { openEnquiryModal } from "@/app/components/EnquiryModal";
 
 interface ProgramDirectoryPageProps {
-  type?: "all" | "ug" | "pg" | "mba";
+  type?: "all" | "ug" | "pg";
   programs: Program[];
 }
 
@@ -31,25 +31,18 @@ export function ProgramDirectoryPage({
       ? "Undergraduate (UG) Programs"
       : selectedType === "pg"
         ? "Postgraduate (PG) Programs"
-        : selectedType === "mba"
-          ? "Management & MBA Programs"
-          : "Explore All IGNOU Degree Programs";
+        : "Explore All IGNOU Degree Programs";
 
   const pageSubtitle =
     selectedType === "ug"
       ? "Explore UGC-DEB recognized Bachelor degrees (BCA, B.Com, BA, B.Sc, BLIS) with self-paced learning and pan-India study centers."
       : selectedType === "pg"
         ? "Advance your career with UGC-DEB & AICTE approved Master degrees (MBA, MCA, M.Com, MA, M.Sc) for working professionals."
-        : selectedType === "mba"
-          ? "AICTE-approved Distance & Online MBA programs with cutting-edge curriculum and affordable installment plans."
-          : "Choose from over 150+ UGC-DEB and AICTE recognized distance & online programs for January and July 2026-27 admission sessions.";
+        : "Choose from over 150+ UGC-DEB and AICTE recognized distance programs for January and July 2026-27 admission sessions.";
 
   const filteredPrograms = programs.filter((prog) => {
     const matchesType =
-      selectedType === "all" ||
-      prog.type === selectedType ||
-      (selectedType === "mba" &&
-        (prog.type === "mba" || prog.code.toUpperCase().includes("MBA")));
+      selectedType === "all" || prog.type === selectedType;
 
     const query = searchQuery.toLowerCase().trim();
     const matchesSearch =
@@ -92,7 +85,7 @@ export function ProgramDirectoryPage({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by course name or code (e.g. MBA, BCA, B.Com)..."
-              className="w-full pl-12 pr-4 py-3 text-sm sm:text-base bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:bg-white/20 transition-all font-medium"
+              className="w-full pl-12 pr-14 py-3 text-sm sm:text-base bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:bg-white/20 transition-all font-medium"
             />
             {searchQuery && (
               <button
@@ -108,7 +101,7 @@ export function ProgramDirectoryPage({
       </section>
 
       {/* Filter Tabs Navigation */}
-      <section className="bg-white border-b border-slate-200/80 sticky top-[60px] sm:top-[65px] z-30 shadow-xs">
+      <section className="bg-white border-b border-slate-200/80 sticky top-[52px] sm:top-[56px] z-30 shadow-xs">
         <div className="site-container">
           <div className="flex items-center gap-2 sm:gap-4 overflow-x-auto py-3 no-scrollbar">
             {[

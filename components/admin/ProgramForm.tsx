@@ -11,17 +11,26 @@ import {
   CheckCircle2,
   AlertCircle,
   BookOpen,
-  DollarSign,
   GraduationCap,
-  Briefcase,
   Globe,
   Layers,
   HelpCircle,
+  ExternalLink,
+  LayoutTemplate,
 } from "lucide-react";
-import { Program } from "@/lib/types";
+import { CustomPageSection, NavbarMenuGroup, Program } from "@/lib/types";
+import { ImageUploader } from "./ImageUploader";
+import { SectionBuilder } from "./SectionBuilder";
+
+const DEFAULT_ADMISSION_HIGHLIGHTS = [
+  "Direct Online Admission: Merit-based admission without CUET examination requirement.",
+  "Flexible Installments: Pay semester-wise fee starting from low economical rates.",
+  "Self-Paced Learning: Printed books delivered home plus 24x7 eGyanKosh digital access.",
+  "Government Degree: UGC-DEB entitled degree accepted for UPSC & Govt Jobs.",
+];
 
 interface ProgramFormProps {
-  type: "ug" | "pg" | "mba";
+  type: "ug" | "pg";
   initialData?: Program | null;
   isEdit?: boolean;
 }
@@ -32,13 +41,9 @@ export function ProgramForm({ type, initialData, isEdit = false }: ProgramFormPr
   const [title, setTitle] = useState(initialData?.title || "");
   const [code, setCode] = useState(initialData?.code || "");
   const [slug, setSlug] = useState(initialData?.slug || "");
-  const [level, setLevel] = useState(
+  const [level] = useState(
     initialData?.level ||
-      (type === "ug"
-        ? "Undergraduate (UG)"
-        : type === "pg"
-        ? "Postgraduate (PG)"
-        : "Postgraduate Diploma / Master Degree")
+      (type === "ug" ? "Undergraduate (UG)" : "Postgraduate (PG)")
   );
   const [duration, setDuration] = useState(
     initialData?.duration ||
@@ -49,6 +54,8 @@ export function ProgramForm({ type, initialData, isEdit = false }: ProgramFormPr
     initialData?.mode || "Distance & Online"
   );
   const [badge, setBadge] = useState(initialData?.badge || "Admissions Open");
+  const [heroImage, setHeroImage] = useState(initialData?.heroImage || "");
+  const [heroImageAlt, setHeroImageAlt] = useState(initialData?.heroImageAlt || "");
   const [shortDescription, setShortDescription] = useState(
     initialData?.shortDescription || ""
   );
@@ -61,6 +68,25 @@ export function ProgramForm({ type, initialData, isEdit = false }: ProgramFormPr
   );
   const [status, setStatus] = useState<"draft" | "published">(
     initialData?.status || "published"
+  );
+  const [showInNavbar, setShowInNavbar] = useState<boolean>(
+    initialData?.showInNavbar === true
+  );
+  const [navbarGroup, setNavbarGroup] = useState<NavbarMenuGroup>(
+    initialData?.navbarGroup ||
+      (type === "ug" ? "distance-ug" : "distance-pg")
+  );
+
+  // Admission Hero Checklist (right card in hero)
+  const [admissionHighlights, setAdmissionHighlights] = useState<string[]>(
+    initialData?.admissionHighlights && initialData.admissionHighlights.length > 0
+      ? initialData.admissionHighlights
+      : DEFAULT_ADMISSION_HIGHLIGHTS
+  );
+
+  // Custom Dynamic Sections
+  const [customSections, setCustomSections] = useState<CustomPageSection[]>(
+    initialData?.customSections || []
   );
 
   // Highlights
@@ -115,7 +141,7 @@ export function ProgramForm({ type, initialData, isEdit = false }: ProgramFormPr
   );
 
   const [activeTab, setActiveTab] = useState<
-    "basic" | "overview" | "curriculum" | "faqs" | "seo"
+    "basic" | "overview" | "curriculum" | "sections" | "faqs" | "seo"
   >("basic");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -150,6 +176,21 @@ export function ProgramForm({ type, initialData, isEdit = false }: ProgramFormPr
 
   const removeHighlight = (index: number) => {
     setHighlights(highlights.filter((_, idx) => idx !== index));
+  };
+
+  // Admission Checklist Handlers
+  const addAdmissionHighlight = () => {
+    setAdmissionHighlights([...admissionHighlights, ""]);
+  };
+
+  const updateAdmissionHighlight = (index: number, val: string) => {
+    const updated = [...admissionHighlights];
+    updated[index] = val;
+    setAdmissionHighlights(updated);
+  };
+
+  const removeAdmissionHighlight = (index: number) => {
+    setAdmissionHighlights(admissionHighlights.filter((_, idx) => idx !== index));
   };
 
   // Curriculum Handlers
@@ -226,13 +267,19 @@ export function ProgramForm({ type, initialData, isEdit = false }: ProgramFormPr
       eligibility,
       mode,
       badge,
+      heroImage: heroImage.trim(),
+      heroImageAlt: heroImageAlt.trim(),
       shortDescription,
       overview,
+      admissionHighlights: admissionHighlights.filter((h) => h.trim().length > 0),
       highlights: highlights.filter((h) => h.trim().length > 0),
       curriculum,
+      customSections,
       faqs: faqs.filter((f) => f.question.trim().length > 0),
       metaTitle,
       metaDescription,
+      showInNavbar,
+      navbarGroup,
       status,
     };
 
@@ -260,11 +307,7 @@ export function ProgramForm({ type, initialData, isEdit = false }: ProgramFormPr
       setSaving(false);
 
       const targetListUrl =
-        type === "ug"
-          ? "/admin/ug-programs"
-          : type === "pg"
-          ? "/admin/pg-programs"
-          : "/admin/mba-specializations";
+        type === "ug" ? "/admin/ug-programs" : "/admin/pg-programs";
 
       setTimeout(() => {
         router.push(targetListUrl);
@@ -277,11 +320,12 @@ export function ProgramForm({ type, initialData, isEdit = false }: ProgramFormPr
   };
 
   const backUrl =
+    type === "ug" ? "/admin/ug-programs" : "/admin/pg-programs";
+
+  const publicPreviewUrl =
     type === "ug"
-      ? "/admin/ug-programs"
-      : type === "pg"
-      ? "/admin/pg-programs"
-      : "/admin/mba-specializations";
+      ? `/ug-programs/${slug || initialData?.slug || ""}`
+      : `/pg-programs/${slug || initialData?.slug || ""}`;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -301,13 +345,24 @@ export function ProgramForm({ type, initialData, isEdit = false }: ProgramFormPr
             </h2>
             <p className="text-xs text-slate-500">
               {isEdit
-                ? "Update curriculum, fees, admission rules, and metadata."
+                ? "Update curriculum, fees, admission rules, custom sections, and metadata."
                 : "Add a new accredited IGNOU program to the database."}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {isEdit && (slug || initialData?.slug) && (
+            <a
+              href={publicPreviewUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50 text-[#009FE3] font-bold text-xs hover:bg-sky-100 transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span>{status === "draft" ? "Preview Draft" : "View Live Page"}</span>
+            </a>
+          )}
           <Link
             href={backUrl}
             className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition-colors"
@@ -349,12 +404,31 @@ export function ProgramForm({ type, initialData, isEdit = false }: ProgramFormPr
         </div>
       )}
 
+      {/* Where This Data Appears Hint */}
+      <div className="px-4 py-2.5 rounded-2xl bg-sky-50/70 border border-sky-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
+        <span>
+          <strong>Where this appears:</strong> Public URL{" "}
+          <code className="px-1.5 py-0.5 rounded bg-white border border-sky-200 font-mono text-[11px] text-[#009FE3]">
+            {publicPreviewUrl || "/programs/<slug>"}
+          </code>{" "}
+          &amp; Home/Directory Course Cards
+        </span>
+        <span className="text-[11px] font-semibold text-slate-500">
+          {customSections.length} Custom Section{customSections.length === 1 ? "" : "s"}
+        </span>
+      </div>
+
       {/* Navigation Tabs */}
       <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto pb-px">
         {[
           { id: "basic", label: "Basic Details", icon: GraduationCap },
           { id: "overview", label: "Overview & Highlights", icon: BookOpen },
           { id: "curriculum", label: "Curriculum & Semesters", icon: Layers },
+          {
+            id: "sections",
+            label: `Custom Sections (${customSections.length})`,
+            icon: LayoutTemplate,
+          },
           { id: "faqs", label: "FAQs & Questions", icon: HelpCircle },
           { id: "seo", label: "SEO Metadata", icon: Globe },
         ].map((tab) => {
@@ -366,7 +440,13 @@ export function ProgramForm({ type, initialData, isEdit = false }: ProgramFormPr
               type="button"
               onClick={() =>
                 setActiveTab(
-                  tab.id as "basic" | "overview" | "curriculum" | "faqs" | "seo"
+                  tab.id as
+                    | "basic"
+                    | "overview"
+                    | "curriculum"
+                    | "sections"
+                    | "faqs"
+                    | "seo"
                 )
               }
               className={`flex items-center gap-2 px-4 py-3 text-xs font-bold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
@@ -515,6 +595,48 @@ export function ProgramForm({ type, initialData, isEdit = false }: ProgramFormPr
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none text-xs sm:text-sm text-slate-900"
             />
           </div>
+
+          <div className="pt-2 border-t border-slate-100">
+            <ImageUploader
+              label="Hero Banner Image (Optional — defaults to /IGNOU-img.webp)"
+              helper="Recommended 1600x700px WebP/JPG/PNG or pick from Media Library"
+              value={heroImage}
+              onChange={setHeroImage}
+              altValue={heroImageAlt}
+              onAltChange={setHeroImageAlt}
+              altPlaceholder="e.g. IGNOU BCA Distance Learning Campus Banner"
+            />
+          </div>
+
+          {/* Navbar Dropdown Menu Visibility */}
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <label className="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-slate-800 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showInNavbar}
+                onChange={(e) => setShowInNavbar(e.target.checked)}
+                className="rounded border-slate-300 text-[#009FE3] w-4 h-4"
+              />
+              <span>Show this course in Top Navigation Dropdown</span>
+            </label>
+
+            <div>
+              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                Navbar Dropdown Group
+              </label>
+              <select
+                value={navbarGroup}
+                disabled={!showInNavbar}
+                onChange={(e) =>
+                  setNavbarGroup(e.target.value as NavbarMenuGroup)
+                }
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-800 text-xs font-semibold outline-none focus:border-[#009FE3] disabled:opacity-50"
+              >
+                <option value="distance-ug">Distance Courses → UG</option>
+                <option value="distance-pg">Distance Courses → PG</option>
+              </select>
+            </div>
+          </div>
         </div>
       )}
 
@@ -587,6 +709,52 @@ export function ProgramForm({ type, initialData, isEdit = false }: ProgramFormPr
               ))}
             </div>
           </div>
+
+          {/* Hero Admission Checklist (Right Card) */}
+          <div className="pt-4 border-t border-slate-100">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  Hero Admission Highlights Card
+                </label>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  Shown inside the right-side card of the hero banner.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={addAdmissionHighlight}
+                className="text-xs text-[#009FE3] font-bold flex items-center gap-1 hover:underline cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Item</span>
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              {admissionHighlights.map((point, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <span className="w-6 text-center text-xs text-slate-400 font-bold">
+                    {idx + 1}.
+                  </span>
+                  <input
+                    type="text"
+                    value={point}
+                    onChange={(e) => updateAdmissionHighlight(idx, e.target.value)}
+                    placeholder="e.g. Direct Online Admission: Merit-based admission..."
+                    className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 outline-none text-xs sm:text-sm text-slate-900"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeAdmissionHighlight(idx)}
+                    className="p-2 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 
@@ -652,7 +820,17 @@ export function ProgramForm({ type, initialData, isEdit = false }: ProgramFormPr
         </div>
       )}
 
-      {/* Tab 4: FAQs */}
+      {/* Tab 4: Custom Dynamic Sections */}
+      {activeTab === "sections" && (
+        <SectionBuilder
+          sections={customSections}
+          onChange={setCustomSections}
+          title="Custom Course Page Sections"
+          subtitle="Add new sections with rich text, images, or comparison/fee tables. Visible sections automatically appear in the sticky tab bar."
+        />
+      )}
+
+      {/* Tab 5: FAQs */}
       {activeTab === "faqs" && (
         <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-2xs space-y-6">
           <div className="flex items-center justify-between pb-4 border-b border-slate-100">

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Settings, Save, CheckCircle2, AlertCircle, Shield, Globe, Phone, Mail, MapPin } from "lucide-react";
+import { Settings, Save, CheckCircle2, AlertCircle, Phone, Mail, MapPin } from "lucide-react";
 import { AdminLayoutWrapper } from "@/components/admin/AdminLayoutWrapper";
 import { SiteSettings } from "@/lib/types";
 
@@ -21,7 +21,6 @@ export default function AdminSettingsPage() {
     updatedAt: "2026-10-26T00:00:00.000Z",
   });
 
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
@@ -31,7 +30,6 @@ export default function AdminSettingsPage() {
   useEffect(() => {
     async function fetchSettings() {
       try {
-        setLoading(true);
         const res = await fetch("/api/admin/settings");
         if (res.ok) {
           const json = await res.json();
@@ -41,8 +39,6 @@ export default function AdminSettingsPage() {
         }
       } catch (e) {
         console.error(e);
-      } finally {
-        setLoading(false);
       }
     }
     fetchSettings();

@@ -3,7 +3,9 @@ export type ContentBlock =
   | { type: "paragraph"; rich: string }
   | { type: "ul"; items: string[] }
   | { type: "ol"; items: string[] }
-  | { type: "table"; rows: string[][]; hasHeader?: boolean };
+  | { type: "table"; rows: string[][]; hasHeader?: boolean }
+  | { type: "image"; src: string; alt?: string; caption?: string }
+  | { type: "html"; html: string };
 
 export interface PageSection {
   heading: string;
@@ -24,8 +26,12 @@ export interface StudentZonePageData {
   metaDescription: string;
   title: string;
   heroIntro: string[];
+  heroImage?: string;
+  heroImageAlt?: string;
   sections: PageSection[];
+  customSections?: import("./types").CustomPageSection[];
   faqs: FaqItem[];
+  status?: "published" | "draft";
 }
 
 export const STUDENT_ZONE_PAGES: Record<string, StudentZonePageData> = {

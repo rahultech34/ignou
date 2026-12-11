@@ -2,10 +2,18 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 import { AdminUser } from "./types";
+import { isHashedPassword, verifyPassword } from "./password";
 
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.ADMIN_JWT_SECRET || "ignou_edukyu_admin_secure_secret_key_2026_xyz"
-);
+function getJwtSecret(): Uint8Array {
+  const secret = process.env.ADMIN_JWT_SECRET;
+  if (secret && secret.trim().length >= 16) {
+    return new TextEncoder().encode(secret.trim());
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("ADMIN_JWT_SECRET environment variable must be configured in production.");
+  }
+  return new TextEncoder().encode("dev_only_ignou_admin_jwt_secret_change_in_prod");
+}
 
 export const COOKIE_NAME = "ignou_admin_session";
 
@@ -21,19 +29,19 @@ export async function createSessionToken(payload: SessionPayload): Promise<strin
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(JWT_SECRET);
+    .sign(getJwtSecret());
 }
 
 export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
+    const { payload } = await jwtVerify(token, getJwtSecret());
     return {
       userId: payload.userId as string,
       email: payload.email as string,
       name: payload.name as string,
       role: (payload.role as SessionPayload["role"]) || "admin",
     };
-  } catch (err) {
+  } catch {
     return null;
   }
 }
@@ -78,14 +86,19 @@ export async function verifyAdminCredentials(
 ): Promise<{ user: AdminUser | null; error?: string }> {
   const cleanEmail = email.trim().toLowerCase();
 
-  // Try to find in persistent store first
   try {
-    const { getAdminByEmail } = await import("./admin-data");
+    const { getAdminByEmail, upgradeStoredAdminPasswordHash } = await import("./admin-data");
     const storedUser = await getAdminByEmail(cleanEmail);
     if (storedUser) {
-      if (storedUser.password !== plainPassword) {
-        return { user: null, error: "Invalid password for this administrator account." };
+      if (!verifyPassword(plainPassword, storedUser.password)) {
+        return { user: null, error: "Invalid email or password." };
       }
+
+      // Transparently upgrade legacy plain-text password to scrypt hash on login
+      if (!isHashedPassword(storedUser.password)) {
+        await upgradeStoredAdminPasswordHash(storedUser.email, plainPassword).catch(() => {});
+      }
+
       return {
         user: {
           id: storedUser.id,
@@ -99,26 +112,5 @@ export async function verifyAdminCredentials(
     console.error("Error reading stored admin user:", e);
   }
 
-  // Default demo / administrator accounts fallback
-  const validAdmins = [
-    { email: "admin@edukyu.com", pass: "admin123", name: "Edukyu Admin", role: "superadmin" as const },
-    { email: "admin@ignou.ac.in", pass: "ignou2026", name: "IGNOU Admin", role: "superadmin" as const },
-  ];
-
-  const matched = validAdmins.find(
-    (a) => a.email.toLowerCase() === cleanEmail && a.pass === plainPassword
-  );
-
-  if (!matched) {
-    return { user: null, error: "Invalid email or password. Use demo credentials to login." };
-  }
-
-  return {
-    user: {
-      id: cleanEmail,
-      email: matched.email,
-      name: matched.name,
-      role: matched.role,
-    },
-  };
+  return { user: null, error: "Invalid email or password." };
 }

@@ -6,7 +6,6 @@ import {
   PlusCircle,
   Search,
   Filter,
-  Eye,
   Edit2,
   Trash2,
   AlertCircle,
@@ -21,7 +20,7 @@ import { AdminLayoutWrapper } from "@/components/admin/AdminLayoutWrapper";
 import { Program } from "@/lib/types";
 
 interface ProgramListPageProps {
-  type: "ug" | "pg" | "mba";
+  type: "ug" | "pg";
 }
 
 export function ProgramListPage({ type }: ProgramListPageProps) {
@@ -38,41 +37,20 @@ export function ProgramListPage({ type }: ProgramListPageProps) {
   const title =
     type === "ug"
       ? "Undergraduate (UG) Programs"
-      : type === "pg"
-      ? "Postgraduate (PG) Programs"
-      : "MBA Specializations";
+      : "Postgraduate (PG) Programs";
 
   const newUrl =
     type === "ug"
       ? "/admin/ug-programs/new"
-      : type === "pg"
-      ? "/admin/pg-programs/new"
-      : "/admin/mba-specializations/new";
+      : "/admin/pg-programs/new";
 
   const editBaseUrl =
     type === "ug"
       ? "/admin/ug-programs"
-      : type === "pg"
-      ? "/admin/pg-programs"
-      : "/admin/mba-specializations";
+      : "/admin/pg-programs";
 
   const publicBaseUrl =
-    type === "ug" ? "/programs" : type === "pg" ? "/programs" : "/programs";
-
-  const fetchPrograms = async () => {
-    try {
-      setLoading(true);
-      const res = await fetch(`/api/admin/programs?type=${type}`);
-      const data = await res.json();
-      if (res.ok) {
-        setPrograms(data.programs || []);
-      }
-    } catch (e) {
-      console.error("Error fetching programs:", e);
-    } finally {
-      setLoading(false);
-    }
-  };
+    type === "ug" ? "/ug-programs" : "/pg-programs";
 
   useEffect(() => {
     let active = true;
@@ -102,7 +80,7 @@ export function ProgramListPage({ type }: ProgramListPageProps) {
       } else {
         setFeedback({ type: "error", text: "Failed to delete program." });
       }
-    } catch (e) {
+    } catch {
       setFeedback({ type: "error", text: "Network error while deleting." });
     } finally {
       setDeleting(false);
@@ -131,7 +109,7 @@ export function ProgramListPage({ type }: ProgramListPageProps) {
         });
         setTimeout(() => setFeedback(null), 3000);
       }
-    } catch (e) {
+    } catch {
       setFeedback({ type: "error", text: "Failed to update status." });
     }
   };
@@ -383,18 +361,25 @@ export function ProgramListPage({ type }: ProgramListPageProps) {
                       </td>
 
                       <td className="px-5 py-4 whitespace-nowrap text-slate-500 text-xs">
-                        {prog.curriculum?.length || 0} Semesters
+                        <div>{prog.curriculum?.length || 0} Semesters</div>
+                        {(prog.customSections?.length || 0) > 0 && (
+                          <div className="text-[10px] font-semibold text-[#009FE3]">
+                            +{prog.customSections?.length} Custom Sections
+                          </div>
+                        )}
                       </td>
 
                       <td className="px-5 py-4 whitespace-nowrap text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          <Link
-                            href={`#`}
+                          <a
+                            href={`${publicBaseUrl}/${prog.slug}`}
+                            target="_blank"
+                            rel="noreferrer"
                             className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors"
                             title="Preview Public Page"
                           >
                             <ExternalLink className="w-4 h-4" />
-                          </Link>
+                          </a>
 
                           <Link
                             href={`${editBaseUrl}/${prog.id}`}
