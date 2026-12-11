@@ -4,6 +4,7 @@ import React, { Suspense, useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { lockBodyScroll } from "@/lib/scroll-lock";
 import {
   LayoutDashboard,
   FileText,
@@ -18,7 +19,6 @@ import {
   ShieldCheck,
   X,
   Award,
-  LifeBuoy,
   Globe,
   Layers,
   BarChart3,
@@ -55,26 +55,17 @@ function AdminSidebarInner({
   const searchParams = useSearchParams();
 
   const levelParam = searchParams.get("level");
-  const viewParam = searchParams.get("view");
   const returnToParam = searchParams.get("returnTo");
   const navbarGroupParam = searchParams.get("navbarGroup");
-  const groupParam = searchParams.get("group");
 
   const isDistanceSection =
     pathname.startsWith("/admin/distance-courses") ||
     (pathname.startsWith("/admin/pages") &&
       (returnToParam === "/admin/distance-courses" ||
         Boolean(navbarGroupParam?.startsWith("distance-"))));
-  const isStudentSection =
-    pathname.startsWith("/admin/student-zone") ||
-    (pathname.startsWith("/admin/pages") &&
-      (returnToParam === "/admin/student-zone" ||
-        navbarGroupParam === "student-zone" ||
-        groupParam === "student-zone"));
   const isPagesSection =
     pathname.startsWith("/admin/pages") &&
-    !isDistanceSection &&
-    !isStudentSection;
+    !isDistanceSection;
 
   const [manualOpen, setManualOpen] = useState<Record<string, boolean | undefined>>({});
   const toggleGroup = (key: string, current: boolean) => {
@@ -82,7 +73,6 @@ function AdminSidebarInner({
   };
 
   const distanceExpanded = manualOpen.distance ?? isDistanceSection;
-  const studentZoneExpanded = manualOpen.student ?? isStudentSection;
   const ugExpanded = manualOpen.ug ?? pathname.startsWith("/admin/ug-programs");
   const pgExpanded = manualOpen.pg ?? pathname.startsWith("/admin/pg-programs");
   const pagesExpanded = manualOpen.pages ?? isPagesSection;
@@ -95,10 +85,10 @@ function AdminSidebarInner({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMobileOpen(false);
     };
-    document.body.style.overflow = "hidden";
+    const unlockScroll = lockBodyScroll();
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = "";
+      unlockScroll();
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [mobileOpen, setMobileOpen]);
@@ -274,61 +264,6 @@ function AdminSidebarInner({
                 >
                   <PlusCircle className="w-3.5 h-3.5" />
                   <span>Add Distance Course</span>
-                </Link>
-              </div>
-            )}
-          </div>
-
-          {/* 2. Student Zone Dropdown */}
-          <div className="space-y-1">
-            <button
-              type="button"
-              onClick={() => toggleGroup("student", studentZoneExpanded)}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${isStudentSection
-                ? "text-[#009FE3] bg-[#009FE3]/5"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-                }`}
-            >
-              <div className="flex items-center gap-3">
-                <LifeBuoy className="w-4 h-4 shrink-0 text-emerald-600" />
-                <span>Student Zone</span>
-              </div>
-              <ChevronDown
-                className={`w-4 h-4 transition-transform duration-200 ${studentZoneExpanded ? "rotate-180 text-[#009FE3]" : ""
-                  }`}
-              />
-            </button>
-
-            {studentZoneExpanded && (
-              <div className="pl-6 space-y-1 pt-0.5">
-                <Link
-                  href="/admin/student-zone"
-                  onClick={() => setMobileOpen(false)}
-                  className={subNavLinkClass(
-                    pathname === "/admin/student-zone" && viewParam !== "links"
-                  )}
-                >
-                  <span>All Student Zone Pages (16)</span>
-                </Link>
-                <Link
-                  href="/admin/pages/new?group=student-zone&navbarGroup=student-zone&returnTo=/admin/student-zone"
-                  onClick={() => setMobileOpen(false)}
-                  className={subNavLinkClass(
-                    (pathname === "/admin/pages/new" && isStudentSection) ||
-                    pathname === "/admin/student-zone/new"
-                  )}
-                >
-                  <PlusCircle className="w-3.5 h-3.5" />
-                  <span>Add Student Zone Page</span>
-                </Link>
-                <Link
-                  href="/admin/student-zone?view=links"
-                  onClick={() => setMobileOpen(false)}
-                  className={subNavLinkClass(
-                    pathname === "/admin/student-zone" && viewParam === "links"
-                  )}
-                >
-                  <span>Quick Portal Links</span>
                 </Link>
               </div>
             )}
