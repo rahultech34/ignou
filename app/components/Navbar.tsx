@@ -4,28 +4,26 @@ import React, { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   ChevronDown,
   Menu,
   X,
   Scale,
   Phone,
-  BookOpen,
   User,
   GraduationCap,
-  Briefcase,
-  FileText,
   Award,
-  Calendar,
-  CheckCircle2,
-  Clock,
   ArrowRight,
-  ShieldCheck,
-  Download,
-  AlertCircle,
 } from "lucide-react";
 import { HomePageData, SiteSettings } from "@/lib/types";
+import {
+  CourseNavItem,
+  getDefaultNavigationMenu,
+  NavigationMenuData,
+} from "@/lib/navigation-defaults";
 import { lockBodyScroll } from "@/lib/scroll-lock";
+import DisclaimerBroll from "./DisclaimerBroll";
 
 const EnquiryModal = dynamic(() => import("./EnquiryModal"), { ssr: false });
 
@@ -34,178 +32,14 @@ interface NavbarProps {
   homePageData?: HomePageData;
 }
 
-const STUDENT_ZONE_ITEMS: { label: string; href: string }[] = [
-  { label: "IGNOU Admission", href: "/ignou-admission" },
-  { label: "IGNOU BEd Admission", href: "/ignou-bed-admission" },
-  { label: "IGNOU Admission Status", href: "/ignou-admission-status" },
-  { label: "IGNOU Re-Registration", href: "/ignou-re-registration" },
-  { label: "IGNOU Hall Ticket", href: "/ignou-hall-ticket" },
-  { label: "IGNOU Grade Card", href: "/ignou-gradecard" },
-  { label: "IGNOU Exam Date Sheet", href: "/ignou-exam-date-sheet" },
-  { label: "IGNOU Exam Result", href: "/ignou-exam-result" },
-  { label: "IGNOU Courses Fees", href: "/ignou-courses-fees-list" },
-  { label: "IGNOU Assignment PDF", href: "/ignou-assignment" },
-  { label: "IGNOU DEB ID", href: "/ignou-deb-id" },
-  { label: "IGNOU Study Material", href: "/ignou-study-material" },
-  { label: "IGNOU Helpline Number", href: "/ignou-helpline-number" },
-  { label: "IGNOU Previous Year Question Papers", href: "/ignou-previous-year-question-paper" },
-  { label: "IGNOU Regional Centers", href: "/ignou-regional-center" },
-  { label: "IGNOU Degree Download", href: "/ignou-digital-degree-download-process" },
-];
-
-const MBA_SPECIALIZATIONS: {
-  title: string;
-  short: string;
-  badge: string;
-  href?: string;
-  colSpan?: string;
-}[] = [
-  {
-    title: "IGNOU MBA in Finance Management",
-    short: "Finance & Accounting",
-    badge: "Finance",
-    href: "/mba/ignou-mba-in-finance-management",
-  },
-  {
-    title: "IGNOU MBA in HR Management",
-    short: "Human Resources & Talent",
-    badge: "HR",
-    href: "/mba/ignou-mba-in-hr-management",
-  },
-  {
-    title: "IGNOU MBA in Operations Management",
-    short: "Operations & Supply Chain",
-    badge: "Operations",
-    href: "/mba/ignou-mba-in-operation-management",
-  },
-  {
-    title: "IGNOU MBA in IT",
-    short: "Information Technology",
-    badge: "IT",
-    href: "/mba/ignou-mba-in-information-technology",
-  },
-  {
-    title: "IGNOU MBA in Business Analytics",
-    short: "Data Analytics & Insights",
-    badge: "Analytics",
-    href: "/mba/ignou-mba-in-business-analytics",
-  },
-  {
-    title: "IGNOU MBA in Business Management",
-    short: "General Management",
-    badge: "Management",
-    href: "/mba/ignou-mba-in-business-management",
-  },
-  {
-    title: "IGNOU MBA in Marketing Management",
-    short: "Marketing & Strategy",
-    badge: "Marketing",
-    href: "/mba/ignou-mba-in-marketing-management",
-  },
-  {
-    title: "IGNOU MBA in Retail Management",
-    short: "Retail & Merchandising",
-    badge: "Retail",
-    href: "/mba/ignou-mba-in-retail-management",
-  },
-  {
-    title: "IGNOU MBA in Project Management",
-    short: "Project Planning & Delivery",
-    badge: "Project",
-    href: "/mba/ignou-mba-in-project-management",
-  },
-  {
-    title: "IGNOU MBA in Rural Management",
-    short: "Rural Development & Policy",
-    badge: "Rural",
-    href: "/mba/ignou-mba-in-rural-management",
-  },
-  {
-    title: "IGNOU MBA in Supply Chain Management",
-    short: "Logistics & Supply Chain",
-    badge: "Supply Chain",
-    href: "/mba/mba-in-supply-chain-management",
-  },
-  {
-    title: "IGNOU MBA in International Trade Management",
-    short: "Global Trade & Exports",
-    badge: "Trade",
-    href: "/mba/ignou-mba-in-international-trade-management",
-  },
-  {
-    title: "IGNOU MBA in Hospital Administration Management",
-    short: "Healthcare & Hospital Ops",
-    badge: "Healthcare",
-    href: "/mba/ignou-mba-in-hospital-administration-management",
-  },
-  {
-    title: "IGNOU MBA in Agribusiness Management",
-    short: "Agri-Enterprise & Value Chain",
-    badge: "Agribusiness",
-  },
-  {
-    title: "IGNOU MBA in Construction Management",
-    short: "Infrastructure & Site Control",
-    badge: "Construction",
-    href: "/mba/ignou-mba-in-construction-management",
-    colSpan: "col-span-2",
-  },
-];
-
-interface CourseDropdownItem {
-  code: string;
-  title: string;
-  href: string;
-}
-
-const DISTANCE_UG_COURSES: CourseDropdownItem[] = [
-  { code: "BA", title: "Distance BA (Arts)", href: "/distance-ba-from-ignou" },
-  { code: "BBA", title: "Distance BBA", href: "/distance-bba-from-ignou" },
-  { code: "BCA", title: "Distance BCA", href: "/distance-bca-from-ignou" },
-  { code: "B.Com", title: "Distance B.Com", href: "/distance-bcom-from-ignou" },
-  { code: "B.Sc", title: "Distance B.Sc", href: "/distance-bsc-from-ignou" },
-  { code: "B.Ed", title: "Distance B.Ed", href: "/distance-bed-from-ignou" },
-  { code: "BLIS", title: "Distance BLIS", href: "/distance-blis-from-ignou" },
-  { code: "BSW", title: "Social Work", href: "/ug-programs" },
-];
-
-const DISTANCE_PG_COURSES: CourseDropdownItem[] = [
-  { code: "MBA", title: "Distance MBA", href: "/distance-mba-from-ignou" },
-  { code: "M.Sc", title: "Distance M.Sc", href: "/distance-msc-from-ignou" },
-  { code: "MA", title: "Distance MA", href: "/distance-ma-from-ignou" },
-  { code: "MCA", title: "Distance MCA", href: "/distance-mca-from-ignou" },
-  { code: "M.Com", title: "Distance M.Com", href: "/distance-mcom-from-ignou" },
-  { code: "MJMC", title: "Distance MJMC", href: "/distance-mjmc-from-ignou" },
-  { code: "MLIS", title: "Distance MLIS", href: "/distance-mlis-from-ignou" },
-];
-
-const ONLINE_UG_COURSES: CourseDropdownItem[] = [
-  { code: "BA", title: "Online BA (Arts)", href: "/online-ba-from-ignou" },
-  { code: "BBA", title: "Online BBA", href: "/online-bba-from-ignou" },
-  { code: "BCA", title: "Online BCA", href: "/online-bca-from-ignou" },
-  { code: "B.Com", title: "Online B.Com", href: "/online-bcom-from-ignou" },
-  { code: "B.Sc", title: "Online B.Sc", href: "/online-bsc-from-ignou" },
-  { code: "BLIS", title: "Online BLIS", href: "/online-blis-from-ignou" },
-];
-
-const ONLINE_PG_COURSES: CourseDropdownItem[] = [
-  { code: "MBA", title: "Online MBA", href: "/online-mba-from-ignou" },
-  { code: "M.Sc", title: "Online M.Sc", href: "/online-msc-from-ignou" },
-  { code: "MA", title: "Online MA", href: "/online-ma-from-ignou" },
-  { code: "MCA", title: "Online MCA", href: "/online-mca-from-ignou" },
-  { code: "M.Com", title: "Online M.Com", href: "/online-mcom-from-ignou" },
-  { code: "MJMC", title: "Online MJMC", href: "/online-mjmc-from-ignou" },
-  { code: "MLIS", title: "Online MLIS", href: "/online-mlis-from-ignou" },
-];
-
 function CourseDropdownPanel({
   ugCourses,
   pgCourses,
   footerLabel,
   onSelect,
 }: {
-  ugCourses: CourseDropdownItem[];
-  pgCourses: CourseDropdownItem[];
+  ugCourses: CourseNavItem[];
+  pgCourses: CourseNavItem[];
   footerLabel: string;
   onSelect: () => void;
 }) {
@@ -297,7 +131,11 @@ function CourseDropdownPanel({
   );
 }
 
-export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
+export default function Navbar({ settings }: NavbarProps = {}) {
+  const supportPhone =
+    settings?.supportPhone && settings.supportPhone !== "1800-11-2345"
+      ? settings.supportPhone
+      : "+91 83368 89553";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [mobileAccordion, setMobileAccordion] = useState<string | null>(null);
@@ -305,9 +143,44 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
   const [selectedCourse, setSelectedCourse] = useState("MBA");
   const [enquirySource, setEnquirySource] = useState("Navbar");
   const [isScrolled, setIsScrolled] = useState(false);
+  const [navMenu, setNavMenu] = useState<NavigationMenuData>(
+    getDefaultNavigationMenu
+  );
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/navigation")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (active && json?.navigation) {
+          setNavMenu(json.navigation as NavigationMenuData);
+        }
+      })
+      .catch(() => {
+        // Retain static defaults if network fails
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const pathname = usePathname() || "";
+  const isRecurringPopupRoute =
+    pathname === "/blogs" ||
+    pathname.startsWith("/blogs/") ||
+    pathname === "/news" ||
+    pathname.startsWith("/news/");
 
   const navRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const pathnameRef = useRef(pathname);
+  const isRecurringPopupRouteRef = useRef(isRecurringPopupRoute);
+  const initialAutoPopupPathRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    pathnameRef.current = pathname;
+    isRecurringPopupRouteRef.current = isRecurringPopupRoute;
+  }, [pathname, isRecurringPopupRoute]);
 
   // Track scroll position for shadow enhancement (rAF-throttled)
   useEffect(() => {
@@ -335,11 +208,10 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
   useEffect(() => {
     const handleOpenEnquiry = (e: Event) => {
       const customEvent = e as CustomEvent<{ course?: string; source?: string }>;
-      if (customEvent.detail?.course) {
-        setSelectedCourse(customEvent.detail.course);
-      }
-      if (customEvent.detail?.source) {
-        setEnquirySource(customEvent.detail.source);
+      setSelectedCourse(customEvent.detail?.course || "MBA");
+      setEnquirySource(customEvent.detail?.source || "Navbar");
+      if (isRecurringPopupRouteRef.current) {
+        initialAutoPopupPathRef.current = pathnameRef.current;
       }
       setIsEnquiryOpen(true);
     };
@@ -351,8 +223,53 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
     };
   }, []);
 
-  // Auto-popup Enquiry Modal after 10 seconds (does not open if user already submitted details)
+  // Auto-popup Enquiry Modal:
+  // - On blog & news pages (/blogs, /blogs/[slug], /news, /news/[slug]):
+  //   opens 1st time after 3 seconds on page open, then re-opens after a 10 second delay until submitted in this session
+  // - On all other pages: opens once per session after 10 seconds unless already submitted
   useEffect(() => {
+    if (isEnquiryOpen) {
+      return;
+    }
+
+    if (isRecurringPopupRoute) {
+      try {
+        if (sessionStorage.getItem("ignou_session_enquiry_submitted") === "true") {
+          return;
+        }
+      } catch {
+        // Ignore storage access errors
+      }
+
+      const isInitialForRoute = initialAutoPopupPathRef.current !== pathname;
+      const delayMs = isInitialForRoute ? 3000 : 10000;
+
+      const timer = setTimeout(() => {
+        try {
+          if (sessionStorage.getItem("ignou_session_enquiry_submitted") === "true") {
+            return;
+          }
+        } catch {
+          // Ignore storage access errors
+        }
+        initialAutoPopupPathRef.current = pathname;
+        const isNews = pathname === "/news" || pathname.startsWith("/news/");
+        const routePrefix = isNews ? "/news" : "/blogs";
+        const delayLabel = isInitialForRoute ? "3s" : "10s";
+        const sourcePrefix = isNews
+          ? `News Auto Popup (${delayLabel})`
+          : `Blog Auto Popup (${delayLabel})`;
+        const itemSlug = pathname.slice(routePrefix.length).replace(/^\/+/, "").trim();
+        setSelectedCourse("MBA");
+        setEnquirySource(
+          itemSlug ? `${sourcePrefix} - ${itemSlug}` : sourcePrefix
+        );
+        setIsEnquiryOpen(true);
+      }, delayMs);
+
+      return () => clearTimeout(timer);
+    }
+
     try {
       const alreadySubmitted = localStorage.getItem("ignou_enquiry_submitted");
       if (alreadySubmitted === "true") {
@@ -381,7 +298,7 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
     }, 10000); // exactly 10 seconds
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [isRecurringPopupRoute, pathname, isEnquiryOpen]);
 
   // Close dropdown when pressing Escape key or clicking outside
   useEffect(() => {
@@ -429,19 +346,18 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
       {/* MAIN HEADER NAVIGATION BAR - ALL IN ONE SINGLE LINE */}
       <header
         ref={navRef}
-        className={`sticky top-0 z-40 bg-white/95 backdrop-blur-md transition-all duration-200 border-b ${
-          isScrolled
-            ? "border-slate-200/90 shadow-md shadow-slate-900/5 py-2.5"
-            : "border-slate-100 shadow-xs py-3"
-        }`}
+        className={`sticky top-0 z-40 bg-white/95 backdrop-blur-md transition-all duration-200 border-b ${isScrolled
+          ? "border-slate-200/90 shadow-md shadow-slate-900/5 py-2.5"
+          : "border-slate-100 shadow-xs py-3"
+          }`}
       >
         <div className="site-container">
           <div className="flex items-center justify-between gap-2 sm:gap-3 lg:gap-3 xl:gap-5 flex-nowrap whitespace-nowrap">
-            
-            {/* BRAND LOGO AREA (LEFT: EDUKYU LOGO THEN IGNOU LOGO) */}
+
+            {/* BRAND LOGO AREA (LEFT: EDUKYU LOGO) */}
             <Link
               href="/"
-              className="shrink-0 flex items-center gap-2 sm:gap-2.5 xl:gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-lg p-0.5 whitespace-nowrap"
+              className="shrink-0 flex items-center group focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-lg p-0.5 whitespace-nowrap"
             >
               {/* Edukyu Official Logo */}
               <div className="shrink-0 flex items-center">
@@ -454,29 +370,11 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
                   priority
                 />
               </div>
-
-              {/* Vertical Divider */}
-              <div className="h-7 sm:h-8 w-[1.5px] bg-slate-200 mx-0.5 sm:mx-1.5 shrink-0" />
-
-              {/* IGNOU Official Title */}
-              <div className="flex flex-col shrink-0">
-                <div className="flex items-baseline gap-1">
-                  <span className="text-lg sm:text-xl font-black tracking-tight text-[#009FE3] leading-none font-sans">
-                    ignou
-                  </span>
-                </div>
-                <span className="text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wider text-slate-700 leading-tight">
-                  The People&apos;s
-                </span>
-                <span className="text-[8px] sm:text-[8.5px] font-extrabold uppercase tracking-widest text-[#0b2545] leading-none">
-                  University
-                </span>
-              </div>
             </Link>
 
             {/* DESKTOP NAVIGATION LINKS (MIDDLE - STRICTLY ONE LINE) */}
             <nav className="hidden lg:flex items-center gap-0.5 xl:gap-2 font-sans shrink-0 whitespace-nowrap">
-              
+
               {/* 1. Distance Courses */}
               <div
                 className="relative shrink-0"
@@ -486,207 +384,26 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
                 <button
                   type="button"
                   onClick={() => setActiveDropdown(activeDropdown === "distance" ? null : "distance")}
-                  className={`flex items-center gap-1 xl:gap-1.5 px-1.5 xl:px-3 py-2 text-[12.5px] xl:text-[14px] font-semibold rounded-lg transition-colors whitespace-nowrap ${
-                    activeDropdown === "distance"
-                      ? "text-[#009FE3] bg-sky-50 shadow-2xs"
-                      : "text-slate-800 hover:text-[#009FE3] hover:bg-slate-50"
-                  }`}
+                  className={`flex items-center gap-1 xl:gap-1.5 px-1.5 xl:px-3 py-2 text-[12.5px] xl:text-[14px] font-semibold rounded-lg transition-colors whitespace-nowrap ${activeDropdown === "distance"
+                    ? "text-[#009FE3] bg-sky-50 shadow-2xs"
+                    : "text-slate-800 hover:text-[#009FE3] hover:bg-slate-50"
+                    }`}
                 >
                   <span>Distance Courses</span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 ${
-                      activeDropdown === "distance" ? "rotate-180 text-[#009FE3]" : ""
-                    }`}
+                    className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 ${activeDropdown === "distance" ? "rotate-180 text-[#009FE3]" : ""
+                      }`}
                   />
                 </button>
 
                 {/* Dropdown Menu - Distance Courses (2 Columns, Centered in Middle of Menu) */}
                 {activeDropdown === "distance" && (
                   <CourseDropdownPanel
-                    ugCourses={DISTANCE_UG_COURSES}
-                    pgCourses={DISTANCE_PG_COURSES}
+                    ugCourses={navMenu.distanceUg}
+                    pgCourses={navMenu.distancePg}
                     footerLabel="UGC-DEB Approved Distance Degrees"
                     onSelect={() => setActiveDropdown(null)}
                   />
-                )}
-              </div>
-
-              {/* 2. Online Courses */}
-              <div
-                className="relative shrink-0"
-                onMouseEnter={() => handleMouseEnter("online")}
-                onMouseLeave={handleMouseLeave}
-              >
-                <button
-                  type="button"
-                  onClick={() => setActiveDropdown(activeDropdown === "online" ? null : "online")}
-                  className={`flex items-center gap-1 xl:gap-1.5 px-1.5 xl:px-3 py-2 text-[12.5px] xl:text-[14px] font-semibold rounded-lg transition-colors whitespace-nowrap ${
-                    activeDropdown === "online"
-                      ? "text-[#009FE3] bg-sky-50 shadow-2xs"
-                      : "text-slate-800 hover:text-[#009FE3] hover:bg-slate-50"
-                  }`}
-                >
-                  <span>Online Courses</span>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 ${
-                      activeDropdown === "online" ? "rotate-180 text-[#009FE3]" : ""
-                    }`}
-                  />
-                </button>
-
-                {/* Dropdown Menu - Online Courses (2 Columns: UG & PG) */}
-                {activeDropdown === "online" && (
-                  <CourseDropdownPanel
-                    ugCourses={ONLINE_UG_COURSES}
-                    pgCourses={ONLINE_PG_COURSES}
-                    footerLabel="UGC-Entitled 100% Online Degrees"
-                    onSelect={() => setActiveDropdown(null)}
-                  />
-                )}
-              </div>
-
-              {/* 3. MBA Specializations */}
-              <div
-                className="relative shrink-0"
-                onMouseEnter={() => handleMouseEnter("mba")}
-                onMouseLeave={handleMouseLeave}
-              >
-                <button
-                  type="button"
-                  onClick={() => setActiveDropdown(activeDropdown === "mba" ? null : "mba")}
-                  className={`flex items-center gap-1 xl:gap-1.5 px-1.5 xl:px-3 py-2 text-[12.5px] xl:text-[14px] font-semibold rounded-lg transition-colors whitespace-nowrap ${
-                    activeDropdown === "mba"
-                      ? "text-[#009FE3] bg-sky-50 shadow-2xs"
-                      : "text-slate-800 hover:text-[#009FE3] hover:bg-slate-50"
-                  }`}
-                >
-                  <span>MBA Specializations</span>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 ${
-                      activeDropdown === "mba" ? "rotate-180 text-[#009FE3]" : ""
-                    }`}
-                  />
-                </button>
-
-                {/* Dropdown Menu - MBA Specializations */}
-                {activeDropdown === "mba" && (
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2 z-50">
-                    <div className="w-[620px] max-w-[calc(100vw-2rem)] max-h-[78vh] overflow-y-auto overscroll-contain bg-white rounded-2xl shadow-2xl shadow-slate-900/15 border border-slate-200/90 p-5 whitespace-normal animate-in fade-in slide-in-from-top-2 duration-150">
-                      <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-100">
-                        <span className="flex items-center gap-1.5 text-xs font-bold text-sky-700 uppercase tracking-wider">
-                          <Briefcase className="w-4 h-4 text-sky-600" />
-                          SOMS • 2-Year Master of Business Administration
-                        </span>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          AICTE Approved
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2">
-                        {MBA_SPECIALIZATIONS.map((item) => {
-                          const cardContent = (
-                            <>
-                              <div className="flex items-start justify-between gap-1.5">
-                                <span className="font-bold text-xs text-slate-900 group-hover:text-[#009FE3] transition-colors leading-snug">
-                                  {item.title}
-                                </span>
-                                <span className="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 shrink-0">
-                                  {item.badge}
-                                </span>
-                              </div>
-                              <span className="text-[11px] text-slate-500 mt-0.5">
-                                {item.short}
-                              </span>
-                            </>
-                          );
-                          const cardClass = `group min-w-0 p-2.5 rounded-xl border border-slate-100 hover:border-sky-300 hover:bg-sky-50/60 transition-all flex flex-col text-left cursor-pointer ${
-                            item.colSpan || ""
-                          }`;
-                          return item.href ? (
-                            <Link
-                              key={item.title}
-                              href={item.href}
-                              onClick={() => setActiveDropdown(null)}
-                              className={cardClass}
-                            >
-                              {cardContent}
-                            </Link>
-                          ) : (
-                            <button
-                              key={item.title}
-                              type="button"
-                              onClick={() => setActiveDropdown(null)}
-                              className={cardClass}
-                            >
-                              {cardContent}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {/* Dropdown Footer */}
-                      <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600 bg-sky-50/50 -mx-5 -mb-5 px-5 py-3 rounded-b-2xl">
-                        <span className="flex items-center gap-1.5 font-medium text-slate-700">
-                          <Award className="w-4 h-4 text-sky-600" /> ₹66,000 Total Fee • Direct Admission
-                        </span>
-                        <Link
-                          href="/mba-specializations"
-                          onClick={() => setActiveDropdown(null)}
-                          className="font-bold text-[#009FE3] hover:underline inline-flex items-center gap-1"
-                        >
-                          <span>Explore All Specializations</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* 4. Student Zone */}
-              <div
-                className="relative shrink-0"
-                onMouseEnter={() => handleMouseEnter("student")}
-                onMouseLeave={handleMouseLeave}
-              >
-                <button
-                  type="button"
-                  onClick={() => setActiveDropdown(activeDropdown === "student" ? null : "student")}
-                  className={`flex items-center gap-1 xl:gap-1.5 px-1.5 xl:px-3 py-2 text-[12.5px] xl:text-[14px] font-semibold rounded-lg transition-colors whitespace-nowrap ${
-                    activeDropdown === "student"
-                      ? "text-[#009FE3] bg-sky-50 shadow-2xs"
-                      : "text-slate-800 hover:text-[#009FE3] hover:bg-slate-50"
-                  }`}
-                >
-                  <span>Student Zone</span>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 ${
-                      activeDropdown === "student" ? "rotate-180 text-[#009FE3]" : ""
-                    }`}
-                  />
-                </button>
-
-                {/* Dropdown Menu - Student Zone */}
-                {activeDropdown === "student" && (
-                  <div className="absolute top-full lg:right-0 xl:left-1/2 xl:right-auto xl:-translate-x-1/2 pt-2 z-50">
-                    <div className="w-[580px] max-w-[calc(100vw-2rem)] max-h-[78vh] overflow-y-auto overscroll-contain bg-white rounded-2xl shadow-2xl shadow-slate-900/15 border border-slate-200/90 p-5 whitespace-normal animate-in fade-in slide-in-from-top-2 duration-150">
-                      <div className="grid grid-cols-2 gap-2">
-                        {STUDENT_ZONE_ITEMS.map((item) => (
-                          <Link
-                            key={item.label}
-                            href={item.href}
-                            onClick={() => setActiveDropdown(null)}
-                            className="group min-w-0 p-2.5 rounded-xl border border-slate-100 hover:border-sky-300 hover:bg-sky-50/60 transition-all flex items-center justify-between gap-2 text-left cursor-pointer"
-                          >
-                            <span className="font-bold text-xs text-slate-900 group-hover:text-[#009FE3] transition-colors leading-snug">
-                              {item.label}
-                            </span>
-                            <ArrowRight className="w-3 h-3 text-slate-300 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-[#009FE3] transition-all shrink-0" />
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
                 )}
               </div>
 
@@ -738,10 +455,9 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
             onClick={(e) => {
               if (e.target === e.currentTarget) setMobileMenuOpen(false);
             }}
-            className="lg:hidden absolute inset-x-0 top-full h-[100dvh] bg-slate-900/40 backdrop-blur-xs z-50 overflow-y-auto overscroll-contain animate-in fade-in duration-200"
+            className="lg:hidden absolute inset-x-0 top-full h-[calc(100dvh-56px)] sm:h-[calc(100dvh-60px)] bg-slate-900/40 backdrop-blur-xs z-50 overflow-y-auto overscroll-contain animate-in fade-in duration-200"
           >
-            <div className="bg-white border-b border-slate-200 shadow-xl px-4 sm:px-5 py-4 md:py-6 space-y-4 max-h-[calc(100dvh-5rem)] overflow-y-auto animate-in slide-in-from-top-2">
-              
+            <div className="bg-white border-b border-slate-200 shadow-xl px-4 sm:px-5 py-4 md:py-6 space-y-4 max-h-full overflow-y-auto animate-in slide-in-from-top-2">
               {/* Accordion Menu List */}
               <div className="space-y-1 divide-y divide-slate-100 font-sans">
                 {/* Accordion 1: Distance Courses */}
@@ -752,165 +468,40 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
                   >
                     <span>Distance Courses</span>
                     <ChevronDown
-                      className={`w-4 h-4 text-slate-500 transition-transform ${
-                        mobileAccordion === "distance" ? "rotate-180 text-sky-600" : ""
-                      }`}
+                      className={`w-4 h-4 text-slate-500 transition-transform ${mobileAccordion === "distance" ? "rotate-180 text-sky-600" : ""
+                        }`}
                     />
                   </button>
                   {mobileAccordion === "distance" && (
                     <div className="pl-3 pr-2 py-2 space-y-2 text-sm text-slate-600 animate-in slide-in-from-top-1">
                       <div className="font-semibold text-xs text-sky-700 uppercase">Undergraduate (UG)</div>
-                      <div className="grid grid-cols-2 gap-2 text-xs">
-                        <Link href="/distance-ba-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance BA</Link>
-                        <Link href="/distance-bba-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance BBA</Link>
-                        <Link href="/distance-bca-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance BCA</Link>
-                        <Link href="/distance-bcom-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance B.Com</Link>
-                        <Link href="/distance-bsc-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance B.Sc</Link>
-                        <Link href="/distance-bed-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance B.Ed</Link>
-                        <Link href="/distance-blis-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance BLIS</Link>
-                        <Link href="/ug-programs" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-[#009FE3]">All UG Programs →</Link>
-                      </div>
-                      <div className="font-semibold text-xs text-indigo-700 uppercase pt-2">Postgraduate (PG)</div>
-                      <div className="grid grid-cols-2 gap-2 text-xs">
-                        <Link href="/distance-mba-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance MBA</Link>
-                        <Link href="/distance-msc-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance M.Sc</Link>
-                        <Link href="/distance-ma-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance MA</Link>
-                        <Link href="/distance-mca-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance MCA</Link>
-                        <Link href="/distance-mcom-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance M.Com</Link>
-                        <Link href="/distance-mjmc-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance MJMC</Link>
-                        <Link href="/distance-mlis-from-ignou" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-slate-800">Distance MLIS</Link>
-                        <Link href="/pg-programs" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded bg-slate-50 font-medium text-indigo-600">All PG Programs →</Link>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Accordion 2: Online Courses */}
-                <div className="pt-2">
-                  <button
-                    onClick={() => toggleMobileAccordion("online")}
-                    className="w-full flex items-center justify-between py-2 text-left font-bold text-slate-900 text-base"
-                  >
-                    <span>Online Courses</span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-slate-500 transition-transform ${
-                        mobileAccordion === "online" ? "rotate-180 text-sky-600" : ""
-                      }`}
-                    />
-                  </button>
-                  {mobileAccordion === "online" && (
-                    <div className="pl-3 pr-2 py-2 space-y-1.5 text-xs text-slate-600">
-                      <Link href="/online-ba-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
-                        • Online BA (Arts &amp; Humanities)
-                      </Link>
-                      <Link href="/online-bba-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
-                        • Online BBA (Digital Business Admin)
-                      </Link>
-                      <Link href="/online-bca-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
-                        • Online BCA (Digital E-Learning)
-                      </Link>
-                      <Link href="/online-mca-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
-                        • Online MCA (Software &amp; Cloud)
-                      </Link>
-                      <Link href="/online-mba-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
-                        • Online MBA (General Management)
-                      </Link>
-                      <Link href="/online-bcom-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
-                        • Online B.Com (E-Tutorials)
-                      </Link>
-                      <Link href="/online-bsc-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
-                        • Online B.Sc (Science &amp; Labs)
-                      </Link>
-                      <Link href="/online-blis-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
-                        • Online BLIS (Library &amp; Information Science)
-                      </Link>
-                      <Link href="/online-ma-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
-                        • Online MA (Arts &amp; Humanities)
-                      </Link>
-                      <Link href="/online-mcom-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
-                        • Online M.Com (Commerce &amp; Finance)
-                      </Link>
-                      <Link href="/online-mjmc-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
-                        • Online MJMC (Journalism &amp; Mass Comm)
-                      </Link>
-                      <Link href="/online-msc-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
-                        • Online M.Sc (Science &amp; Research)
-                      </Link>
-                      <Link href="/online-mlis-from-ignou" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-medium">
-                        • Online MLIS (Library &amp; Information Science)
-                      </Link>
-                    </div>
-                  )}
-                </div>
-
-                {/* Accordion 3: MBA Specializations */}
-                <div className="pt-2">
-                  <button
-                    onClick={() => toggleMobileAccordion("mba")}
-                    className="w-full flex items-center justify-between py-2 text-left font-bold text-slate-900 text-base"
-                  >
-                    <span>MBA Specializations</span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-slate-500 transition-transform ${
-                        mobileAccordion === "mba" ? "rotate-180 text-sky-600" : ""
-                      }`}
-                    />
-                  </button>
-                  {mobileAccordion === "mba" && (
-                    <div className="pl-3 pr-2 py-2 space-y-1.5 text-xs text-slate-600">
-                      {MBA_SPECIALIZATIONS.map((item) =>
-                        item.href ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        {navMenu.distanceUg.map((item) => (
                           <Link
-                            key={item.title}
+                            key={`${item.href}-${item.code}`}
                             href={item.href}
                             onClick={() => setMobileMenuOpen(false)}
-                            className="block py-1.5 hover:text-sky-600 font-medium"
+                            className="p-2.5 rounded-lg bg-slate-50 font-medium text-slate-800 truncate"
                           >
-                            • {item.title}
+                            {item.title}
                           </Link>
-                        ) : (
-                          <button
-                            key={item.title}
-                            type="button"
+                        ))}
+                        <Link href="/ug-programs" onClick={() => setMobileMenuOpen(false)} className="p-2.5 rounded-lg bg-slate-50 font-medium text-[#009FE3]">All UG Programs →</Link>
+                      </div>
+                      <div className="font-semibold text-xs text-indigo-700 uppercase pt-2">Postgraduate (PG)</div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        {navMenu.distancePg.map((item) => (
+                          <Link
+                            key={`${item.href}-${item.code}`}
+                            href={item.href}
                             onClick={() => setMobileMenuOpen(false)}
-                            className="block w-full text-left py-1.5 hover:text-sky-600 font-medium"
+                            className="p-2.5 rounded-lg bg-slate-50 font-medium text-slate-800 truncate"
                           >
-                            • {item.title}
-                          </button>
-                        )
-                      )}
-                      <Link href="/mba-specializations" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-sky-600 font-bold text-[#009FE3]">
-                        • View All MBA Specializations →
-                      </Link>
-                    </div>
-                  )}
-                </div>
-
-                {/* Accordion 4: Student Zone */}
-                <div className="pt-2">
-                  <button
-                    onClick={() => toggleMobileAccordion("student")}
-                    className="w-full flex items-center justify-between py-2 text-left font-bold text-slate-900 text-base"
-                  >
-                    <span>Student Zone</span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-slate-500 transition-transform ${
-                        mobileAccordion === "student" ? "rotate-180 text-sky-600" : ""
-                      }`}
-                    />
-                  </button>
-                  {mobileAccordion === "student" && (
-                    <div className="pl-3 pr-2 py-2 space-y-1.5 text-xs text-slate-600">
-                      {STUDENT_ZONE_ITEMS.map((item) => (
-                        <Link
-                          key={item.label}
-                          href={item.href}
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="block w-full text-left py-1.5 hover:text-sky-600 font-medium"
-                        >
-                          • {item.label}
-                        </Link>
-                      ))}
+                            {item.title}
+                          </Link>
+                        ))}
+                        <Link href="/pg-programs" onClick={() => setMobileMenuOpen(false)} className="p-2.5 rounded-lg bg-slate-50 font-medium text-indigo-600">All PG Programs →</Link>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -951,19 +542,19 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
                   Compare Top Universities
                 </a>
 
-                <div className="grid grid-cols-2 gap-2 text-xs font-semibold">
-                  <a
-                    href="#student-login"
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-semibold">
+                  <Link
+                    href="/ignou-admission-status"
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
                   >
-                    <User className="w-3.5 h-3.5 text-sky-600" /> Student Login
-                  </a>
+                    <User className="w-3.5 h-3.5 text-sky-600" /> Student Portal
+                  </Link>
                   <a
-                    href="tel:1800112345"
+                    href={`tel:${supportPhone.replace(/\s+/g, "")}`}
                     className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
                   >
-                    <Phone className="w-3.5 h-3.5 text-emerald-600" /> 1800-11-2345
+                    <Phone className="w-3.5 h-3.5 text-emerald-600" /> {supportPhone}
                   </a>
                 </div>
               </div>
@@ -971,6 +562,8 @@ export default function Navbar({ settings, homePageData }: NavbarProps = {}) {
           </div>
         )}
       </header>
+
+      <DisclaimerBroll />
 
       {/* MODALS */}
       {isEnquiryOpen && (

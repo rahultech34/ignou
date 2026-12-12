@@ -4,8 +4,6 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   GraduationCap,
-  BookOpen,
-  Briefcase,
   FileText,
   LifeBuoy,
   Image as ImageIcon,
@@ -13,14 +11,9 @@ import {
   Clock,
   Database,
   CheckCircle2,
-  ExternalLink,
   BarChart3,
-  TrendingUp,
-  Phone,
-  Mail,
   Shield,
   PlusCircle,
-  Eye,
   Newspaper,
 } from "lucide-react";
 import { AdminLayoutWrapper } from "@/components/admin/AdminLayoutWrapper";
@@ -30,7 +23,6 @@ export default function AdminDashboardPage() {
   const [stats, setStats] = useState<DashboardStats>({
     totalUg: 0,
     totalPg: 0,
-    totalMba: 0,
     totalBlogs: 0,
     totalNews: 0,
     totalStudentResources: 0,
@@ -87,7 +79,7 @@ export default function AdminDashboardPage() {
     loadDashboard();
   }, []);
 
-  const totalPrograms = (stats.totalUg || 0) + (stats.totalPg || 0) + (stats.totalMba || 0);
+  const totalPrograms = (stats.totalUg || 0) + (stats.totalPg || 0);
 
   return (
     <AdminLayoutWrapper
@@ -122,7 +114,7 @@ export default function AdminDashboardPage() {
             </div>
             <div className="text-3xl font-black text-slate-900">{totalPrograms}</div>
             <div className="text-[11px] font-semibold text-slate-500">
-              {stats.totalUg} UG · {stats.totalPg} PG · {stats.totalMba} MBA
+              {stats.totalUg} UG · {stats.totalPg} PG
             </div>
           </Link>
 
@@ -266,8 +258,6 @@ export default function AdminDashboardPage() {
                       <div className="w-8 h-8 rounded-lg bg-sky-50 text-[#009FE3] flex items-center justify-center shrink-0">
                         {item.type === "ug" || item.type === "pg" ? (
                           <GraduationCap className="w-4 h-4" />
-                        ) : item.type === "mba" ? (
-                          <Briefcase className="w-4 h-4" />
                         ) : item.type === "blog" ? (
                           <FileText className="w-4 h-4" />
                         ) : item.type === "news" ? (
@@ -366,8 +356,6 @@ export default function AdminDashboardPage() {
                 <li>• /admin/analytics (Traffic & Funnel)</li>
                 <li>• /admin/ug-programs (BCA, B.Com, BAG...)</li>
                 <li>• /admin/pg-programs (MCA, M.Com, MAH...)</li>
-                <li>• /admin/mba-specializations</li>
-                <li>• /admin/student-zone (Hall Ticket, Exam)</li>
               </ul>
             </div>
           </div>

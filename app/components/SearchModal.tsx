@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Search, X, BookOpen, GraduationCap, FileText, ArrowRight, ExternalLink } from "lucide-react";
+import Link from "next/link";
+import { Search, X, BookOpen, GraduationCap, FileText, ArrowRight } from "lucide-react";
 
 interface SearchItem {
   id: string;
   title: string;
-  category: "Distance Program" | "Online Program" | "Student Portal" | "Guide / Blog";
+  category: "Distance Program" | "Student Portal" | "Guide / Blog";
   badge?: string;
   description: string;
   url: string;
@@ -19,15 +20,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     category: "Distance Program",
     badge: "AICTE Approved",
     description: "2-year program, AICTE approved, specializations in Finance, Marketing, HR, Operations.",
-    url: "#course-mba",
-  },
-  {
-    id: "ignou-online-mba",
-    title: "IGNOU Online MBA (100% Digital LMS)",
-    category: "Online Program",
-    badge: "UGC Entitled",
-    description: "Complete MBA fully online with e-tutorials, live discussion forums, and continuous e-assessment.",
-    url: "#online-mba",
+    url: "/distance-mba-from-ignou",
   },
   {
     id: "ignou-bca",
@@ -35,7 +28,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     category: "Distance Program",
     badge: "3-Year UG",
     description: "Comprehensive software engineering, web tech, C, Java, Python, and system design.",
-    url: "#course-bca",
+    url: "/distance-bca-from-ignou",
   },
   {
     id: "ignou-mca",
@@ -43,15 +36,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     category: "Distance Program",
     badge: "2-Year PG",
     description: "Advanced computing, AI, Cloud, algorithms, and capstone software project.",
-    url: "#course-mca",
-  },
-  {
-    id: "ignou-online-bca",
-    title: "Online BCA (Digital Learning Mode)",
-    category: "Online Program",
-    badge: "Online Mode",
-    description: "Modern computer curriculum designed for remote working professionals and school leavers.",
-    url: "#online-bca",
+    url: "/distance-mca-from-ignou",
   },
   {
     id: "ignou-bcom",
@@ -59,7 +44,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     category: "Distance Program",
     badge: "Popular UG",
     description: "Accounting, corporate law, taxation, business economics, and financial audits.",
-    url: "#course-bcom",
+    url: "/distance-bcom-from-ignou",
   },
   {
     id: "ignou-ma-english",
@@ -67,7 +52,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     category: "Distance Program",
     badge: "High Enrolment",
     description: "British literature, American poetry, linguistics, Indian English writing, literary criticism.",
-    url: "#course-meg",
+    url: "/distance-ma-from-ignou",
   },
   {
     id: "service-hall-ticket",
@@ -75,7 +60,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     category: "Student Portal",
     badge: "Direct Link",
     description: "Instant download for upcoming Term-End Examination admit cards with 9-digit enrollment number.",
-    url: "#hall-ticket",
+    url: "/ignou-hall-ticket",
   },
   {
     id: "service-assignments",
@@ -83,7 +68,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     category: "Student Portal",
     badge: "Essential",
     description: "Check 30% weightage assignment submission status, regional center submission instructions & marks.",
-    url: "#assignments",
+    url: "/ignou-assignment",
   },
   {
     id: "service-grade-card",
@@ -91,7 +76,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     category: "Student Portal",
     badge: "Result Portal",
     description: "Updated grade card status for theory, practical, project work and assignments pan-India.",
-    url: "#grade-card",
+    url: "/ignou-gradecard",
   },
   {
     id: "service-reregistration",
@@ -99,7 +84,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     category: "Student Portal",
     badge: "Samarth Portal",
     description: "Direct portal to register for next year/semester course modules before deadline.",
-    url: "#re-registration",
+    url: "/ignou-re-registration",
   },
   {
     id: "service-egyankosh",
@@ -107,15 +92,15 @@ const SEARCH_ITEMS: SearchItem[] = [
     category: "Student Portal",
     badge: "Free Resources",
     description: "Official National Digital Repository for IGNOU self-learning course materials.",
-    url: "#egyankosh",
+    url: "/ignou-study-material",
   },
   {
     id: "guide-passing-marks",
-    title: "IGNOU Passing Marks & 10-Point Grading System Explained",
+    title: "IGNOU Exam Results & Grading System Explained",
     category: "Guide / Blog",
     badge: "Student Guide",
-    description: "Detailed breakdown of 35% vs 40% rule in assignments and term-end examinations.",
-    url: "#passing-marks",
+    description: "Detailed breakdown of IGNOU results, grade card evaluation, and term-end examinations.",
+    url: "/ignou-exam-result",
   },
   {
     id: "guide-admission-2026",
@@ -123,7 +108,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     category: "Guide / Blog",
     badge: "Updated",
     description: "Eligibility criteria, document upload specifications, admission fees, and regional center selection.",
-    url: "#admission-guide",
+    url: "/ignou-admission",
   },
 ];
 
@@ -217,7 +202,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
         <div className="max-h-[60vh] overflow-y-auto divide-y divide-slate-100 p-2">
           {filteredItems.length > 0 ? (
             filteredItems.map((item) => (
-              <a
+              <Link
                 key={item.id}
                 href={item.url}
                 onClick={onClose}
@@ -251,7 +236,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                   </div>
                 </div>
                 <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-sky-600 group-hover:translate-x-1 transition-all shrink-0 mt-2" />
-              </a>
+              </Link>
             ))
           ) : (
             <div className="text-center py-10 px-4 text-slate-500">

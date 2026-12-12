@@ -2,7 +2,7 @@
 
 import React, { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ShieldCheck, Lock, Mail, ArrowRight, Eye, EyeOff, AlertCircle } from "lucide-react";
+import { Lock, Mail, ArrowRight, Eye, EyeOff, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -132,19 +132,10 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-md relative z-10">
         {/* Brand Card Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center gap-3 px-4 py-2.5 rounded-2xl bg-white/95 border border-white/40 backdrop-blur-md mb-4 shadow-xl">
+          <div className="inline-flex items-center justify-center px-4 py-2.5 rounded-2xl bg-white/95 border border-white/40 backdrop-blur-md mb-4 shadow-xl">
             <Image
               src="/edukyu-logo.png"
               alt="EduKyu Logo"
-              width={100}
-              height={28}
-              className="h-6 w-auto object-contain"
-              priority
-            />
-            <div className="w-px h-5 bg-slate-200" />
-            <Image
-              src="/ignou-logo.png"
-              alt="IGNOU Logo"
               width={100}
               height={28}
               className="h-6 w-auto object-contain"
@@ -155,7 +146,7 @@ export default function AdminLoginPage() {
             IGNOU CMS Portal
           </h1>
           <p className="mt-2 text-xs sm:text-sm text-slate-300">
-            Sign in to manage academic programs, student zone, blogs & leads
+            Sign in to manage academic programs, blogs, news &amp; leads
           </p>
         </div>
 

@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getAdminFromRequest } from "@/lib/auth";
 import { getHomePageData, saveHomePageData } from "@/lib/admin-data";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const admin = await getAdminFromRequest(request);
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const data = await getHomePageData();
     return NextResponse.json({ success: true, data, homePage: data });
@@ -14,6 +20,11 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const admin = await getAdminFromRequest(request);
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const text = await request.text();
     const body = text ? JSON.parse(text) : {};

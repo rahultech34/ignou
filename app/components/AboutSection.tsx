@@ -2,12 +2,9 @@
 
 import React, { useState } from "react";
 import {
-  Bell,
   ArrowRight,
-  ExternalLink,
   Pause,
   Play,
-  CheckCircle2,
   Calendar,
   Award,
   BookOpen,
@@ -113,7 +110,7 @@ export default function AboutSection({ homePageData }: AboutSectionProps) {
 
             <div className="space-y-3.5 text-slate-600 text-[14.5px] sm:text-[15px] leading-relaxed">
               {paragraphs.map((p, idx) => (
-                <p key={idx} className="font-normal text-justify sm:text-left">
+                <p key={idx} className="font-normal text-left">
                   {p}
                 </p>
               ))}
@@ -195,7 +192,7 @@ export default function AboutSection({ homePageData }: AboutSectionProps) {
                     <a
                       key={`${item.id}-${index}`}
                       href={item.link || "#admission-form"}
-                      className="p-3.5 sm:p-4 border-b border-slate-100 hover:bg-sky-50/70 transition-colors flex items-start gap-2.5 group/news block"
+                      className="p-3.5 sm:p-4 border-b border-slate-100 hover:bg-sky-50/70 transition-colors flex items-start gap-2.5 group/news"
                     >
                       <div className="flex-1 min-w-0">
                         <div className="text-[13px] sm:text-[13.5px] font-medium text-slate-800 group-hover/news:text-[#009FE3] leading-snug transition-colors">

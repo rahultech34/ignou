@@ -113,10 +113,10 @@ export default async function PublicNewsPage({
                 </p>
                 <div className="mt-5 flex flex-col sm:flex-row items-center justify-center gap-2.5">
                   <Link
-                    href="/mba-specializations"
+                    href="/programs"
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#009FE3] text-white text-xs font-bold shadow-md hover:bg-sky-600 transition-colors"
                   >
-                    <span>MBA Specializations</span>
+                    <span>Explore Programs</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                   <Link

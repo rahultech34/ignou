@@ -16,11 +16,20 @@ import {
   stripDecorativeIcons,
 } from "./sanitize";
 import { slugify } from "./slug";
+import { sanitizeCustomSections } from "./custom-sections";
+import { hashPassword, verifyPassword } from "./password";
+import {
+  getAllStaticPageTemplates,
+  getStaticPageTemplateById,
+  getStaticPageTemplateByRoute,
+  routeToCmsId,
+  sanitizeCmsPage,
+  isRemovedOnlineOrMbaRoute,
+} from "./cms-pages";
 import {
   Program,
   Blog,
   NewsArticle,
-  MbaSpecialization,
   StudentResource,
   HomePageData,
   SiteSettings,
@@ -28,6 +37,7 @@ import {
   MediaItem,
   StoredAdminUser,
   Lead,
+  CmsPage,
 } from "./types";
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -37,8 +47,8 @@ interface DataStore {
   programs: Program[];
   blogs: Blog[];
   news?: NewsArticle[];
-  mbaSpecializations?: MbaSpecialization[];
   studentResources: StudentResource[];
+  cmsPages?: CmsPage[];
   homePage: HomePageData;
   settings: SiteSettings;
   media?: MediaItem[];
@@ -46,22 +56,22 @@ interface DataStore {
   crmLeads?: Lead[];
 }
 
-const DEFAULT_ADMIN_USERS: StoredAdminUser[] = [
-  {
-    id: "admin-edukyu",
-    email: "admin@edukyu.com",
-    password: "admin123",
-    name: "Edukyu Admin",
-    role: "superadmin",
-  },
-  {
-    id: "admin-ignou",
-    email: "admin@ignou.ac.in",
-    password: "ignou2026",
-    name: "IGNOU Admin",
-    role: "superadmin",
-  },
-];
+function getDefaultAdminUsers(): StoredAdminUser[] {
+  const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.SEED_ADMIN_PASSWORD?.trim();
+  if (!email || !password) return [];
+  return [
+    {
+      id: "admin-primary",
+      email,
+      password: hashPassword(password),
+      name: process.env.SEED_ADMIN_NAME?.trim() || "Primary Admin",
+      role: "superadmin",
+    },
+  ];
+}
+
+const DEFAULT_ADMIN_USERS: StoredAdminUser[] = getDefaultAdminUsers();
 
 // Initial seed data for IGNOU
 const INITIAL_DATA: DataStore = {
@@ -233,10 +243,10 @@ const INITIAL_DATA: DataStore = {
       updatedAt: "2026-10-24T12:00:00.000Z"
     },
 
-    // MBA Specializations
+    // PG Flagship Management Degree
     {
       id: "ignou-mba-general",
-      type: "mba",
+      type: "pg",
       title: "IGNOU MBA (General Management)",
       code: "MBA",
       slug: "ignou-mba-general-management",
@@ -244,9 +254,9 @@ const INITIAL_DATA: DataStore = {
       duration: "2 Years (4 Semesters)",
       fee: "₹62,000 Total (₹15,500/semester)",
       eligibility: "Passed Bachelor Degree of Minimum 3 years with at least 50% marks (45% for reserved category). Direct admission based on merit.",
-      mode: "Distance & Online",
+      mode: "Distance",
       badge: "Flagship MBA",
-      shortDescription: "AICTE-approved master degree offering dual specializations across Finance, Marketing, Human Resources, and Operations.",
+      shortDescription: "AICTE-approved master degree offering specializations across Finance, Marketing, Human Resources, and Operations.",
       overview: "IGNOU MBA is India's most popular open management degree, approved by AICTE and UGC-DEB, providing top-tier corporate business management education at a fraction of private B-school costs.",
       highlights: [
         "AICTE & UGC-DEB recognized degree",
@@ -262,40 +272,6 @@ const INITIAL_DATA: DataStore = {
       ],
       status: "published",
       createdAt: "2026-01-05T10:00:00.000Z",
-      updatedAt: "2026-10-24T12:00:00.000Z"
-    },
-    {
-      id: "ignou-mba-banking",
-      type: "mba",
-      title: "MBA in Banking & Finance (MPB)",
-      code: "MPB",
-      slug: "mba-banking-and-finance-mpb",
-      level: "Postgraduate (PG)",
-      duration: "2 Years",
-      fee: "₹62,000 Total",
-      eligibility: "Bachelor's Degree + CAIIB certification from Indian Institute of Banking & Finance (IIBF) or 2 years banking experience.",
-      mode: "Distance",
-      badge: "IIBF Collab",
-      shortDescription: "Specially structured in collaboration with the Indian Institute of Banking and Finance (IIBF) for banking and financial sector executives.",
-      status: "published",
-      createdAt: "2026-01-08T10:00:00.000Z",
-      updatedAt: "2026-10-24T12:00:00.000Z"
-    },
-    {
-      id: "ignou-online-mba",
-      type: "mba",
-      title: "100% Online MBA Program",
-      code: "MBAOL",
-      slug: "100-percent-online-mba-program",
-      level: "Postgraduate (PG)",
-      duration: "2 Years",
-      fee: "₹62,000 Total",
-      eligibility: "Bachelor's Degree of 3+ years with 50% marks (45% for reserved category).",
-      mode: "Online",
-      badge: "Fully Digital",
-      shortDescription: "Complete the entire MBA through an advanced online LMS with live lectures, discussion forums, and online proctored examinations.",
-      status: "published",
-      createdAt: "2026-01-18T10:00:00.000Z",
       updatedAt: "2026-10-24T12:00:00.000Z"
     }
   ],
@@ -581,11 +557,13 @@ export async function getDatabaseStatus(): Promise<{
 let isSeededChecked = false;
 let seedPromise: Promise<void> | null = null;
 let firestoreBackoffUntil = 0;
-const FIRESTORE_BACKOFF_MS = 60_000;
+const FIRESTORE_BACKOFF_MS = 15_000;
+const FIRESTORE_READ_TIMEOUT_MS = 8_000;
 const CACHE_TTL_MS = 30_000;
 const globalCacheStore = globalThis as unknown as {
   __ignouReadCache?: Map<string, { data: unknown; expiresAt: number }>;
   __ignouInFlightCache?: Map<string, Promise<unknown>>;
+  __ignouLastKnownArticles?: Partial<Record<"blogs" | "news", Blog[]>>;
 };
 const readCache =
   globalCacheStore.__ignouReadCache ??
@@ -593,6 +571,9 @@ const readCache =
 const inFlightCache =
   globalCacheStore.__ignouInFlightCache ??
   (globalCacheStore.__ignouInFlightCache = new Map<string, Promise<unknown>>());
+const lastKnownArticles =
+  globalCacheStore.__ignouLastKnownArticles ??
+  (globalCacheStore.__ignouLastKnownArticles = {});
 
 function getActiveDb() {
   if (Date.now() < firestoreBackoffUntil) {
@@ -603,7 +584,10 @@ function getActiveDb() {
 
 function logFirestoreFallback(scope: string, err: unknown): void {
   const msg = err instanceof Error ? err.message : String(err);
-  firestoreBackoffUntil = Date.now() + FIRESTORE_BACKOFF_MS;
+  // Single query timeouts on cold start should not block other collections from querying Firestore
+  if (!msg.includes("Operation timed out")) {
+    firestoreBackoffUntil = Date.now() + FIRESTORE_BACKOFF_MS;
+  }
   console.warn(`[admin-data:firestore] ${scope} fallback to local store: ${msg}`);
 }
 
@@ -681,21 +665,6 @@ async function ensureFirestoreSeeded(): Promise<void> {
         await uBatch.commit();
         console.log("[admin-data:firestore] Seeding completed!");
       }
-
-      const mbaSnap = await withTimeout(
-        db.collection("mba_specializations").limit(1).get(),
-        2500
-      );
-      if (mbaSnap.empty) {
-        const store = getStore();
-        if (store.mbaSpecializations && store.mbaSpecializations.length > 0) {
-          const mBatch = db.batch();
-          store.mbaSpecializations.forEach((m) => {
-            mBatch.set(db.collection("mba_specializations").doc(m.id), m);
-          });
-          await mBatch.commit();
-        }
-      }
       isSeededChecked = true;
     } catch (err) {
       logFirestoreFallback("ensureFirestoreSeeded", err);
@@ -707,7 +676,30 @@ async function ensureFirestoreSeeded(): Promise<void> {
 }
 
 // PROGRAM CRUD
-export async function getPrograms(type?: "ug" | "pg" | "mba"): Promise<Program[]> {
+function sanitizeProgram(p: Program): Program {
+  return {
+    ...p,
+    title: stripDecorativeIcons(p.title),
+    shortDescription: p.shortDescription
+      ? stripDecorativeIcons(p.shortDescription)
+      : p.shortDescription,
+    overview: p.overview ? stripDecorativeIcons(p.overview) : p.overview,
+    ...(p.heroImage ? { heroImage: sanitizeSafeUrl(p.heroImage) || "" } : {}),
+    ...(p.heroImageAlt ? { heroImageAlt: stripDecorativeIcons(p.heroImageAlt) } : {}),
+    ...(Array.isArray(p.admissionHighlights)
+      ? {
+        admissionHighlights: p.admissionHighlights
+          .map((item) => stripDecorativeIcons(item))
+          .filter((item) => item.trim().length > 0),
+      }
+      : {}),
+    ...(Array.isArray(p.customSections)
+      ? { customSections: sanitizeCustomSections(p.customSections) }
+      : {}),
+  };
+}
+
+export async function getPrograms(type?: "ug" | "pg"): Promise<Program[]> {
   const all = await getCached("programs:all", async () => {
     await ensureFirestoreSeeded();
     const db = getActiveDb();
@@ -715,7 +707,9 @@ export async function getPrograms(type?: "ug" | "pg" | "mba"): Promise<Program[]
       try {
         const snap = await withTimeout(db.collection("programs").get(), 2500);
         if (!snap.empty) {
-          const list = snap.docs.map((d: QueryDocumentSnapshot) => d.data() as Program);
+          const list = snap.docs.map((d: QueryDocumentSnapshot) =>
+            sanitizeProgram(d.data() as Program)
+          );
           list.sort((a, b) => {
             if (a.displayOrder !== undefined && b.displayOrder !== undefined) {
               return a.displayOrder - b.displayOrder;
@@ -728,13 +722,13 @@ export async function getPrograms(type?: "ug" | "pg" | "mba"): Promise<Program[]
         logFirestoreFallback("getPrograms", err);
       }
     }
-    return getStore().programs;
+    return getStore().programs.map(sanitizeProgram);
   });
 
   if (type) {
     return all.filter((p) => p.type === type);
   }
-  return all;
+  return all.filter((p) => p.type === "ug" || p.type === "pg");
 }
 
 export async function getProgramById(id: string): Promise<Program | null> {
@@ -744,14 +738,14 @@ export async function getProgramById(id: string): Promise<Program | null> {
     try {
       const docSnap = await withTimeout(db.collection("programs").doc(id).get(), 2500);
       if (docSnap.exists) {
-        return docSnap.data() as Program;
+        return sanitizeProgram(docSnap.data() as Program);
       }
       const slugSnap = await withTimeout(
         db.collection("programs").where("slug", "==", id).limit(1).get(),
         2500
       );
       if (!slugSnap.empty) {
-        return slugSnap.docs[0].data() as Program;
+        return sanitizeProgram(slugSnap.docs[0].data() as Program);
       }
     } catch (err) {
       logFirestoreFallback("getProgramById", err);
@@ -759,7 +753,8 @@ export async function getProgramById(id: string): Promise<Program | null> {
   }
 
   const store = getStore();
-  return store.programs.find((p) => p.id === id || p.slug === id) || null;
+  const found = store.programs.find((p) => p.id === id || p.slug === id);
+  return found ? sanitizeProgram(found) : null;
 }
 
 export async function getProgramBySlug(slug: string): Promise<Program | null> {
@@ -789,12 +784,12 @@ export async function getProgramBySlug(slug: string): Promise<Program | null> {
 export async function saveProgram(program: Program): Promise<Program> {
   const now = new Date().toISOString();
   const id = program.id || `program-${Date.now()}`;
-  const toSave: Program = {
+  const toSave: Program = sanitizeProgram({
     ...program,
     id,
     createdAt: program.createdAt || now,
     updatedAt: now,
-  };
+  });
 
   const db = getDb();
   if (db) {
@@ -867,15 +862,6 @@ function sanitizeBlog(b: Blog): Blog {
   };
 }
 
-function sanitizeMba(m: MbaSpecialization): MbaSpecialization {
-  return {
-    ...m,
-    title: stripDecorativeIcons(m.title),
-    excerpt: m.excerpt ? stripDecorativeIcons(m.excerpt) : m.excerpt,
-    content: m.content ? sanitizePublicHtml(m.content) : m.content,
-  };
-}
-
 function sanitizeResource(r: StudentResource): StudentResource {
   return {
     ...r,
@@ -909,17 +895,35 @@ async function getArticleCollection(
     const db = getActiveDb();
     if (db) {
       try {
-        const snap = await withTimeout(db.collection(collectionName).get(), 2500);
+        const snap = await withTimeout(
+          db.collection(collectionName).get(),
+          FIRESTORE_READ_TIMEOUT_MS
+        );
         if (!snap.empty) {
-          const list = snap.docs.map((d: QueryDocumentSnapshot) => sanitizeBlog(d.data() as Blog));
-          return sortBlogsList(list);
+          const list = sortBlogsList(
+            snap.docs.map((d: QueryDocumentSnapshot) => sanitizeBlog(d.data() as Blog))
+          );
+          lastKnownArticles[storeKey] = list;
+          const store = getStore();
+          if ((store[storeKey] || []).length !== list.length) {
+            store[storeKey] = list;
+            saveStore(store);
+          }
+          return list;
         }
         if (collectionName === "news") {
           return [];
         }
       } catch (err) {
         logFirestoreFallback(`get${collectionName}`, err);
+        // Schedule quick retry instead of caching an empty fallback for 30s
+        setTimeout(() => invalidateCache(`${collectionName}:`), 2000);
       }
+    }
+
+    const memFallback = lastKnownArticles[storeKey];
+    if (memFallback && memFallback.length > 0) {
+      return memFallback;
     }
 
     const store = getStore();
@@ -1283,56 +1287,6 @@ export async function deleteNews(id: string): Promise<boolean> {
   return deleteArticleFromCollection(id, "news", "news", "news:");
 }
 
-// MBA SPECIALIZATIONS CRUD
-export async function getMbaSpecializations(): Promise<MbaSpecialization[]> {
-  return getCached("mba:all", async () => {
-    await ensureFirestoreSeeded();
-    const db = getActiveDb();
-    if (db) {
-      try {
-        const snap = await withTimeout(db.collection("mba_specializations").get(), 2500);
-        if (!snap.empty) {
-          const list = snap.docs.map((d: QueryDocumentSnapshot) =>
-            sanitizeMba(d.data() as MbaSpecialization)
-          );
-          list.sort((a, b) => {
-            if (a.displayOrder !== undefined && b.displayOrder !== undefined) {
-              return a.displayOrder - b.displayOrder;
-            }
-            return new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime();
-          });
-          return list;
-        }
-      } catch (err) {
-        logFirestoreFallback("getMbaSpecializations", err);
-      }
-    }
-
-    const store = getStore();
-    const localList = [...(store.mbaSpecializations || [])].map(sanitizeMba);
-    localList.sort((a, b) => {
-      if (a.displayOrder !== undefined && b.displayOrder !== undefined) {
-        return a.displayOrder - b.displayOrder;
-      }
-      return new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime();
-    });
-    return localList;
-  });
-}
-
-export async function getMbaSpecializationBySlug(slug: string): Promise<MbaSpecialization | null> {
-  const all = await getMbaSpecializations();
-  const cleanSlug = slug.toLowerCase().trim();
-  return (
-    all.find(
-      (item) =>
-        item.slug.toLowerCase() === cleanSlug ||
-        item.id.toLowerCase() === cleanSlug ||
-        item.slug.toLowerCase().replace("ignou-", "") === cleanSlug.replace("ignou-", "")
-    ) || null
-  );
-}
-
 // STUDENT RESOURCE CRUD
 export async function getStudentResources(category?: string): Promise<StudentResource[]> {
   await ensureFirestoreSeeded();
@@ -1449,6 +1403,215 @@ export async function deleteStudentResource(id: string): Promise<boolean> {
   return deleted;
 }
 
+function isActiveAllowedCmsPage(p: CmsPage): boolean {
+  const groupStr = String(p.group || "");
+  const navStr = String(p.navbarGroup || "");
+  if (groupStr === "mba") return false;
+  if (navStr === "online-ug" || navStr === "online-pg" || navStr === "mba") {
+    return false;
+  }
+  return !isRemovedOnlineOrMbaRoute(p.route) && !isRemovedOnlineOrMbaRoute(p.id);
+}
+
+// UNIFIED CMS PAGES (Course Guides, Student Zone & Custom Pages)
+async function getCmsPageOverrides(): Promise<CmsPage[]> {
+  return getCached("cmsPages:overrides", async () => {
+    await ensureFirestoreSeeded();
+    const db = getActiveDb();
+    if (db) {
+      try {
+        const snap = await withTimeout(db.collection("cmsPages").get(), 2500);
+        if (!snap.empty) {
+          return snap.docs
+            .map((d: QueryDocumentSnapshot) => sanitizeCmsPage(d.data() as CmsPage))
+            .filter(isActiveAllowedCmsPage);
+        }
+      } catch (err) {
+        logFirestoreFallback("getCmsPageOverrides", err);
+      }
+    }
+
+    const store = getStore();
+    return (store.cmsPages || [])
+      .map(sanitizeCmsPage)
+      .filter(isActiveAllowedCmsPage);
+  });
+}
+
+export async function getCmsPages(): Promise<CmsPage[]> {
+  const [overrides, staticTemplates] = await Promise.all([
+    getCmsPageOverrides(),
+    Promise.resolve(getAllStaticPageTemplates()),
+  ]);
+
+  const overrideByRoute = new Map<string, CmsPage>();
+  const overrideById = new Map<string, CmsPage>();
+  for (const item of overrides) {
+    overrideByRoute.set(item.route.toLowerCase(), item);
+    overrideById.set(item.id.toLowerCase(), item);
+  }
+
+  const mergedStatic: CmsPage[] = staticTemplates.map((tpl) => {
+    const match =
+      overrideByRoute.get(tpl.route.toLowerCase()) ||
+      overrideById.get(tpl.id.toLowerCase());
+    if (!match) return tpl;
+    return {
+      ...tpl,
+      ...match,
+      id: match.id || tpl.id,
+      route: tpl.route,
+      isCustomPage: false,
+      isCustomized: true,
+    };
+  });
+
+  const staticRoutes = new Set(staticTemplates.map((t) => t.route.toLowerCase()));
+  const customPages = overrides
+    .filter((item) => !staticRoutes.has(item.route.toLowerCase()))
+    .map((item) => ({
+      ...item,
+      isCustomPage: true,
+      isCustomized: true,
+    }));
+
+  return [...customPages, ...mergedStatic];
+}
+
+export async function getCmsPageById(id: string): Promise<CmsPage | null> {
+  const cleanId = id.trim().toLowerCase();
+  if (isRemovedOnlineOrMbaRoute(cleanId)) return null;
+  const overrides = await getCmsPageOverrides();
+  const foundOverride = overrides.find(
+    (p) => p.id.toLowerCase() === cleanId || p.route.toLowerCase() === `/${cleanId}`
+  );
+  const staticTpl = getStaticPageTemplateById(cleanId);
+
+  if (foundOverride) {
+    return {
+      ...(staticTpl || {}),
+      ...foundOverride,
+      isCustomPage: !staticTpl,
+      isCustomized: true,
+    };
+  }
+
+  return staticTpl;
+}
+
+export async function getCmsPageByRoute(route: string): Promise<CmsPage | null> {
+  const normalized = route.startsWith("/") ? route.toLowerCase() : `/${route.toLowerCase()}`;
+  if (isRemovedOnlineOrMbaRoute(normalized)) return null;
+  const overrides = await getCmsPageOverrides();
+  const foundOverride = overrides.find(
+    (p) =>
+      p.route.toLowerCase() === normalized ||
+      p.id.toLowerCase() === routeToCmsId(normalized)
+  );
+  const staticTpl = getStaticPageTemplateByRoute(normalized);
+
+  if (foundOverride) {
+    return {
+      ...(staticTpl || {}),
+      ...foundOverride,
+      isCustomPage: !staticTpl,
+      isCustomized: true,
+    };
+  }
+
+  return staticTpl;
+}
+
+export async function saveCmsPage(page: CmsPage): Promise<CmsPage> {
+  const now = new Date().toISOString();
+  const sanitized = sanitizeCmsPage(page);
+  const staticTpl = getStaticPageTemplateByRoute(sanitized.route);
+  const id = sanitized.id || routeToCmsId(sanitized.route);
+  const toSave: CmsPage = {
+    ...sanitized,
+    id,
+    isCustomPage: !staticTpl,
+    isCustomized: true,
+    isDeleted: sanitized.isDeleted === true,
+    createdAt: sanitized.createdAt || now,
+    updatedAt: now,
+  };
+
+  const db = getDb();
+  if (db) {
+    try {
+      await db.collection("cmsPages").doc(id).set(toSave, { merge: true });
+    } catch (err) {
+      console.error("[admin-data:firestore] saveCmsPage error:", err);
+    }
+  }
+
+  const store = getStore();
+  if (!Array.isArray(store.cmsPages)) {
+    store.cmsPages = [];
+  }
+  const idx = store.cmsPages.findIndex(
+    (p) => p.id === id || p.route.toLowerCase() === toSave.route.toLowerCase()
+  );
+  if (idx >= 0) {
+    store.cmsPages[idx] = toSave;
+  } else {
+    store.cmsPages.unshift(toSave);
+  }
+  saveStore(store);
+  invalidateCache("cmsPages:");
+
+  return toSave;
+}
+
+export async function deleteCmsPage(id: string): Promise<boolean> {
+  let deleted = false;
+  const cleanId = id.trim();
+  const db = getDb();
+  if (db) {
+    try {
+      await db.collection("cmsPages").doc(cleanId).delete();
+      deleted = true;
+    } catch (err) {
+      console.error("[admin-data:firestore] deleteCmsPage error:", err);
+    }
+  }
+
+  const store = getStore();
+  const prevLen = (store.cmsPages || []).length;
+  store.cmsPages = (store.cmsPages || []).filter(
+    (p) => p.id !== cleanId && routeToCmsId(p.route) !== cleanId
+  );
+  if (store.cmsPages.length !== prevLen) {
+    saveStore(store);
+    deleted = true;
+  }
+  invalidateCache("cmsPages:");
+  return deleted;
+}
+
+export async function softDeleteOrDeleteCmsPage(
+  id: string
+): Promise<{ deleted: boolean; mode: "hard" | "soft" }> {
+  const existing = await getCmsPageById(id);
+  if (!existing) {
+    return { deleted: false, mode: "hard" };
+  }
+
+  const staticTpl = getStaticPageTemplateByRoute(existing.route);
+  if (!staticTpl) {
+    const ok = await deleteCmsPage(existing.id);
+    return { deleted: ok, mode: "hard" };
+  }
+
+  await saveCmsPage({
+    ...existing,
+    isDeleted: true,
+    status: "draft",
+  });
+  return { deleted: true, mode: "soft" };
+}
+
 // HOME PAGE DATA
 export async function getHomePageData(): Promise<HomePageData> {
   return getCached("homePage:default", async () => {
@@ -1498,7 +1661,21 @@ export async function getHomePageData(): Promise<HomePageData> {
         },
       };
     }
-    return result;
+
+    return {
+      ...result,
+      ...(result.heroImage ? { heroImage: sanitizeSafeUrl(result.heroImage) || "" } : {}),
+      ...(result.heroImageAlt ? { heroImageAlt: stripDecorativeIcons(result.heroImageAlt) } : {}),
+      ...(result.certificateImage
+        ? { certificateImage: sanitizeSafeUrl(result.certificateImage) || "" }
+        : {}),
+      ...(result.certificateImageAlt
+        ? { certificateImageAlt: stripDecorativeIcons(result.certificateImageAlt) }
+        : {}),
+      ...(Array.isArray(result.customSections)
+        ? { customSections: sanitizeCustomSections(result.customSections) }
+        : {}),
+    };
   });
 }
 
@@ -1507,6 +1684,19 @@ export async function saveHomePageData(data: Partial<HomePageData>): Promise<Hom
   const updated: HomePageData = {
     ...store.homePage,
     ...data,
+    ...(data.heroImage !== undefined
+      ? { heroImage: data.heroImage ? sanitizeSafeUrl(data.heroImage) || "" : "" }
+      : {}),
+    ...(data.certificateImage !== undefined
+      ? {
+        certificateImage: data.certificateImage
+          ? sanitizeSafeUrl(data.certificateImage) || ""
+          : "",
+      }
+      : {}),
+    ...(Array.isArray(data.customSections)
+      ? { customSections: sanitizeCustomSections(data.customSections) }
+      : {}),
     updatedAt: new Date().toISOString(),
   };
 
@@ -1585,7 +1775,6 @@ export async function getDashboardStats(): Promise<DashboardStats> {
 
   const totalUg = programs.filter((p) => p.type === "ug").length;
   const totalPg = programs.filter((p) => p.type === "pg").length;
-  const totalMba = programs.filter((p) => p.type === "mba").length;
   const totalBlogs = blogs.length;
   const totalNews = news.length;
   const totalStudentResources = resources.length;
@@ -1602,16 +1791,19 @@ export async function getDashboardStats(): Promise<DashboardStats> {
 
   const activityList: DashboardStats["recentActivity"] = [];
 
-  programs.slice(0, 4).forEach((p) => {
-    activityList.push({
-      id: p.id,
-      type: p.type,
-      title: p.title,
-      href: `/admin/${p.type === "ug" ? "ug-programs" : p.type === "pg" ? "pg-programs" : "mba-specializations"}/${p.id}`,
-      status: p.status,
-      updatedAt: p.updatedAt,
+  programs
+    .filter((p) => p.type === "ug" || p.type === "pg")
+    .slice(0, 4)
+    .forEach((p) => {
+      activityList.push({
+        id: p.id,
+        type: p.type === "ug" ? "ug" : "pg",
+        title: p.title,
+        href: `/admin/${p.type === "ug" ? "ug-programs" : "pg-programs"}/${p.id}`,
+        status: p.status,
+        updatedAt: p.updatedAt,
+      });
     });
-  });
 
   blogs.slice(0, 3).forEach((b) => {
     activityList.push({
@@ -1635,17 +1827,6 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     });
   });
 
-  resources.slice(0, 2).forEach((r) => {
-    activityList.push({
-      id: r.id,
-      type: "student",
-      title: r.title,
-      href: `/admin/student-zone/${r.id}`,
-      status: r.status,
-      updatedAt: r.updatedAt,
-    });
-  });
-
   activityList.sort(
     (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
   );
@@ -1653,7 +1834,6 @@ export async function getDashboardStats(): Promise<DashboardStats> {
   return {
     totalUg,
     totalPg,
-    totalMba,
     totalBlogs,
     totalNews,
     totalStudentResources,
@@ -1751,6 +1931,38 @@ export async function getAdminByEmail(email: string): Promise<StoredAdminUser | 
   return users.find((u) => u.email.toLowerCase() === clean) || null;
 }
 
+export async function upgradeStoredAdminPasswordHash(
+  email: string,
+  plainPassword: string
+): Promise<void> {
+  const clean = email.trim().toLowerCase();
+  const users = await getAdminUsers();
+  const user = users.find((u) => u.email.toLowerCase() === clean);
+  if (!user) return;
+
+  const hashed = hashPassword(plainPassword);
+  user.password = hashed;
+  user.updatedAt = new Date().toISOString();
+
+  const db = getDb();
+  if (db) {
+    try {
+      await db.collection("adminUsers").doc(user.id).set(user, { merge: true });
+    } catch (err) {
+      console.error("[admin-data:firestore] upgradeStoredAdminPasswordHash error:", err);
+    }
+  }
+
+  const store = getStore();
+  if (store.adminUsers) {
+    const sIdx = store.adminUsers.findIndex((u) => u.email.toLowerCase() === clean);
+    if (sIdx >= 0) {
+      store.adminUsers[sIdx] = user;
+      saveStore(store);
+    }
+  }
+}
+
 export async function updateAdminPassword(
   email: string,
   oldPassword: string,
@@ -1764,7 +1976,7 @@ export async function updateAdminPassword(
     return { success: false, error: "Administrator account not found." };
   }
 
-  if (user.password !== oldPassword) {
+  if (!verifyPassword(oldPassword, user.password)) {
     return { success: false, error: "Current password is incorrect." };
   }
 
@@ -1772,7 +1984,7 @@ export async function updateAdminPassword(
     return { success: false, error: "New password must be at least 6 characters long." };
   }
 
-  user.password = newPassword.trim();
+  user.password = hashPassword(newPassword.trim());
   user.updatedAt = new Date().toISOString();
 
   const db = getDb();
@@ -1806,13 +2018,17 @@ export async function createAdminUser(userData: {
   role?: "admin" | "superadmin" | "counselor" | "editor";
 }): Promise<StoredAdminUser> {
   const cleanEmail = userData.email.trim().toLowerCase();
+  const rawPassword = userData.password?.trim();
+  if (!rawPassword || rawPassword.length < 6) {
+    throw new Error("Password must be at least 6 characters.");
+  }
   const id = `user-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
   const now = new Date().toISOString();
   const newUser: StoredAdminUser = {
     id,
     email: cleanEmail,
     name: userData.name.trim(),
-    password: userData.password?.trim() || "admin123",
+    password: hashPassword(rawPassword),
     role: userData.role || "admin",
     createdAt: now,
     updatedAt: now,
@@ -1861,7 +2077,7 @@ export async function deleteAdminUser(id: string): Promise<boolean> {
   return deleted;
 }
 
-function withTimeout<T>(promise: Promise<T>, ms: number = 2500): Promise<T> {
+function withTimeout<T>(promise: Promise<T>, ms: number = FIRESTORE_READ_TIMEOUT_MS): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   return Promise.race([
     promise,
@@ -1888,6 +2104,7 @@ export async function insertLead(leadData: Partial<Lead>): Promise<{ id: string 
     prog_id: leadData.prog_id || "",
     university_name: leadData.university_name || "Indira Gandhi National Open University (IGNOU)",
     university_code: leadData.university_code || "IGNOU",
+    source: leadData.source || leadData.source_name || "Website Form",
     source_name: leadData.source_name || "WS",
     source_id: leadData.source_id || "49",
     supplier_id: leadData.supplier_id || "",
@@ -2071,7 +2288,10 @@ export async function getLeadStats() {
 }
 
 export async function getAnalyticsData(period: string = "7d") {
-  const leads = await getLeads({ limit: 500 });
+  const [leads, adminUsers] = await Promise.all([
+    getLeads({ limit: 500 }),
+    getAdminUsers(),
+  ]);
   const totalLeads = leads.length;
 
   // Filter based on period days
@@ -2087,7 +2307,6 @@ export async function getAnalyticsData(period: string = "7d") {
   const enrolledCount = periodLeads.filter((l) => l.status === "enrolled").length;
   const contactedCount = periodLeads.filter((l) => l.status === "contacted").length;
   const inProgressCount = periodLeads.filter((l) => l.status === "in-progress").length;
-  const newCount = periodLeads.filter((l) => !l.status || l.status === "new").length;
 
   // Course distribution
   const courseMap: Record<string, number> = {};
@@ -2119,13 +2338,11 @@ export async function getAnalyticsData(period: string = "7d") {
     });
 
     const dayEnrolled = dayLeads.filter((l) => l.status === "enrolled").length;
-    // Estimated visitors around 25-45 per inquiry, with organic base
-    const estimatedVisitors = Math.max(dayLeads.length * 32 + (18 + (i % 7) * 4), 24);
 
     timeline.push({
       date: displayDate,
       inquiries: dayLeads.length,
-      visitors: estimatedVisitors,
+      visitors: dayLeads.length,
       conversions: dayEnrolled,
     });
   }
@@ -2141,19 +2358,35 @@ export async function getAnalyticsData(period: string = "7d") {
     .sort((a, b) => b.count - a.count)
     .slice(0, 6);
 
-  const totalVisitorsPeriod = timeline.reduce((acc, t) => acc + t.visitors, 0);
-  const conversionRate = totalVisitorsPeriod > 0
-    ? ((periodLeads.length / totalVisitorsPeriod) * 100).toFixed(1)
-    : "3.8";
+  // Real Lead Acquisition Source Breakdown
+  const sourceMap: Record<string, number> = {};
+  periodLeads.forEach((l) => {
+    const src = l.source || l.source_name || "Website Form";
+    sourceMap[src] = (sourceMap[src] || 0) + 1;
+  });
+  const trafficSources = Object.entries(sourceMap)
+    .map(([name, count]) => ({
+      name,
+      count,
+      percentage: periodLeads.length > 0 ? Math.round((count / periodLeads.length) * 100) : 0,
+    }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 6);
+
+  const counselorCount = adminUsers.filter((u) => u.role === "counselor").length;
+  const activeCounselors = counselorCount > 0 ? counselorCount : adminUsers.length;
+  const conversionRate = periodLeads.length > 0
+    ? `${((enrolledCount / periodLeads.length) * 100).toFixed(1)}%`
+    : "0.0%";
 
   return {
     period,
     overview: {
-      totalVisitors: totalVisitorsPeriod,
+      totalVisitors: periodLeads.length,
       totalInquiries: periodLeads.length,
-      conversionRate: `${conversionRate}%`,
+      conversionRate,
       convertedStudents: enrolledCount,
-      activeCounselors: 3,
+      activeCounselors,
     },
     funnel: [
       { stage: "Total Inquiries", count: periodLeads.length, color: "bg-blue-500" },
@@ -2164,16 +2397,6 @@ export async function getAnalyticsData(period: string = "7d") {
     topPrograms,
     timeline,
     geographic,
-    trafficSources: [
-      { name: "Organic Search (Google)", percentage: 54, count: Math.round(totalVisitorsPeriod * 0.54) },
-      { name: "Direct / Brand Navigation", percentage: 24, count: Math.round(totalVisitorsPeriod * 0.24) },
-      { name: "EduKyu Network Referrals", percentage: 14, count: Math.round(totalVisitorsPeriod * 0.14) },
-      { name: "Social & Study Groups", percentage: 8, count: Math.round(totalVisitorsPeriod * 0.08) },
-    ],
-    devices: [
-      { device: "Mobile Phones", percentage: 76, color: "bg-sky-500" },
-      { device: "Desktop & Laptops", percentage: 21, color: "bg-indigo-500" },
-      { device: "Tablets", percentage: 3, color: "bg-emerald-500" },
-    ],
+    trafficSources,
   };
 }

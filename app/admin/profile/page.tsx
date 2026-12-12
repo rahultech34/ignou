@@ -3,10 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  User,
   Shield,
-  Mail,
-  Key,
   Lock,
   Eye,
   EyeOff,
@@ -14,7 +11,6 @@ import {
   AlertCircle,
   LogOut,
   Save,
-  ArrowRight,
 } from "lucide-react";
 import { AdminLayoutWrapper } from "@/components/admin/AdminLayoutWrapper";
 import { AdminUser } from "@/lib/types";

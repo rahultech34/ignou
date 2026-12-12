@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { Suspense, useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { lockBodyScroll } from "@/lib/scroll-lock";
 import {
   LayoutDashboard,
@@ -19,11 +19,9 @@ import {
   ShieldCheck,
   X,
   Award,
-  LifeBuoy,
   Globe,
   Layers,
   BarChart3,
-  TrendingUp,
   Newspaper,
 } from "lucide-react";
 
@@ -36,7 +34,15 @@ interface AdminSidebarProps {
   adminName?: string;
 }
 
-export function AdminSidebar({
+export function AdminSidebar(props: AdminSidebarProps) {
+  return (
+    <Suspense fallback={<div className="hidden lg:block lg:w-64 shrink-0 border-r border-slate-200 bg-white" />}>
+      <AdminSidebarInner {...props} />
+    </Suspense>
+  );
+}
+
+function AdminSidebarInner({
   mobileOpen,
   setMobileOpen,
   desktopOpen = true,
@@ -46,13 +52,32 @@ export function AdminSidebar({
 }: AdminSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
 
-  const [ugExpanded, setUgExpanded] = useState(pathname.startsWith("/admin/ug-programs"));
-  const [pgExpanded, setPgExpanded] = useState(pathname.startsWith("/admin/pg-programs"));
-  const [mbaExpanded, setMbaExpanded] = useState(pathname.startsWith("/admin/mba-specializations"));
-  const [studentZoneExpanded, setStudentZoneExpanded] = useState(pathname.startsWith("/admin/student-zone"));
-  const [blogsExpanded, setBlogsExpanded] = useState(pathname.startsWith("/admin/blogs"));
-  const [newsExpanded, setNewsExpanded] = useState(pathname.startsWith("/admin/news"));
+  const levelParam = searchParams.get("level");
+  const returnToParam = searchParams.get("returnTo");
+  const navbarGroupParam = searchParams.get("navbarGroup");
+
+  const isDistanceSection =
+    pathname.startsWith("/admin/distance-courses") ||
+    (pathname.startsWith("/admin/pages") &&
+      (returnToParam === "/admin/distance-courses" ||
+        Boolean(navbarGroupParam?.startsWith("distance-"))));
+  const isPagesSection =
+    pathname.startsWith("/admin/pages") &&
+    !isDistanceSection;
+
+  const [manualOpen, setManualOpen] = useState<Record<string, boolean | undefined>>({});
+  const toggleGroup = (key: string, current: boolean) => {
+    setManualOpen((prev) => ({ ...prev, [key]: !current }));
+  };
+
+  const distanceExpanded = manualOpen.distance ?? isDistanceSection;
+  const ugExpanded = manualOpen.ug ?? pathname.startsWith("/admin/ug-programs");
+  const pgExpanded = manualOpen.pg ?? pathname.startsWith("/admin/pg-programs");
+  const pagesExpanded = manualOpen.pages ?? isPagesSection;
+  const blogsExpanded = manualOpen.blogs ?? pathname.startsWith("/admin/blogs");
+  const newsExpanded = manualOpen.news ?? pathname.startsWith("/admin/news");
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
@@ -85,17 +110,15 @@ export function AdminSidebar({
   };
 
   const navLinkClass = (active: boolean) =>
-    `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-      active
-        ? "bg-[#009FE3] text-white shadow-md shadow-[#009FE3]/20"
-        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+    `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${active
+      ? "bg-[#009FE3] text-white shadow-md shadow-[#009FE3]/20"
+      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
     }`;
 
   const subNavLinkClass = (active: boolean) =>
-    `flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
-      active
-        ? "bg-[#009FE3]/10 text-[#009FE3] font-bold"
-        : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+    `flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all ${active
+      ? "bg-[#009FE3]/10 text-[#009FE3] font-bold"
+      : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
     }`;
 
   const sidebarContent = (
@@ -170,39 +193,106 @@ export function AdminSidebar({
               <BarChart3 className="w-4 h-4 shrink-0 text-indigo-600" />
               <span>Analytics</span>
             </div>
-            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-              isActive("/admin/analytics") ? "bg-white/20 text-white" : "bg-emerald-50 text-emerald-700"
-            }`}>
+            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isActive("/admin/analytics") ? "bg-white/20 text-white" : "bg-emerald-50 text-emerald-700"
+              }`}>
               Live
             </span>
           </Link>
         </div>
 
-        {/* SECTION: Academic Programs */}
+        {/* SECTION: Website Navigation Sections (Matches Public Navbar 1-to-1) */}
         <div className="space-y-1">
           <div className="px-3.5 pb-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
-            Academic Programs
+            Website Menu &amp; Courses
+          </div>
+
+          {/* 1. Distance Courses (UG + PG) */}
+          <div className="space-y-1">
+            <button
+              type="button"
+              onClick={() => toggleGroup("distance", distanceExpanded)}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${isDistanceSection
+                ? "text-[#009FE3] bg-[#009FE3]/5"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                }`}
+            >
+              <div className="flex items-center gap-3">
+                <GraduationCap className="w-4 h-4 shrink-0 text-sky-600" />
+                <span>Distance Courses</span>
+              </div>
+              <ChevronDown
+                className={`w-4 h-4 transition-transform duration-200 ${distanceExpanded ? "rotate-180 text-[#009FE3]" : ""
+                  }`}
+              />
+            </button>
+
+            {distanceExpanded && (
+              <div className="pl-6 space-y-1 pt-0.5">
+                <Link
+                  href="/admin/distance-courses"
+                  onClick={() => setMobileOpen(false)}
+                  className={subNavLinkClass(
+                    pathname === "/admin/distance-courses" && !levelParam
+                  )}
+                >
+                  <span>All Distance (UG &amp; PG)</span>
+                </Link>
+                <Link
+                  href="/admin/distance-courses?level=ug"
+                  onClick={() => setMobileOpen(false)}
+                  className={subNavLinkClass(
+                    pathname === "/admin/distance-courses" && levelParam === "ug"
+                  )}
+                >
+                  <span>UG Distance Courses</span>
+                </Link>
+                <Link
+                  href="/admin/distance-courses?level=pg"
+                  onClick={() => setMobileOpen(false)}
+                  className={subNavLinkClass(
+                    pathname === "/admin/distance-courses" && levelParam === "pg"
+                  )}
+                >
+                  <span>PG Distance Courses</span>
+                </Link>
+                <Link
+                  href="/admin/pages/new?group=course-guide&navbarGroup=distance-ug&returnTo=/admin/distance-courses"
+                  onClick={() => setMobileOpen(false)}
+                  className={subNavLinkClass(
+                    pathname === "/admin/pages/new" && isDistanceSection
+                  )}
+                >
+                  <PlusCircle className="w-3.5 h-3.5" />
+                  <span>Add Distance Course</span>
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* SECTION: Course Cards Catalog (Home & Directory) */}
+        <div className="space-y-1">
+          <div className="px-3.5 pb-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
+            Degree Cards Catalog
           </div>
 
           {/* UG Programs Dropdown */}
           <div className="space-y-1">
             <button
               type="button"
-              onClick={() => setUgExpanded(!ugExpanded)}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                isActive("/admin/ug-programs", false)
-                  ? "text-[#009FE3] bg-[#009FE3]/5"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-              }`}
+              onClick={() => toggleGroup("ug", ugExpanded)}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${isActive("/admin/ug-programs", false)
+                ? "text-[#009FE3] bg-[#009FE3]/5"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                }`}
             >
               <div className="flex items-center gap-3">
                 <GraduationCap className="w-4 h-4 shrink-0 text-sky-600" />
-                <span>UG Programs</span>
+                <span>UG Degree Cards</span>
               </div>
               <ChevronDown
-                className={`w-4 h-4 transition-transform duration-200 ${
-                  ugExpanded ? "rotate-180 text-[#009FE3]" : ""
-                }`}
+                className={`w-4 h-4 transition-transform duration-200 ${ugExpanded ? "rotate-180 text-[#009FE3]" : ""
+                  }`}
               />
             </button>
 
@@ -231,21 +321,19 @@ export function AdminSidebar({
           <div className="space-y-1">
             <button
               type="button"
-              onClick={() => setPgExpanded(!pgExpanded)}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                isActive("/admin/pg-programs", false)
-                  ? "text-[#009FE3] bg-[#009FE3]/5"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-              }`}
+              onClick={() => toggleGroup("pg", pgExpanded)}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${isActive("/admin/pg-programs", false)
+                ? "text-[#009FE3] bg-[#009FE3]/5"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                }`}
             >
               <div className="flex items-center gap-3">
                 <Award className="w-4 h-4 shrink-0 text-indigo-600" />
-                <span>PG Programs</span>
+                <span>PG Degree Cards</span>
               </div>
               <ChevronDown
-                className={`w-4 h-4 transition-transform duration-200 ${
-                  pgExpanded ? "rotate-180 text-[#009FE3]" : ""
-                }`}
+                className={`w-4 h-4 transition-transform duration-200 ${pgExpanded ? "rotate-180 text-[#009FE3]" : ""
+                  }`}
               />
             </button>
 
@@ -265,92 +353,6 @@ export function AdminSidebar({
                 >
                   <PlusCircle className="w-3.5 h-3.5" />
                   <span>Add New PG</span>
-                </Link>
-              </div>
-            )}
-          </div>
-
-          {/* MBA Specializations Dropdown */}
-          <div className="space-y-1">
-            <button
-              type="button"
-              onClick={() => setMbaExpanded(!mbaExpanded)}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                isActive("/admin/mba-specializations", false)
-                  ? "text-[#009FE3] bg-[#009FE3]/5"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <Layers className="w-4 h-4 shrink-0 text-amber-600" />
-                <span>MBA Specializations</span>
-              </div>
-              <ChevronDown
-                className={`w-4 h-4 transition-transform duration-200 ${
-                  mbaExpanded ? "rotate-180 text-[#009FE3]" : ""
-                }`}
-              />
-            </button>
-
-            {mbaExpanded && (
-              <div className="pl-6 space-y-1 pt-0.5">
-                <Link
-                  href="/admin/mba-specializations"
-                  onClick={() => setMobileOpen(false)}
-                  className={subNavLinkClass(pathname === "/admin/mba-specializations")}
-                >
-                  <span>All Specializations</span>
-                </Link>
-                <Link
-                  href="/admin/mba-specializations/new"
-                  onClick={() => setMobileOpen(false)}
-                  className={subNavLinkClass(pathname === "/admin/mba-specializations/new")}
-                >
-                  <PlusCircle className="w-3.5 h-3.5" />
-                  <span>Add Specialization</span>
-                </Link>
-              </div>
-            )}
-          </div>
-
-          {/* Student Zone Dropdown */}
-          <div className="space-y-1">
-            <button
-              type="button"
-              onClick={() => setStudentZoneExpanded(!studentZoneExpanded)}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                isActive("/admin/student-zone", false)
-                  ? "text-[#009FE3] bg-[#009FE3]/5"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <LifeBuoy className="w-4 h-4 shrink-0 text-emerald-600" />
-                <span>Student Zone</span>
-              </div>
-              <ChevronDown
-                className={`w-4 h-4 transition-transform duration-200 ${
-                  studentZoneExpanded ? "rotate-180 text-[#009FE3]" : ""
-                }`}
-              />
-            </button>
-
-            {studentZoneExpanded && (
-              <div className="pl-6 space-y-1 pt-0.5">
-                <Link
-                  href="/admin/student-zone"
-                  onClick={() => setMobileOpen(false)}
-                  className={subNavLinkClass(pathname === "/admin/student-zone")}
-                >
-                  <span>All Student Resources</span>
-                </Link>
-                <Link
-                  href="/admin/student-zone/new"
-                  onClick={() => setMobileOpen(false)}
-                  className={subNavLinkClass(pathname === "/admin/student-zone/new")}
-                >
-                  <PlusCircle className="w-3.5 h-3.5" />
-                  <span>Add New Resource</span>
                 </Link>
               </div>
             )}
@@ -375,25 +377,66 @@ export function AdminSidebar({
             </div>
           </Link>
 
+          {/* Pages & Guides CMS Dropdown */}
+          <div className="space-y-1">
+            <button
+              type="button"
+              onClick={() => toggleGroup("pages", pagesExpanded)}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${isPagesSection
+                ? "text-[#009FE3] bg-[#009FE3]/5"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                }`}
+            >
+              <div className="flex items-center gap-3">
+                <Layers className="w-4 h-4 shrink-0 text-indigo-600" />
+                <span>Pages &amp; Guides CMS</span>
+              </div>
+              <ChevronDown
+                className={`w-4 h-4 transition-transform duration-200 ${pagesExpanded ? "rotate-180 text-[#009FE3]" : ""
+                  }`}
+              />
+            </button>
+
+            {pagesExpanded && (
+              <div className="pl-6 space-y-1 pt-0.5">
+                <Link
+                  href="/admin/pages"
+                  onClick={() => setMobileOpen(false)}
+                  className={subNavLinkClass(pathname === "/admin/pages")}
+                >
+                  <span>All Site Pages</span>
+                </Link>
+                <Link
+                  href="/admin/pages/new"
+                  onClick={() => setMobileOpen(false)}
+                  className={subNavLinkClass(
+                    pathname === "/admin/pages/new" && isPagesSection
+                  )}
+                >
+                  <PlusCircle className="w-3.5 h-3.5" />
+                  <span>Create New Page</span>
+                </Link>
+              </div>
+            )}
+          </div>
+
           {/* Blogs Dropdown */}
           <div className="space-y-1">
             <button
               type="button"
-              onClick={() => setBlogsExpanded(!blogsExpanded)}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                isActive("/admin/blogs", false)
-                  ? "text-[#009FE3] bg-[#009FE3]/5"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-              }`}
+              onClick={() => toggleGroup("blogs", blogsExpanded)}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${isActive("/admin/blogs", false)
+                ? "text-[#009FE3] bg-[#009FE3]/5"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                }`}
             >
               <div className="flex items-center gap-3">
                 <FileText className="w-4 h-4 shrink-0 text-rose-600" />
                 <span>Blogs & Articles</span>
               </div>
               <ChevronDown
-                className={`w-4 h-4 transition-transform duration-200 ${
-                  blogsExpanded ? "rotate-180 text-[#009FE3]" : ""
-                }`}
+                className={`w-4 h-4 transition-transform duration-200 ${blogsExpanded ? "rotate-180 text-[#009FE3]" : ""
+                  }`}
               />
             </button>
 
@@ -422,21 +465,19 @@ export function AdminSidebar({
           <div className="space-y-1">
             <button
               type="button"
-              onClick={() => setNewsExpanded(!newsExpanded)}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                isActive("/admin/news", false)
-                  ? "text-[#009FE3] bg-[#009FE3]/5"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-              }`}
+              onClick={() => toggleGroup("news", newsExpanded)}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${isActive("/admin/news", false)
+                ? "text-[#009FE3] bg-[#009FE3]/5"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                }`}
             >
               <div className="flex items-center gap-3">
                 <Newspaper className="w-4 h-4 shrink-0 text-sky-600" />
                 <span>News</span>
               </div>
               <ChevronDown
-                className={`w-4 h-4 transition-transform duration-200 ${
-                  newsExpanded ? "rotate-180 text-[#009FE3]" : ""
-                }`}
+                className={`w-4 h-4 transition-transform duration-200 ${newsExpanded ? "rotate-180 text-[#009FE3]" : ""
+                  }`}
               />
             </button>
 

@@ -221,7 +221,7 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
   const [customCategoryMode, setCustomCategoryMode] = useState(
     Boolean(
       initialData?.category &&
-        !(BLOG_CATEGORIES as readonly string[]).includes(initialData.category)
+      !(BLOG_CATEGORIES as readonly string[]).includes(initialData.category)
     )
   );
 
@@ -250,10 +250,10 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
   const [showAdvancedSeo, setShowAdvancedSeo] = useState(
     Boolean(
       initialData?.metaKeywords ||
-        initialData?.canonicalUrl ||
-        initialData?.schemaMarkup ||
-        (initialData?.redirectType && initialData.redirectType !== "none") ||
-        (initialData?.urlRedirects && initialData.urlRedirects.length > 0)
+      initialData?.canonicalUrl ||
+      initialData?.schemaMarkup ||
+      (initialData?.redirectType && initialData.redirectType !== "none") ||
+      (initialData?.urlRedirects && initialData.urlRedirects.length > 0)
     )
   );
   const [metaKeywords, setMetaKeywords] = useState(initialData?.metaKeywords || "");
@@ -609,9 +609,9 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
       return prev.map((s) =>
         s.id === targetId
           ? {
-              ...s,
-              content: s.content ? `${s.content}\n${snippet}` : snippet,
-            }
+            ...s,
+            content: s.content ? `${s.content}\n${snippet}` : snippet,
+          }
           : s
       );
     });
@@ -641,9 +641,9 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
         if (!res.ok || !data?.url) {
           throw new Error(
             data?.error ||
-              (res.status === 413
-                ? `${file.name} exceeds server upload limit (max ~4MB on live).`
-                : `Failed to upload ${file.name} (${res.status})`)
+            (res.status === 413
+              ? `${file.name} exceeds server upload limit (max ~4MB on live).`
+              : `Failed to upload ${file.name} (${res.status})`)
           );
         }
         uploaded.push({
@@ -726,9 +726,9 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
       if (!res.ok || !data?.url) {
         throw new Error(
           data?.error ||
-            (res.status === 413
-              ? "Video exceeds server limit (max 4MB)."
-              : `Video upload failed (${res.status}).`)
+          (res.status === 413
+            ? "Video exceeds server limit (max 4MB)."
+            : `Video upload failed (${res.status}).`)
         );
       }
       markDirty();
@@ -1707,9 +1707,8 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
                               );
                             }}
                             placeholder="Describe what happens in this video (required)"
-                            className={`w-full px-3 py-2 rounded-xl border bg-white text-xs text-slate-900 outline-none focus:border-[#009FE3] ${
-                              !vid.alt.trim() ? "border-amber-300" : "border-slate-200"
-                            }`}
+                            className={`w-full px-3 py-2 rounded-xl border bg-white text-xs text-slate-900 outline-none focus:border-[#009FE3] ${!vid.alt.trim() ? "border-amber-300" : "border-slate-200"
+                              }`}
                           />
                         </div>
 
@@ -1904,10 +1903,10 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
                 </label>
                 <span
                   className={`text-[11px] font-semibold ${metaTitleLen === 0
-                      ? "text-slate-400"
-                      : metaTitleLen <= 60
-                        ? "text-emerald-600"
-                        : "text-amber-600"
+                    ? "text-slate-400"
+                    : metaTitleLen <= 60
+                      ? "text-emerald-600"
+                      : "text-amber-600"
                     }`}
                 >
                   {metaTitleLen}/60 chars
@@ -1932,10 +1931,10 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
                 </label>
                 <span
                   className={`text-[11px] font-semibold ${metaDescLen === 0
-                      ? "text-slate-400"
-                      : metaDescLen <= 160
-                        ? "text-emerald-600"
-                        : "text-amber-600"
+                    ? "text-slate-400"
+                    : metaDescLen <= 160
+                      ? "text-emerald-600"
+                      : "text-amber-600"
                     }`}
                 >
                   {metaDescLen}/160 chars
@@ -2093,11 +2092,10 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
                     </label>
                     {schemaMarkup.trim() && (
                       <span
-                        className={`text-[11px] font-semibold ${
-                          sanitizeSchemaMarkup(schemaMarkup)
+                        className={`text-[11px] font-semibold ${sanitizeSchemaMarkup(schemaMarkup)
                             ? "text-emerald-600"
                             : "text-rose-600"
-                        }`}
+                          }`}
                       >
                         {sanitizeSchemaMarkup(schemaMarkup) ? "Valid JSON-LD" : "Invalid JSON"}
                       </span>

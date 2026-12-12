@@ -3,19 +3,12 @@
 import React, { useState, useEffect } from "react";
 import { AdminLayoutWrapper } from "@/components/admin/AdminLayoutWrapper";
 import {
-  BarChart3,
   TrendingUp,
   Users,
   Compass,
-  FileText,
   Globe,
-  Activity,
-  ArrowUpRight,
-  Monitor,
   Smartphone,
-  Tablet,
   CheckCircle2,
-  Calendar,
   Layers,
   RefreshCw,
 } from "lucide-react";
@@ -69,21 +62,6 @@ export default function AdminAnalyticsPage() {
   const [period, setPeriod] = useState("7d");
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<AnalyticsData | null>(null);
-
-  const fetchAnalytics = async (selectedPeriod: string) => {
-    try {
-      setLoading(true);
-      const res = await fetch(`/api/admin/analytics?period=${selectedPeriod}`);
-      if (res.ok) {
-        const json = await res.json();
-        setData(json.analytics);
-      }
-    } catch (e) {
-      console.error("Error loading analytics:", e);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   useEffect(() => {
     let active = true;
@@ -163,17 +141,16 @@ export default function AdminAnalyticsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 site-gutter">
           <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
             <div className="flex items-center justify-between text-slate-500">
-              <span className="text-xs font-bold uppercase tracking-wider">Estimated Visitors</span>
+              <span className="text-xs font-bold uppercase tracking-wider">Active Team</span>
               <div className="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
                 <Globe className="w-4 h-4" />
               </div>
             </div>
             <div className="text-2xl sm:text-3xl font-black text-slate-900">
-              {loading ? "..." : overview.totalVisitors.toLocaleString()}
+              {loading ? "..." : overview.activeCounselors}
             </div>
-            <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
-              <TrendingUp className="w-3.5 h-3.5" />
-              <span>+18.4% from previous cycle</span>
+            <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+              <span>Configured admin &amp; advisor accounts</span>
             </div>
           </div>
 
@@ -204,7 +181,7 @@ export default function AdminAnalyticsPage() {
               {loading ? "..." : overview.conversionRate}
             </div>
             <div className="text-[11px] font-semibold text-slate-500">
-              Visitor-to-enquiry ratio
+              Enrolled-to-enquiry ratio
             </div>
           </div>
 
@@ -230,8 +207,8 @@ export default function AdminAnalyticsPage() {
           <div className="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-900">Inquiry & Traffic Trends</h3>
-                <p className="text-xs text-slate-500">Daily student inquiries vs estimated site traffic</p>
+                <h3 className="text-sm font-bold text-slate-900">Inquiry &amp; Enrollment Trends</h3>
+                <p className="text-xs text-slate-500">Daily student inquiries and verified enrollments</p>
               </div>
               <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
                 <div className="flex items-center gap-1.5">
@@ -239,8 +216,8 @@ export default function AdminAnalyticsPage() {
                   <span className="text-slate-600">Inquiries</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-full bg-slate-200"></span>
-                  <span className="text-slate-600">Visitors (scaled)</span>
+                  <span className="w-3 h-3 rounded-full bg-emerald-500"></span>
+                  <span className="text-slate-600">Enrolled</span>
                 </div>
               </div>
             </div>
@@ -264,14 +241,14 @@ export default function AdminAnalyticsPage() {
                         <div className="opacity-0 group-hover:opacity-100 pointer-events-none absolute -top-12 z-20 bg-slate-900 text-white text-[10px] px-2 py-1 rounded shadow-lg whitespace-nowrap transition-opacity">
                           <div>{t.date}</div>
                           <div>Inquiries: <b>{t.inquiries}</b></div>
-                          <div>Visitors: <b>{t.visitors}</b></div>
+                          <div>Enrolled: <b>{t.conversions}</b></div>
                         </div>
 
                         <div className="w-full flex items-end justify-center gap-1 h-36">
-                          {/* Visitor Bar */}
+                          {/* Enrollment Bar */}
                           <div
-                            style={{ height: `${Math.min(t.visitors / 4, 100)}%` }}
-                            className="w-1.5 sm:w-2 bg-slate-200 rounded-t-sm"
+                            style={{ height: `${Math.min((t.conversions / maxInq) * 85, 100)}%` }}
+                            className="w-1.5 sm:w-2 bg-emerald-500 rounded-t-sm"
                           />
                           {/* Inquiry Bar */}
                           <div
@@ -367,54 +344,42 @@ export default function AdminAnalyticsPage() {
             </div>
           </div>
 
-          {/* Traffic Sources */}
+          {/* Lead Sources */}
           <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <Compass className="w-4 h-4 text-emerald-600" />
-              <span>Acquisition Channels</span>
+              <span>Lead Sources</span>
             </h3>
 
             <div className="space-y-3">
-              {data?.trafficSources?.map((src, idx) => (
-                <div key={idx} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 text-xs">
-                  <div className="font-semibold text-slate-800">{src.name}</div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-slate-900">{src.percentage}%</span>
-                    <span className="text-[10px] text-slate-400">({src.count})</span>
+              {data?.trafficSources && data.trafficSources.length > 0 ? (
+                data.trafficSources.map((src, idx) => (
+                  <div key={idx} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 text-xs">
+                    <div className="font-semibold text-slate-800 truncate pr-2">{src.name}</div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="font-bold text-slate-900">{src.percentage}%</span>
+                      <span className="text-[10px] text-slate-400">({src.count})</span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))
+              ) : (
+                <div className="py-8 text-center text-slate-400 text-xs">No lead source data yet.</div>
+              )}
             </div>
           </div>
 
-          {/* Devices & Geographic */}
+          {/* Student Geography */}
           <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <Smartphone className="w-4 h-4 text-indigo-600" />
-              <span>Devices & Student Geography</span>
+              <span>Student Geography</span>
             </h3>
 
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="p-3 bg-slate-50 rounded-xl space-y-1">
-                <Smartphone className="w-5 h-5 mx-auto text-sky-500" />
-                <div className="text-base font-black text-slate-900">76%</div>
-                <div className="text-[10px] font-semibold text-slate-500">Mobile</div>
-              </div>
-
-              <div className="p-3 bg-slate-50 rounded-xl space-y-1">
-                <Monitor className="w-5 h-5 mx-auto text-indigo-500" />
-                <div className="text-base font-black text-slate-900">21%</div>
-                <div className="text-[10px] font-semibold text-slate-500">Desktop</div>
-              </div>
-
-              <div className="p-3 bg-slate-50 rounded-xl space-y-1">
-                <Tablet className="w-5 h-5 mx-auto text-emerald-500" />
-                <div className="text-base font-black text-slate-900">3%</div>
-                <div className="text-[10px] font-semibold text-slate-500">Tablet</div>
-              </div>
+            <div className="p-3 bg-slate-50 rounded-xl text-xs text-slate-600 leading-relaxed">
+              Breakdown based on real student enquiries received during the selected period.
             </div>
 
-            <div className="pt-2 space-y-2">
+            <div className="pt-1 space-y-2">
               <div className="text-xs font-bold text-slate-700">Top Inquiring Regions</div>
               <div className="flex flex-wrap gap-1.5">
                 {data && data.geographic.length > 0 ? (
@@ -427,7 +392,7 @@ export default function AdminAnalyticsPage() {
                     </span>
                   ))
                 ) : (
-                  <span className="text-xs text-slate-400">Delhi NCR, Uttar Pradesh, Bihar</span>
+                  <span className="text-xs text-slate-400">No regional enquiry data yet.</span>
                 )}
               </div>
             </div>

@@ -5,6 +5,8 @@ import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
 import HomeGuideSection from "./components/HomeGuideSection";
 import Footer from "./components/Footer";
+import { CustomSectionsRenderer } from "@/components/public/CustomSectionsRenderer";
+import { getVisibleCustomSections } from "@/lib/custom-sections";
 
 export async function generateMetadata(): Promise<Metadata> {
   const homePageData = await getHomePageData();
@@ -53,7 +55,17 @@ export default async function Home() {
           settings={siteSettings}
         />
         {/* Complete Courses, Admission, Eligibility and Study Guide for New Students */}
-        <HomeGuideSection guide={homePageData?.guide} />
+        {homePageData?.showHomeGuide !== false && (
+          <HomeGuideSection guide={homePageData?.guide} />
+        )}
+
+        {/* Custom Home Sections (after-guide placement) */}
+        {homePageData?.customSectionsPlacement === "after-guide" &&
+          getVisibleCustomSections(homePageData?.customSections).length > 0 && (
+            <section className="site-container py-10 space-y-6">
+              <CustomSectionsRenderer sections={homePageData?.customSections} />
+            </section>
+          )}
       </main>
 
       {/* Comprehensive Academic Footer with live DB contact details */}

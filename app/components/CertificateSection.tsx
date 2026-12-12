@@ -2,13 +2,16 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { ArrowRight, ZoomIn, X, Award, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { ArrowRight, ZoomIn, X, Award } from "lucide-react";
 import { openEnquiryModal } from "./EnquiryModal";
+import { sanitizeSafeUrl } from "@/lib/sanitize";
 import { lockBodyScroll } from "@/lib/scroll-lock";
 
 interface CertificateSectionProps {
   admissionYear?: string;
   onOpenConsultation?: () => void;
+  certificateImage?: string;
+  certificateImageAlt?: string;
 }
 
 interface EligibilityRow {
@@ -46,8 +49,13 @@ const ELIGIBILITY_DATA: EligibilityRow[] = [
 export default function CertificateSection({
   admissionYear = "2026",
   onOpenConsultation,
+  certificateImage,
+  certificateImageAlt,
 }: CertificateSectionProps) {
   const [isZoomOpen, setIsZoomOpen] = useState(false);
+  const customCertSrc = sanitizeSafeUrl(certificateImage);
+  const certAlt =
+    certificateImageAlt || "IGNOU UGC-DEB Recognized Sample Degree Certificate";
 
   useEffect(() => {
     if (!isZoomOpen) return;
@@ -168,14 +176,23 @@ export default function CertificateSection({
                 title="Click to view full certificate sample"
               >
                 <div className="relative overflow-hidden rounded bg-white">
-                  <Image
-                    src="/ignou-degree-certificate-sample.png"
-                    alt="IGNOU UGC-DEB Recognized Sample Degree Certificate"
-                    width={247}
-                    height={360}
-                    className="w-full h-auto block object-contain"
-                    priority
-                  />
+                  {customCertSrc ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={customCertSrc}
+                      alt={certAlt}
+                      className="w-full h-auto block object-contain"
+                    />
+                  ) : (
+                    <Image
+                      src="/ignou-degree-certificate-sample.png"
+                      alt={certAlt}
+                      width={247}
+                      height={360}
+                      className="w-full h-auto block object-contain"
+                      priority
+                    />
+                  )}
                   
                   {/* Subtle Hover Overlay with Zoom Icon */}
                   <div className="absolute inset-0 bg-[#003057]/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white gap-1.5 backdrop-blur-[1px]">
@@ -228,13 +245,22 @@ export default function CertificateSection({
 
             {/* Modal Certificate Image */}
             <div className="p-1.5 bg-[#009FE3] rounded-lg overflow-hidden">
-              <Image
-                src="/ignou-degree-certificate-sample.png"
-                alt="Full IGNOU Degree Certificate Sample"
-                width={494}
-                height={720}
-                className="w-full max-h-[65dvh] object-contain h-auto rounded block bg-white mx-auto"
-              />
+              {customCertSrc ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={customCertSrc}
+                  alt={certAlt}
+                  className="w-full max-h-[65dvh] object-contain h-auto rounded block bg-white mx-auto"
+                />
+              ) : (
+                <Image
+                  src="/ignou-degree-certificate-sample.png"
+                  alt="Full IGNOU Degree Certificate Sample"
+                  width={494}
+                  height={720}
+                  className="w-full max-h-[65dvh] object-contain h-auto rounded block bg-white mx-auto"
+                />
+              )}
             </div>
 
             {/* Modal Footer Note */}

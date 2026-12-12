@@ -1,18 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { insertLead, getLeads } from "@/lib/admin-data";
-import { getDb } from "@/lib/firebase-admin";
+import { insertLead, getLeads, updateLead } from "@/lib/admin-data";
+import { getAdminFromRequest } from "@/lib/auth";
 
-const CRM_USER_ID =
-  process.env.CRM_ENQ_USER_ID ||
-  process.env.CRM_USER_ID ||
-  "EDUKYU_CRM_230500001";
+const CRM_USER_ID = process.env.CRM_ENQ_USER_ID || process.env.CRM_USER_ID || "";
 const CRM_PASSWORD =
-  process.env.CRM_ENQ_PASSWORD || process.env.CRM_PASSWORD || "12345";
+  process.env.CRM_ENQ_PASSWORD || process.env.CRM_PASSWORD || "";
 const PUJARIWALA_API_KEY =
   process.env.CRM_ENQ_BOOKS_KEY ||
   process.env.ENQ_BOOKS_KEY ||
   process.env.PUJARIWALA_API_KEY ||
-  "a990c4a560e5e76e07347f5b87fefe97";
+  "";
 const PUJARIWALA_API_URL =
   process.env.PUJARIWALA_API_URL ||
   "https://pujariwala.in/bai_crm_api_integrate/bai_crm_website_lead_post";
@@ -72,6 +69,7 @@ const PROGRAM_MAPPING: Record<string, string> = {
   "Master of Commerce": "P0034",
   "M.Com (Master of Commerce)": "P0034",
   "MA": "P0330",
+  "MEG": "P0330",
   "Master of Arts": "P0330",
   "M.A": "P0330",
   "M.A. English (MEG)": "P0330",
@@ -88,6 +86,7 @@ const PROGRAM_MAPPING: Record<string, string> = {
   "MSW": "P0062",
   "Master of Social Work": "P0062",
   "MJMC": "P0035",
+  "MAJMC": "P0035",
   "Master of Journalism and Mass Communication": "P0035",
   "MA (JMC)": "P0035",
 
@@ -101,6 +100,7 @@ const PROGRAM_MAPPING: Record<string, string> = {
   "MBA (General Management)": "P0040",
   "MBA in General Management": "P0040",
   "MBA in Banking & Finance (MPB)": "P0007",
+  "MPB": "P0007",
   "MBA (Banking & Finance)": "P0007",
   "MBA in Finance": "P0007",
   "MBA (FM) Finance Management": "P0007",
@@ -157,6 +157,11 @@ function withTimeout<T>(promise: Promise<T>, ms: number = 2000): Promise<T> {
 
 // ---------------- GET /api/leads ----------------
 export async function GET(req: NextRequest) {
+  const admin = await getAdminFromRequest(req);
+  if (!admin) {
+    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const { searchParams } = new URL(req.url);
     const limit = Number(searchParams.get("limit")) || 100;
@@ -217,11 +222,12 @@ export async function POST(req: NextRequest) {
       body.university_name || "Indira Gandhi National Open University (IGNOU)"
     );
     const university_code = sanitizeText(body.university_code || "IGNOU");
-    const source_name = sanitizeText(
-      body.source_name ||
-        (body.source && body.source !== "website_form" ? body.source : "WS") ||
-        "WS"
+    const leadSource = sanitizeText(
+      body.source && body.source !== "website_form"
+        ? body.source
+        : body.source_name || "Website Form"
     );
+    const source_name = sanitizeText(body.source_name || "WS");
     const source_id = sanitizeText(body.source_id || "49");
     const supplier_id = sanitizeText(body.supplier_id || "");
 
@@ -290,6 +296,7 @@ export async function POST(req: NextRequest) {
         prog_id,
         university_name,
         university_code,
+        source: leadSource,
         source_name,
         source_id,
         supplier_id,
@@ -305,6 +312,7 @@ export async function POST(req: NextRequest) {
 
     // Also write to legacy enquiries collection in Firestore for dashboard compatibility
     try {
+      const { getDb } = await import("@/lib/firebase-admin");
       const db = getDb();
       if (db) {
         await withTimeout(
@@ -314,14 +322,14 @@ export async function POST(req: NextRequest) {
             email,
             course,
             state,
-            source: source_name,
+            source: leadSource,
             status: "pending",
             createdAt: new Date().toISOString(),
           }),
           2000
         );
       }
-    } catch (eErr) {
+    } catch {
       // Non-blocking
     }
 
@@ -330,37 +338,42 @@ export async function POST(req: NextRequest) {
     let crmLeadId = "";
     let crmMsg = "";
 
-    try {
-      const crmRes = await fetch(PUJARIWALA_API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "ENQ-BOOKS-KEY": PUJARIWALA_API_KEY,
-        },
-        body: JSON.stringify(crmPayload),
-      });
-
-      const crmText = await crmRes.text();
-      let crmData: { status?: string; lead_id?: string; message?: string } | null = null;
+    if (CRM_USER_ID && CRM_PASSWORD && PUJARIWALA_API_KEY) {
       try {
-        crmData = JSON.parse(crmText) as {
-          status?: string;
-          lead_id?: string;
-          message?: string;
-        };
-      } catch {}
+        const crmRes = await fetch(PUJARIWALA_API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "ENQ-BOOKS-KEY": PUJARIWALA_API_KEY,
+          },
+          body: JSON.stringify(crmPayload),
+        });
 
-      if (crmRes.ok && (crmData?.status === "success" || crmRes.status === 200)) {
-        crmSuccess = true;
-        crmLeadId = crmData?.lead_id || "";
-        crmMsg = crmData?.message || "Lead data inserted successfully into CRM";
-      } else {
-        crmMsg = crmData?.message || crmText || `HTTP ${crmRes.status}`;
+        const crmText = await crmRes.text();
+        let crmData: { status?: string; lead_id?: string; message?: string } | null = null;
+        try {
+          crmData = JSON.parse(crmText) as {
+            status?: string;
+            lead_id?: string;
+            message?: string;
+          };
+        } catch {}
+
+        if (crmRes.ok && (crmData?.status === "success" || crmRes.status === 200)) {
+          crmSuccess = true;
+          crmLeadId = crmData?.lead_id || "";
+          crmMsg = crmData?.message || "Lead data inserted successfully into CRM";
+        } else {
+          crmMsg = crmData?.message || crmText || `HTTP ${crmRes.status}`;
+        }
+      } catch (crmErr: unknown) {
+        console.error("[leads API] Pujariwala CRM dispatch error:", crmErr);
+        crmMsg =
+          crmErr instanceof Error ? crmErr.message : "Network error while connecting to CRM";
       }
-    } catch (crmErr: unknown) {
-      console.error("[leads API] Pujariwala CRM dispatch error:", crmErr);
-      crmMsg =
-        crmErr instanceof Error ? crmErr.message : "Network error while connecting to CRM";
+    } else {
+      console.warn("[leads API] CRM credentials not configured in environment; skipping CRM dispatch.");
+      crmMsg = "CRM credentials not configured";
     }
 
     // 4. Optional Enqbooks secondary forward
@@ -376,35 +389,45 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 5. Update Firestore lead with sync result
+    // 5. Update Firestore and local lead record with sync result
     if (leadId) {
       try {
-        const db = getDb();
-        if (db) {
-          await withTimeout(
-            db.collection("crm_leads").doc(leadId).update({
-              crm_status: crmSuccess ? "synced" : "failed",
-              crm_lead_id: crmLeadId || null,
-              crm_response: crmMsg || null,
-              synced_at: new Date().toISOString(),
-            }),
-            2000
-          );
-        }
+        await updateLead(leadId, {
+          crm_status: crmSuccess ? "synced" : "failed",
+          crm_lead_id: crmLeadId || undefined,
+          crm_response: crmMsg || undefined,
+          synced_at: new Date().toISOString(),
+        });
       } catch (uErr) {
-        console.error("[leads API] Could not update sync status in Firestore:", uErr);
+        console.error("[leads API] Could not update sync status:", uErr);
       }
     }
 
+    if (!leadId && !crmSuccess) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Unable to save your enquiry right now. Please try again or call our helpline.",
+        },
+        {
+          status: 502,
+          headers: {
+            "Cache-Control": "no-store, no-cache, must-revalidate",
+          },
+        }
+      );
+    }
+
     console.log(
-      `[IGNOU Lead Captured] Name: ${name}, Mobile: ${mobile}, Course: ${course}, CRM Synced: ${crmSuccess}`
+      `[IGNOU Lead Captured] Name: ${name}, Mobile: ${mobile}, Course: ${course}, Source: ${leadSource}, CRM Synced: ${crmSuccess}`
     );
 
     return NextResponse.json(
       {
         success: true,
         message:
-          "Enquiry submitted successfully. An official IGNOU counselor will connect with you shortly.",
+          "Enquiry submitted successfully. An academic advisor from our team will connect with you shortly.",
         leadId,
         crmSynced: crmSuccess,
       },

@@ -8,7 +8,6 @@ import {
   Check,
   Trash2,
   Image as ImageIcon,
-  ExternalLink,
   CheckCircle2,
   AlertCircle,
   FileText,
@@ -105,7 +104,7 @@ export default function AdminMediaPage() {
       } else {
         setFeedback({ type: "error", text: "Failed to delete media item." });
       }
-    } catch (e) {
+    } catch {
       setFeedback({ type: "error", text: "Network error while deleting." });
     } finally {
       setTimeout(() => setFeedback(null), 3000);
