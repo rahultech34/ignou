@@ -6,6 +6,7 @@ import Footer from "@/app/components/Footer";
 import { StudentZoneGuidePage } from "@/components/public/StudentZoneGuidePage";
 import { getCmsPageByRoute, getSiteSettings } from "@/lib/admin-data";
 import { getCurrentAdmin } from "@/lib/auth";
+import { isNavbarPageRoute } from "@/lib/navigation";
 import type { StudentZonePageData } from "@/lib/student-zone-pages";
 import type { SiteSettings } from "@/lib/types";
 
@@ -21,7 +22,11 @@ export async function StaticGuideRoute({ page, settings }: StaticGuideRouteProps
     settings ? Promise.resolve(settings) : getSiteSettings(),
   ]);
 
-  if (cmsPage?.isDeleted) {
+  if (
+    !(await isNavbarPageRoute(page.route)) ||
+    cmsPage?.isDeleted ||
+    cmsPage?.showInNavbar === false
+  ) {
     notFound();
   }
 

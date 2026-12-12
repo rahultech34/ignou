@@ -7,19 +7,21 @@ import {
   CheckCircle2,
   GraduationCap,
   BookOpen,
-  ArrowRight,
   Phone,
   PhoneCall,
   Mail,
 } from "lucide-react";
 import { SiteSettings } from "@/lib/types";
 import { PORTAL_DISCLAIMER } from "@/lib/disclaimer";
+import { getDynamicNavigationMenu } from "@/lib/navigation";
 
 interface FooterProps {
   settings?: SiteSettings;
 }
 
-export default function Footer({ settings }: FooterProps) {
+export default async function Footer({ settings }: FooterProps) {
+  const navigation = await getDynamicNavigationMenu();
+
   // Use official EduKyu helpline details as default
   const phone =
     settings?.supportPhone && settings.supportPhone !== "1800-11-2345"
@@ -91,123 +93,32 @@ export default function Footer({ settings }: FooterProps) {
             </div>
 
             <ul className="space-y-2 text-xs sm:text-[13px] text-slate-400 font-medium">
-              <li>
-                <Link href="/programs/bachelor-of-arts-bag" className="hover:text-white transition-colors block truncate">
-                  Distance &amp; Online BA
-                </Link>
-              </li>
-              <li>
-                <Link href="/programs/bachelor-of-commerce-bcom" className="hover:text-white transition-colors block truncate">
-                  Distance &amp; Online B.Com
-                </Link>
-              </li>
-              <li>
-                <Link href="/programs/bachelor-of-business-administration-bba" className="hover:text-white transition-colors block truncate">
-                  Distance &amp; Online BBA
-                </Link>
-              </li>
-              <li>
-                <Link href="/ug-programs" className="hover:text-white transition-colors block truncate">
-                  BMS (Management)
-                </Link>
-              </li>
-              <li>
-                <Link href="/programs/bachelor-of-computer-applications-bca" className="hover:text-white transition-colors block truncate">
-                  Distance &amp; Online BCA
-                </Link>
-              </li>
-              <li>
-                <Link href="/programs/bachelor-of-science-bscg" className="hover:text-white transition-colors block truncate">
-                  Distance &amp; Online B.Sc
-                </Link>
-              </li>
-              <li>
-                <Link href="/programs/bachelor-of-education-bed" className="hover:text-white transition-colors block truncate">
-                  Distance B.Ed (Teacher Education)
-                </Link>
-              </li>
-              <li>
-                <Link href="/programs/bachelor-of-library-and-information-science-blis" className="hover:text-white transition-colors block truncate">
-                  Distance &amp; Online BLIS (Library &amp; Info Science)
-                </Link>
-              </li>
+              {navigation.distanceUg.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="hover:text-white transition-colors block truncate">
+                    {item.title}
+                  </Link>
+                </li>
+              ))}
             </ul>
-
-            <div className="pt-1.5">
-              <Link
-                href="/ug-programs"
-                className="text-[#009FE3] hover:text-sky-300 font-semibold inline-flex items-center gap-1.5 text-xs transition-colors"
-              >
-                <span>All UG Courses</span>
-                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-              </Link>
-            </div>
           </div>
 
-          {/* COLUMN 3: PG & MBA */}
+          {/* COLUMN 3: PG PROGRAMS */}
           <div className="col-span-2 md:col-span-2 lg:col-span-2 min-w-0 space-y-3">
             <div className="flex items-center gap-2 text-white font-bold text-xs sm:text-sm tracking-wider uppercase mb-3.5 sm:whitespace-nowrap">
               <BookOpen className="w-4 h-4 text-[#009FE3] shrink-0" />
-              <span>PG &amp; MBA</span>
+              <span>PG PROGRAMS</span>
             </div>
 
             <ul className="space-y-2 text-xs sm:text-[13px] text-slate-400 font-medium">
-              <li>
-                <Link href="/programs/master-of-arts-ma" className="hover:text-white transition-colors block truncate">
-                  Distance &amp; Online MA (Master of Arts)
-                </Link>
-              </li>
-              <li>
-                <Link href="/programs/master-of-business-administration-mba" className="hover:text-white transition-colors block truncate">
-                  Distance &amp; Online MBA
-                </Link>
-              </li>
-              <li>
-                <Link href="/programs/master-of-commerce-mcom" className="hover:text-white transition-colors block truncate">
-                  Distance &amp; Online M.Com (Commerce)
-                </Link>
-              </li>
-              <li>
-                <Link href="/programs/master-of-arts-journalism-and-mass-communication-majmc" className="hover:text-white transition-colors block truncate">
-                  Distance &amp; Online MJMC (Journalism)
-                </Link>
-              </li>
-              <li>
-                <Link href="/programs/master-of-science-msc" className="hover:text-white transition-colors block truncate">
-                  Distance &amp; Online M.Sc (Science &amp; Maths)
-                </Link>
-              </li>
-              <li>
-                <Link href="/programs/master-of-arts-political-science-mps" className="hover:text-white transition-colors block truncate">
-                  M.A. History / Pol. Sc.
-                </Link>
-              </li>
-              <li>
-                <Link href="/programs/master-of-arts-hindi-mhd" className="hover:text-white transition-colors block truncate">
-                  M.A. Hindi / Sanskrit
-                </Link>
-              </li>
-              <li>
-                <Link href="/programs/master-of-computer-applications-mca" className="hover:text-white transition-colors block truncate">
-                  Distance &amp; Online MCA (Computer Apps)
-                </Link>
-              </li>
-              <li>
-                <Link href="/programs/master-of-library-and-information-science-mlis" className="hover:text-white transition-colors block truncate">
-                  Distance &amp; Online MLIS (Library Science)
-                </Link>
-              </li>
+              {navigation.distancePg.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="hover:text-white transition-colors block truncate">
+                    {item.title}
+                  </Link>
+                </li>
+              ))}
             </ul>
-
-            <div className="pt-1.5">
-              <Link
-                href="/pg-programs"
-                className="text-[#009FE3] hover:text-sky-300 font-semibold inline-flex items-center gap-1.5 text-xs transition-colors"
-              >
-                <span>All PG Courses</span>
-                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-              </Link>
-            </div>
           </div>
 
           {/* COLUMN 4: QUICK LINKS */}
@@ -217,41 +128,6 @@ export default function Footer({ settings }: FooterProps) {
             </div>
 
             <ul className="space-y-2 text-xs sm:text-[13px] text-slate-400 font-medium">
-              <li>
-                <Link href="/ignou-admission" className="hover:text-white transition-colors block truncate">
-                  Admission Details
-                </Link>
-              </li>
-              <li>
-                <Link href="/programs" className="hover:text-white transition-colors block truncate">
-                  Fee Structure
-                </Link>
-              </li>
-              <li>
-                <Link href="/ignou-hall-ticket" className="hover:text-white transition-colors block truncate">
-                  Admit Card / Hall Ticket
-                </Link>
-              </li>
-              <li>
-                <Link href="/ignou-study-material" className="hover:text-white transition-colors block truncate">
-                  Study Materials
-                </Link>
-              </li>
-              <li>
-                <Link href="/ignou-exam-result" className="hover:text-white transition-colors block truncate">
-                  Examination Results
-                </Link>
-              </li>
-              <li>
-                <Link href="/blogs" className="hover:text-white transition-colors block truncate">
-                  Admissions Blog
-                </Link>
-              </li>
-              <li>
-                <Link href="/news" className="hover:text-white transition-colors block truncate">
-                  IGNOU News
-                </Link>
-              </li>
               <li>
                 <a href="#disclaimer" className="hover:text-white transition-colors block truncate">
                   Disclaimer Policy
@@ -268,16 +144,6 @@ export default function Footer({ settings }: FooterProps) {
                 </Link>
               </li>
             </ul>
-
-            <div className="pt-1.5">
-              <Link
-                href="/ignou-admission-status"
-                className="text-[#009FE3] hover:text-sky-300 font-semibold inline-flex items-center gap-1.5 text-xs transition-colors"
-              >
-                <span>Student Portal</span>
-                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-              </Link>
-            </div>
           </div>
 
           {/* COLUMN 5: CONTACT US */}

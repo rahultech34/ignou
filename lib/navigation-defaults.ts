@@ -4,15 +4,9 @@ export interface CourseNavItem {
   href: string;
 }
 
-export interface StudentZoneNavItem {
-  label: string;
-  href: string;
-}
-
 export interface NavigationMenuData {
   distanceUg: CourseNavItem[];
   distancePg: CourseNavItem[];
-  studentZone: StudentZoneNavItem[];
 }
 
 export const DEFAULT_DISTANCE_UG_COURSES: CourseNavItem[] = [
@@ -36,29 +30,9 @@ export const DEFAULT_DISTANCE_PG_COURSES: CourseNavItem[] = [
   { code: "MLIS", title: "Distance MLIS", href: "/distance-mlis-from-ignou" },
 ];
 
-export const DEFAULT_STUDENT_ZONE_ITEMS: StudentZoneNavItem[] = [
-  { label: "IGNOU Admission", href: "/ignou-admission" },
-  { label: "IGNOU BEd Admission", href: "/ignou-bed-admission" },
-  { label: "IGNOU Admission Status", href: "/ignou-admission-status" },
-  { label: "IGNOU Re-Registration", href: "/ignou-re-registration" },
-  { label: "IGNOU Hall Ticket", href: "/ignou-hall-ticket" },
-  { label: "IGNOU Grade Card", href: "/ignou-gradecard" },
-  { label: "IGNOU Exam Date Sheet", href: "/ignou-exam-date-sheet" },
-  { label: "IGNOU Exam Result", href: "/ignou-exam-result" },
-  { label: "IGNOU Courses Fees", href: "/ignou-courses-fees-list" },
-  { label: "IGNOU Assignment PDF", href: "/ignou-assignment" },
-  { label: "IGNOU DEB ID", href: "/ignou-deb-id" },
-  { label: "IGNOU Study Material", href: "/ignou-study-material" },
-  { label: "IGNOU Helpline Number", href: "/ignou-helpline-number" },
-  { label: "IGNOU Previous Year Question Papers", href: "/ignou-previous-year-question-paper" },
-  { label: "IGNOU Regional Centers", href: "/ignou-regional-center" },
-  { label: "IGNOU Degree Download", href: "/ignou-digital-degree-download-process" },
-];
-
 export function getDefaultNavigationMenu(): NavigationMenuData {
   return {
     distanceUg: [...DEFAULT_DISTANCE_UG_COURSES],
     distancePg: [...DEFAULT_DISTANCE_PG_COURSES],
-    studentZone: [...DEFAULT_STUDENT_ZONE_ITEMS],
   };
 }

@@ -1,6 +1,5 @@
-import ProgramDetailRoute, {
-  generateMetadata,
-} from "@/app/programs/[slug]/page";
+import { notFound } from "next/navigation";
 
-export { generateMetadata };
-export default ProgramDetailRoute;
+export default function NonNavbarCourseRoute() {
+  notFound();
+}

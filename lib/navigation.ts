@@ -38,26 +38,8 @@ export async function getDynamicNavigationMenu(): Promise<NavigationMenuData> {
     menu.distanceUg = filterCourseList(menu.distanceUg);
     menu.distancePg = filterCourseList(menu.distancePg);
 
-    menu.studentZone = menu.studentZone
-      .filter((item) => {
-        const match = cmsByRoute.get(item.href.toLowerCase());
-        if (!match) return true;
-        if (match.isDeleted || match.status === "draft") return false;
-        if (match.showInNavbar === false) return false;
-        return true;
-      })
-      .map((item) => {
-        const match = cmsByRoute.get(item.href.toLowerCase());
-        return match && match.isCustomized
-          ? { ...item, label: match.navLabel || item.label }
-          : item;
-      });
-
     const existingCourseHrefs = new Set(
       [...menu.distanceUg, ...menu.distancePg].map((i) => i.href.toLowerCase())
-    );
-    const existingStudentHrefs = new Set(
-      menu.studentZone.map((i) => i.href.toLowerCase())
     );
 
     const addCourseToGroup = (
@@ -74,26 +56,16 @@ export async function getDynamicNavigationMenu(): Promise<NavigationMenuData> {
     for (const page of cmsPages) {
       if (page.isDeleted || page.status !== "published") continue;
       if (page.showInNavbar !== true) continue;
-      const hrefLower = page.route.toLowerCase();
       const targetGroup: NavbarMenuGroup =
         page.navbarGroup ||
         (page.group === "student-zone" ? "student-zone" : "distance-ug");
 
-      if (targetGroup === "student-zone") {
-        if (!existingStudentHrefs.has(hrefLower)) {
-          existingStudentHrefs.add(hrefLower);
-          menu.studentZone.push({
-            label: page.navLabel || page.title,
-            href: page.route,
-          });
-        }
-      } else {
-        addCourseToGroup(targetGroup, {
-          code: page.defaultCourse || "COURSE",
-          title: page.navLabel || page.title,
-          href: page.route,
-        });
-      }
+      if (targetGroup === "student-zone") continue;
+      addCourseToGroup(targetGroup, {
+        code: page.defaultCourse || "COURSE",
+        title: page.navLabel || page.title,
+        href: page.route,
+      });
     }
 
     for (const prog of programs) {
@@ -119,4 +91,17 @@ export async function getDynamicNavigationMenu(): Promise<NavigationMenuData> {
   }
 
   return menu;
+}
+
+export async function isNavbarPageRoute(route: string): Promise<boolean> {
+  const normalized = route.startsWith("/")
+    ? route.toLowerCase()
+    : `/${route.toLowerCase()}`;
+
+  if (normalized === "/ignou-admission-status") return true;
+
+  const menu = await getDynamicNavigationMenu();
+  return [...menu.distanceUg, ...menu.distancePg].some(
+    (item) => item.href.toLowerCase() === normalized
+  );
 }

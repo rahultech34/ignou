@@ -2,12 +2,10 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import {
   GraduationCap,
   BookOpen,
   Clock,
-  ArrowRight,
   ShieldCheck,
   Search,
 } from "lucide-react";
@@ -167,7 +165,7 @@ export function ProgramDirectoryPage({
                       <div className="p-6">
                         {/* Title */}
                         <h2 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-[#009FE3] transition-colors leading-snug">
-                          <Link href={`/programs/${prog.slug}`}>{prog.title}</Link>
+                          {prog.title}
                         </h2>
 
                         {/* Description */}
@@ -225,13 +223,6 @@ export function ProgramDirectoryPage({
                         Enquire
                       </button>
 
-                      <Link
-                        href={`/programs/${prog.slug}`}
-                        className="font-bold text-[#009FE3] hover:text-[#008ec9] inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform"
-                      >
-                        <span>Course Details</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
                     </div>
                   </div>
                 );
