@@ -14,16 +14,16 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-async function getVisibleProgram(slug: string, type: Program["type"]) {
+async function getVisibleProgram(slug: string, type?: Program["type"]) {
   const program = await getProgramBySlug(slug);
-  return program?.type === type && program.showInNavbar === true
-    ? program
-    : null;
+  if (!program) return null;
+  if (type && program.type !== type) return null;
+  return program;
 }
 
 export async function generateProgramMetadata(
   { params }: Props,
-  type: Program["type"]
+  type?: Program["type"]
 ): Promise<Metadata> {
   await connection();
   const { slug } = await params;
@@ -76,7 +76,7 @@ export async function generateProgramMetadata(
 
 export async function ProgramDetailRoute(
   { params }: Props,
-  type: Program["type"]
+  type?: Program["type"]
 ) {
   await connection();
   const { slug } = await params;

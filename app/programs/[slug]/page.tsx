@@ -1,5 +1,20 @@
-import { notFound } from "next/navigation";
+import {
+  generateProgramMetadata,
+  ProgramDetailRoute,
+} from "@/components/public/ProgramDetailRoute";
 
-export default function NonNavbarProgramDetailRoute() {
-  notFound();
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return generateProgramMetadata({ params });
+}
+
+export default function ProgramSlugDetailRoute({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return ProgramDetailRoute({ params });
 }

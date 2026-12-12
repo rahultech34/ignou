@@ -24,6 +24,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: metaTitle,
     description: metaDescription,
+    verification: {
+      google: "BCVtyQQNBt10FiEMIidFjjkHFOyol5Sr3yVt56op8uA",
+    },
     ...(canonicalUrl ? { alternates: { canonical: canonicalUrl } } : {}),
     openGraph: {
       title: metaTitle,
