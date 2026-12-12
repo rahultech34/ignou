@@ -227,8 +227,8 @@ export async function POST(req: NextRequest) {
         ? body.source
         : body.source_name || "Website Form"
     );
-    const source_name = sanitizeText(body.source_name || "WS");
-    const source_id = sanitizeText(body.source_id || "49");
+    const source_name = sanitizeText(body.source_name || "WS_IGNOU_EDU");
+    const source_id = sanitizeText(body.source_id || "517");
     const supplier_id = sanitizeText(body.supplier_id || "");
 
     const referer = req.headers.get("referer") || "";

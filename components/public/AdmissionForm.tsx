@@ -230,8 +230,8 @@ export function AdmissionForm({
           city: formData.state || "Delhi (NCR)",
           state: formData.state || "Delhi (NCR)",
           source: source || "Program Sidebar",
-          source_name: "WS",
-          source_id: "49",
+          source_name: "WS_IGNOU_EDU",
+          source_id: "517",
           page_url: pageUrl,
         }),
       });
