@@ -685,6 +685,9 @@ function sanitizeProgram(p: Program): Program {
       : p.shortDescription,
     overview: p.overview ? stripDecorativeIcons(p.overview) : p.overview,
     ...(p.heroImage ? { heroImage: sanitizeSafeUrl(p.heroImage) || "" } : {}),
+    ...(p.canonicalUrl !== undefined
+      ? { canonicalUrl: sanitizeSafeUrl(p.canonicalUrl) || "" }
+      : {}),
     ...(p.heroImageAlt ? { heroImageAlt: stripDecorativeIcons(p.heroImageAlt) } : {}),
     ...(Array.isArray(p.admissionHighlights)
       ? {
@@ -1664,6 +1667,9 @@ export async function getHomePageData(): Promise<HomePageData> {
 
     return {
       ...result,
+      ...(result.canonicalUrl !== undefined
+        ? { canonicalUrl: sanitizeSafeUrl(result.canonicalUrl) || "" }
+        : {}),
       ...(result.heroImage ? { heroImage: sanitizeSafeUrl(result.heroImage) || "" } : {}),
       ...(result.heroImageAlt ? { heroImageAlt: stripDecorativeIcons(result.heroImageAlt) } : {}),
       ...(result.certificateImage
@@ -1684,6 +1690,9 @@ export async function saveHomePageData(data: Partial<HomePageData>): Promise<Hom
   const updated: HomePageData = {
     ...store.homePage,
     ...data,
+    ...(data.canonicalUrl !== undefined
+      ? { canonicalUrl: sanitizeSafeUrl(data.canonicalUrl) || "" }
+      : {}),
     ...(data.heroImage !== undefined
       ? { heroImage: data.heroImage ? sanitizeSafeUrl(data.heroImage) || "" : "" }
       : {}),

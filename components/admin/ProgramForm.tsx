@@ -19,6 +19,7 @@ import {
   LayoutTemplate,
 } from "lucide-react";
 import { CustomPageSection, NavbarMenuGroup, Program } from "@/lib/types";
+import { sanitizeSafeUrl } from "@/lib/sanitize";
 import { ImageUploader } from "./ImageUploader";
 import { SectionBuilder } from "./SectionBuilder";
 
@@ -139,6 +140,9 @@ export function ProgramForm({ type, initialData, isEdit = false }: ProgramFormPr
     initialData?.metaDescription ||
       `Check IGNOU ${title} admission 2026-27 details, eligibility criteria, fees, curriculum, and registration link.`
   );
+  const [canonicalUrl, setCanonicalUrl] = useState(
+    initialData?.canonicalUrl || ""
+  );
 
   const [activeTab, setActiveTab] = useState<
     "basic" | "overview" | "curriculum" | "sections" | "faqs" | "seo"
@@ -256,6 +260,12 @@ export function ProgramForm({ type, initialData, isEdit = false }: ProgramFormPr
       return;
     }
 
+    if (canonicalUrl.trim() && !sanitizeSafeUrl(canonicalUrl)) {
+      setError("Canonical URL must be a valid https://, http://, or relative / URL.");
+      setSaving(false);
+      return;
+    }
+
     const payload: Partial<Program> = {
       type,
       title: title.trim(),
@@ -278,6 +288,7 @@ export function ProgramForm({ type, initialData, isEdit = false }: ProgramFormPr
       faqs: faqs.filter((f) => f.question.trim().length > 0),
       metaTitle,
       metaDescription,
+      canonicalUrl: canonicalUrl.trim(),
       showInNavbar,
       navbarGroup,
       status,
@@ -914,6 +925,19 @@ export function ProgramForm({ type, initialData, isEdit = false }: ProgramFormPr
               value={metaDescription}
               onChange={(e) => setMetaDescription(e.target.value)}
               placeholder="Search engine summary snippet (150-160 characters)..."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none text-xs sm:text-sm text-slate-900"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+              Canonical URL (Optional)
+            </label>
+            <input
+              type="text"
+              value={canonicalUrl}
+              onChange={(e) => setCanonicalUrl(e.target.value)}
+              placeholder={`https://ignouadmission.edukyu.com/${type}-programs/${slug || "program-slug"}`}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none text-xs sm:text-sm text-slate-900"
             />
           </div>

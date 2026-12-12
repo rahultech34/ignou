@@ -24,6 +24,7 @@ export interface StudentZonePageData {
   defaultCourse: string;
   metaTitle: string;
   metaDescription: string;
+  canonicalUrl?: string;
   title: string;
   heroIntro: string[];
   heroImage?: string;

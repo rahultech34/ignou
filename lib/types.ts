@@ -46,6 +46,7 @@ export interface Program {
   faqs?: { question: string; answer: string }[];
   metaTitle?: string;
   metaDescription?: string;
+  canonicalUrl?: string;
   showInNavbar?: boolean;
   navbarGroup?: NavbarMenuGroup;
   status: "published" | "draft";
@@ -201,6 +202,7 @@ export interface HomeGuideData {
 export interface HomePageData {
   metaTitle?: string;
   metaDescription?: string;
+  canonicalUrl?: string;
   announcementTicker: string;
   heroHeadline: string;
   heroSubtitle: string;

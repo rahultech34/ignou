@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getProgramBySlug, getSiteSettings } from "@/lib/admin-data";
 import { getCurrentAdmin } from "@/lib/auth";
+import { sanitizeSafeUrl } from "@/lib/sanitize";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
 import { ProgramDetailPage } from "@/components/public/ProgramDetailPage";
@@ -32,6 +33,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
   }
 
+  const canonicalUrl = sanitizeSafeUrl(program.canonicalUrl);
+
   return {
     title:
       program.metaTitle ||
@@ -48,6 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       "IGNOU Syllabus",
       "IGNOU Fee Structure",
     ],
+    ...(canonicalUrl ? { alternates: { canonical: canonicalUrl } } : {}),
     openGraph: {
       title: program.metaTitle || `IGNOU ${program.title}`,
       description:
