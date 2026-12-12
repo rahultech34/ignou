@@ -7,6 +7,7 @@ import HomeGuideSection from "./components/HomeGuideSection";
 import Footer from "./components/Footer";
 import { CustomSectionsRenderer } from "@/components/public/CustomSectionsRenderer";
 import { getVisibleCustomSections } from "@/lib/custom-sections";
+import { sanitizeSafeUrl } from "@/lib/sanitize";
 
 export async function generateMetadata(): Promise<Metadata> {
   const homePageData = await getHomePageData();
@@ -18,6 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
     homePageData.metaDescription ||
     homePageData.guide?.metaDescription ||
     "Learn about IGNOU, its courses, admission, eligibility, study material and exams. A simple guide to Indira Gandhi National Open University for new students.";
+  const canonicalUrl = sanitizeSafeUrl(homePageData.canonicalUrl);
 
   return {
     title: metaTitle,
@@ -25,6 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
     verification: {
       google: "BCVtyQQNBt10FiEMIidFjjkHFOyol5Sr3yVt56op8uA",
     },
+    ...(canonicalUrl ? { alternates: { canonical: canonicalUrl } } : {}),
     openGraph: {
       title: metaTitle,
       description: metaDescription,

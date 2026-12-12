@@ -25,6 +25,7 @@ import { AdminLayoutWrapper } from "@/components/admin/AdminLayoutWrapper";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { SectionBuilder } from "@/components/admin/SectionBuilder";
 import { CustomPageSection, HomePageData, NewsItem } from "@/lib/types";
+import { sanitizeSafeUrl } from "@/lib/sanitize";
 
 const DEFAULT_PARAGRAPHS = [
   "Established in 1985, IGNOU, or Indira Gandhi National Open University, is India's sole national and the world's largest open university. Renowned for its comprehensive range of undergraduate and postgraduate courses. IGNOU is a popular choice for distance and online education.",
@@ -116,6 +117,7 @@ export function HomePageEditor() {
     showHomeGuide: true,
     metaTitle: "",
     metaDescription: "",
+    canonicalUrl: "",
     updatedAt: "2026-10-27T00:00:00.000Z",
   });
 
@@ -184,6 +186,13 @@ export function HomePageEditor() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setFeedback(null);
+    if (data.canonicalUrl?.trim() && !sanitizeSafeUrl(data.canonicalUrl)) {
+      setFeedback({
+        type: "error",
+        text: "Canonical URL must be a valid https://, http://, or relative / URL.",
+      });
+      return;
+    }
     setSaving(true);
 
     try {
@@ -930,6 +939,19 @@ export function HomePageEditor() {
                   setData({ ...data, metaDescription: e.target.value })
                 }
                 placeholder="Learn about IGNOU, its courses, admission, eligibility, study material and exams..."
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-900 outline-none focus:border-[#009FE3]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                Home Page Canonical URL (Optional)
+              </label>
+              <input
+                type="text"
+                value={data.canonicalUrl || ""}
+                onChange={(e) => setData({ ...data, canonicalUrl: e.target.value })}
+                placeholder="https://ignouadmission.edukyu.com/"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-900 outline-none focus:border-[#009FE3]"
               />
             </div>

@@ -2,12 +2,12 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { Search, X, BookOpen, GraduationCap, FileText, ArrowRight } from "lucide-react";
+import { Search, X, GraduationCap, ArrowRight } from "lucide-react";
 
 interface SearchItem {
   id: string;
   title: string;
-  category: "Distance Program" | "Student Portal" | "Guide / Blog";
+  category: "Distance Program";
   badge?: string;
   description: string;
   url: string;
@@ -53,62 +53,6 @@ const SEARCH_ITEMS: SearchItem[] = [
     badge: "High Enrolment",
     description: "British literature, American poetry, linguistics, Indian English writing, literary criticism.",
     url: "/distance-ma-from-ignou",
-  },
-  {
-    id: "service-hall-ticket",
-    title: "Download Hall Ticket / Admit Card (TEE)",
-    category: "Student Portal",
-    badge: "Direct Link",
-    description: "Instant download for upcoming Term-End Examination admit cards with 9-digit enrollment number.",
-    url: "/ignou-hall-ticket",
-  },
-  {
-    id: "service-assignments",
-    title: "Assignment Question Papers & Submission Status",
-    category: "Student Portal",
-    badge: "Essential",
-    description: "Check 30% weightage assignment submission status, regional center submission instructions & marks.",
-    url: "/ignou-assignment",
-  },
-  {
-    id: "service-grade-card",
-    title: "Check Grade Card & TEE Examination Result",
-    category: "Student Portal",
-    badge: "Result Portal",
-    description: "Updated grade card status for theory, practical, project work and assignments pan-India.",
-    url: "/ignou-gradecard",
-  },
-  {
-    id: "service-reregistration",
-    title: "Re-Registration for Next Semester / Year",
-    category: "Student Portal",
-    badge: "Samarth Portal",
-    description: "Direct portal to register for next year/semester course modules before deadline.",
-    url: "/ignou-re-registration",
-  },
-  {
-    id: "service-egyankosh",
-    title: "eGyanKosh Free Study Material & Books (PDF)",
-    category: "Student Portal",
-    badge: "Free Resources",
-    description: "Official National Digital Repository for IGNOU self-learning course materials.",
-    url: "/ignou-study-material",
-  },
-  {
-    id: "guide-passing-marks",
-    title: "IGNOU Exam Results & Grading System Explained",
-    category: "Guide / Blog",
-    badge: "Student Guide",
-    description: "Detailed breakdown of IGNOU results, grade card evaluation, and term-end examinations.",
-    url: "/ignou-exam-result",
-  },
-  {
-    id: "guide-admission-2026",
-    title: "Step-by-Step IGNOU Fresh Admission Process 2026-27",
-    category: "Guide / Blog",
-    badge: "Updated",
-    description: "Eligibility criteria, document upload specifications, admission fees, and regional center selection.",
-    url: "/ignou-admission",
   },
 ];
 
@@ -167,7 +111,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search distance courses, online programs, hall tickets, assignments..."
+            placeholder="Search distance courses..."
             className="w-full text-base text-slate-900 placeholder:text-slate-400 focus:outline-none bg-transparent"
           />
           {query ? (
@@ -210,13 +154,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
               >
                 <div className="flex items-start gap-3">
                   <div className="mt-0.5 p-2 rounded-lg bg-sky-100 text-sky-700 group-hover:bg-sky-600 group-hover:text-white transition-colors shrink-0">
-                    {item.category.includes("Program") ? (
-                      <GraduationCap className="w-4 h-4" />
-                    ) : item.category.includes("Portal") ? (
-                      <BookOpen className="w-4 h-4" />
-                    ) : (
-                      <FileText className="w-4 h-4" />
-                    )}
+                    <GraduationCap className="w-4 h-4" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
@@ -243,7 +181,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
               <Search className="w-8 h-8 text-slate-300 mx-auto mb-2" />
               <p className="font-medium text-sm">No exact matches found for &quot;{query}&quot;</p>
               <p className="text-xs text-slate-400 mt-1">
-                Try searching for MBA, MCA, BCA, assignment, or syllabus
+                Try searching for MBA, MCA, BCA, BA, or M.Com
               </p>
             </div>
           )}

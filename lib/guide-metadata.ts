@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import type { StudentZonePageData } from "@/lib/student-zone-pages";
+import { sanitizeSafeUrl } from "@/lib/sanitize";
 
 export function buildGuideMetadata(pageData: StudentZonePageData): Metadata {
+  const canonicalUrl =
+    sanitizeSafeUrl(pageData.canonicalUrl) || pageData.route;
+
   return {
     title: pageData.metaTitle,
     description: pageData.metaDescription,
-    alternates: {
-      canonical: pageData.route,
-    },
+    alternates: { canonical: canonicalUrl },
     openGraph: {
       title: pageData.metaTitle,
       description: pageData.metaDescription,
-      url: pageData.route,
+      url: canonicalUrl,
       images: [{ url: "/IGNOU-img.webp" }],
       type: "website",
     },

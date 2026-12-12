@@ -2,14 +2,9 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import {
-  Award,
   CheckCircle,
   ArrowRight,
-  BookOpen,
-  FileText,
-  Clock,
   Phone
 } from "lucide-react";
 import { HomePageData, Program, SiteSettings } from "@/lib/types";
@@ -54,7 +49,6 @@ export default function HeroSection({
   );
   const customPlacement =
     homePageData?.customSectionsPlacement || "after-courses";
-  const showUtilitiesStrip = homePageData?.showUtilitiesStrip !== false;
   const showAboutSection = homePageData?.showAboutSection !== false;
   const showCertificateSection = homePageData?.showCertificateSection !== false;
   const showPopularCourses = homePageData?.showPopularCourses !== false;
@@ -302,65 +296,6 @@ export default function HeroSection({
           </div>
         </div>
       </section>
-
-      {/* 2. STUDENT UTILITIES QUICK STRIP */}
-      {showUtilitiesStrip && (
-      <div className="site-container -mt-4 relative z-20">
-        <section className="bg-white border border-slate-200/80 py-5 sm:py-6 rounded-2xl shadow-lg shadow-slate-900/5 px-4 sm:px-6">
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 lg:gap-6 text-center md:divide-x divide-slate-100">
-            <Link href="/ignou-hall-ticket" className="p-2 group flex flex-col items-center">
-              <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-sky-600 group-hover:text-white transition-all">
-                <FileText className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-bold text-slate-800 mt-2 group-hover:text-sky-600">
-                Hall Ticket TEE
-              </span>
-              <span className="text-[10px] text-slate-400">Download Admit Card</span>
-            </Link>
-
-            <Link href="/ignou-assignment" className="p-2 group flex flex-col items-center">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-emerald-600 group-hover:text-white transition-all">
-                <CheckCircle className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-bold text-slate-800 mt-2 group-hover:text-emerald-600">
-                Assignment Status
-              </span>
-              <span className="text-[10px] text-slate-400">Question Paper & Marks</span>
-            </Link>
-
-            <Link href="/ignou-gradecard" className="p-2 group flex flex-col items-center">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-amber-600 group-hover:text-white transition-all">
-                <Award className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-bold text-slate-800 mt-2 group-hover:text-amber-600">
-                Grade Card & Result
-              </span>
-              <span className="text-[10px] text-slate-400">Check Marks & Status</span>
-            </Link>
-
-            <Link href="/ignou-re-registration" className="p-2 group flex flex-col items-center">
-              <div className="w-10 h-10 rounded-xl bg-sky-50 text-[#009FE3] flex items-center justify-center group-hover:scale-110 group-hover:bg-[#009FE3] group-hover:text-white transition-all">
-                <Clock className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-bold text-slate-800 mt-2 group-hover:text-[#009FE3]">
-                Re-Registration
-              </span>
-              <span className="text-[10px] text-slate-400">Samarth Portal</span>
-            </Link>
-
-            <Link href="/ignou-study-material" className="col-span-2 md:col-span-1 p-2 group flex flex-col items-center">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all">
-                <BookOpen className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-bold text-slate-800 mt-2 group-hover:text-blue-600">
-                eGyanKosh Books
-              </span>
-              <span className="text-[10px] text-slate-400">Free PDF Downloads</span>
-            </Link>
-          </div>
-        </section>
-      </div>
-      )}
 
       {/* 2.5 ABOUT IGNOU & LATEST NEWS TICKER SECTION */}
       {showAboutSection && <AboutSection homePageData={homePageData} />}

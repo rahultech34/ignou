@@ -8,6 +8,7 @@ import { StudentZoneGuidePage } from "@/components/public/StudentZoneGuidePage";
 import { getCmsPageByRoute, getSiteSettings } from "@/lib/admin-data";
 import { getCurrentAdmin } from "@/lib/auth";
 import { buildGuideMetadata } from "@/lib/guide-metadata";
+import { isNavbarPageRoute } from "@/lib/navigation";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -18,7 +19,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const page = await getCmsPageByRoute(`/${slug}`);
 
-  if (!page || page.isDeleted) {
+  if (
+    !page ||
+    !(await isNavbarPageRoute(page.route)) ||
+    page.isDeleted ||
+    page.showInNavbar === false
+  ) {
     return {
       title: "Page Not Found | IGNOU Portal",
     };
@@ -44,7 +50,12 @@ export default async function DynamicCmsPageRoute({ params }: Props) {
     getSiteSettings(),
   ]);
 
-  if (!page || page.isDeleted) {
+  if (
+    !page ||
+    !(await isNavbarPageRoute(page.route)) ||
+    page.isDeleted ||
+    page.showInNavbar === false
+  ) {
     notFound();
   }
 
