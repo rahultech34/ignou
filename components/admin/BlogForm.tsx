@@ -130,6 +130,7 @@ interface StoredDraftPayload {
   metaTitle: string;
   metaDescription: string;
   metaKeywords?: string;
+  isCanonical?: boolean;
   canonicalUrl?: string;
   redirectType?: "none" | "301" | "302";
   redirectUrl?: string;
@@ -163,6 +164,18 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
   const adminBasePath = isNews ? "/admin/news" : "/admin/blogs";
   const apiBasePath = isNews ? "/api/admin/news" : "/api/admin/blogs";
   const publicBasePath = isNews ? "/news" : "/blogs";
+  const siteBaseUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://ignouadmission.edukyu.com"
+  ).replace(/\/+$/, "");
+  const isSelfCanonicalUrl = (urlVal: string, targetSlug: string) => {
+    const cleaned = urlVal.trim().toLowerCase().replace(/\/+$/, "");
+    if (!cleaned) return false;
+    const cleanSlug = slugify(targetSlug) || targetSlug.trim().toLowerCase();
+    if (!cleanSlug) return false;
+    const fullSelf = `${siteBaseUrl}${publicBasePath}/${cleanSlug}`.toLowerCase();
+    const relSelf = `${publicBasePath}/${cleanSlug}`.toLowerCase();
+    return cleaned === fullSelf || cleaned === relSelf;
+  };
   const entityLabel = isNews ? "News" : "Article";
   const entityLower = isNews ? "news" : "article";
   const draftStorageKey =
@@ -258,6 +271,15 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
   );
   const [metaKeywords, setMetaKeywords] = useState(initialData?.metaKeywords || "");
   const [canonicalUrl, setCanonicalUrl] = useState(initialData?.canonicalUrl || "");
+  const [isCanonical, setIsCanonical] = useState<boolean>(() => {
+    if (typeof initialData?.isCanonical === "boolean") {
+      return initialData.isCanonical;
+    }
+    if (initialData?.canonicalUrl && initialData?.slug) {
+      return isSelfCanonicalUrl(initialData.canonicalUrl, initialData.slug);
+    }
+    return false;
+  });
   const [redirectType, setRedirectType] = useState<"none" | "301" | "302">(
     initialData?.redirectType || "none"
   );
@@ -355,6 +377,7 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
           metaTitle,
           metaDescription,
           metaKeywords,
+          isCanonical,
           canonicalUrl,
           redirectType,
           redirectUrl,
@@ -397,6 +420,7 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
     metaTitle,
     metaDescription,
     metaKeywords,
+    isCanonical,
     canonicalUrl,
     redirectType,
     redirectUrl,
@@ -530,7 +554,17 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
     setMetaTitle(restorableDraft.metaTitle || "");
     setMetaDescription(restorableDraft.metaDescription || "");
     setMetaKeywords(restorableDraft.metaKeywords || "");
-    setCanonicalUrl(restorableDraft.canonicalUrl || "");
+    const restoredCanonical = restorableDraft.canonicalUrl || "";
+    setCanonicalUrl(restoredCanonical);
+    setIsCanonical(
+      typeof restorableDraft.isCanonical === "boolean"
+        ? restorableDraft.isCanonical
+        : Boolean(
+            restoredCanonical &&
+              restorableDraft.slug &&
+              isSelfCanonicalUrl(restoredCanonical, restorableDraft.slug)
+          )
+    );
     setRedirectType(restorableDraft.redirectType || "none");
     setRedirectUrl(restorableDraft.redirectUrl || "");
     setUrlRedirects(restorableDraft.urlRedirects || []);
@@ -548,11 +582,51 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
     setRestorableDraft(null);
   };
 
+  const effectivePreviewSlug =
+    slugify(slug) || slug.trim() || `your-${entityLower}-slug`;
+  const selfCanonicalUrl = `${siteBaseUrl}${publicBasePath}/${effectivePreviewSlug}`;
+
+  const syncSelfCanonicalForSlug = (nextSlugRaw: string, prevSlugRaw: string) => {
+    if (!isCanonical) return;
+    const prevWasSelfOrEmpty =
+      !canonicalUrl.trim() ||
+      isSelfCanonicalUrl(canonicalUrl, prevSlugRaw) ||
+      canonicalUrl
+        .trim()
+        .toLowerCase()
+        .startsWith(`${siteBaseUrl}${publicBasePath}/`.toLowerCase());
+    if (!prevWasSelfOrEmpty) return;
+    const cleanNext = slugify(nextSlugRaw);
+    setCanonicalUrl(cleanNext ? `${siteBaseUrl}${publicBasePath}/${cleanNext}` : "");
+  };
+
+  const handleToggleCanonical = (checked: boolean) => {
+    markDirty();
+    setIsCanonical(checked);
+    const currentSlug = slugify(slug || title);
+    if (checked) {
+      if (currentSlug) {
+        setCanonicalUrl(`${siteBaseUrl}${publicBasePath}/${currentSlug}`);
+      }
+    } else if (
+      !canonicalUrl.trim() ||
+      isSelfCanonicalUrl(canonicalUrl, slug || title) ||
+      canonicalUrl
+        .trim()
+        .toLowerCase()
+        .startsWith(`${siteBaseUrl}${publicBasePath}/`.toLowerCase())
+    ) {
+      setCanonicalUrl("");
+    }
+  };
+
   const handleTitleChange = (newTitle: string) => {
     markDirty();
     setTitle(newTitle);
     if (!isEdit && (!slug || slug === slugify(title))) {
-      setSlug(slugify(newTitle));
+      const nextSlug = slugify(newTitle);
+      setSlug(nextSlug);
+      syncSelfCanonicalForSlug(nextSlug, slug);
     }
   };
 
@@ -854,7 +928,12 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
       return;
     }
 
-    if (canonicalUrl.trim() && !sanitizeSafeUrl(canonicalUrl)) {
+    const resolvedSelfCanonical = `${siteBaseUrl}${publicBasePath}/${finalSlug}`;
+    const finalCanonicalUrl = isCanonical
+      ? canonicalUrl.trim() || resolvedSelfCanonical
+      : canonicalUrl.trim();
+
+    if (finalCanonicalUrl && !sanitizeSafeUrl(finalCanonicalUrl)) {
       setError("Canonical URL must be a valid https://, http://, or relative / URL.");
       return;
     }
@@ -904,7 +983,8 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
       metaTitle: metaTitle.trim() || title.trim(),
       metaDescription: metaDescription.trim() || excerpt.trim(),
       metaKeywords: metaKeywords.trim(),
-      canonicalUrl: canonicalUrl.trim(),
+      isCanonical,
+      canonicalUrl: finalCanonicalUrl,
       redirectType,
       redirectUrl: redirectType === "none" ? "" : redirectUrl.trim(),
       urlRedirects: urlRedirects.filter((r) => r.from.trim() && r.to.trim()),
@@ -1105,12 +1185,36 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
                   value={slug}
                   onChange={(e) => {
                     markDirty();
-                    setSlug(normalizeSlugInput(e.target.value));
+                    const nextSlug = normalizeSlugInput(e.target.value);
+                    syncSelfCanonicalForSlug(nextSlug, slug);
+                    setSlug(nextSlug);
                   }}
-                  onBlur={() => setSlug((prev) => slugify(prev))}
+                  onBlur={() => {
+                    const nextSlug = slugify(slug);
+                    syncSelfCanonicalForSlug(nextSlug, slug);
+                    setSlug(nextSlug);
+                  }}
                   placeholder={isNews ? "ignou-admission-news-july-2026-27" : "ignou-admission-july-2026-27"}
                   className="w-full min-w-0 flex-1 px-3 sm:px-3.5 py-2.5 outline-none text-xs sm:text-sm font-mono text-slate-900"
                 />
+              </div>
+              <div className="mt-3">
+                <label className="inline-flex items-start gap-2.5 cursor-pointer select-none group">
+                  <input
+                    type="checkbox"
+                    checked={isCanonical}
+                    onChange={(e) => handleToggleCanonical(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#009FE3] focus:ring-2 focus:ring-[#009FE3]/20 cursor-pointer accent-[#009FE3]"
+                  />
+                  <span className="flex flex-col">
+                    <span className="text-xs sm:text-sm font-semibold text-slate-800 group-hover:text-slate-950">
+                      Make this link canonical
+                    </span>
+                    <span className="text-[11px] sm:text-xs text-slate-500 break-all">
+                      Adds &lt;link rel=&quot;canonical&quot;&gt; for {selfCanonicalUrl}
+                    </span>
+                  </span>
+                </label>
               </div>
             </div>
 
@@ -1979,7 +2083,13 @@ export function BlogForm({ initialData, isEdit = false, mode = "blog" }: BlogFor
                     value={canonicalUrl}
                     onChange={(e) => {
                       markDirty();
-                      setCanonicalUrl(e.target.value);
+                      const nextVal = e.target.value;
+                      setCanonicalUrl(nextVal);
+                      if (!nextVal.trim()) {
+                        setIsCanonical(false);
+                      } else {
+                        setIsCanonical(isSelfCanonicalUrl(nextVal, slug || title));
+                      }
                     }}
                     placeholder={`https://ignouadmission.edukyu.com${publicBasePath}/your-${entityLower}-slug`}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#009FE3] outline-none text-xs sm:text-sm text-slate-900"

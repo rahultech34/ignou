@@ -64,6 +64,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ...(newsItem.tags || []),
   ];
 
+  const explicitCanonical = sanitizeSafeUrl(newsItem.canonicalUrl);
+  const resolvedCanonical =
+    explicitCanonical ||
+    (newsItem.isCanonical ? `${siteUrl}/news/${newsItem.slug}` : undefined);
+
   return {
     title:
       newsItem.metaTitle ||
@@ -72,9 +77,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       newsItem.metaDescription ||
       newsItem.excerpt ||
       "Read verified IGNOU news updates, admission announcements, assignment submission steps, and exam schedules.",
-    alternates: {
-      canonical: sanitizeSafeUrl(newsItem.canonicalUrl) || `${siteUrl}/news/${newsItem.slug}`,
-    },
+    ...(resolvedCanonical
+      ? {
+          alternates: {
+            canonical: resolvedCanonical,
+          },
+        }
+      : {}),
     robots:
       newsItem.status === "draft" ? { index: false, follow: false } : undefined,
     keywords:

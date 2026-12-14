@@ -11,7 +11,6 @@ import {
   X,
   Scale,
   Phone,
-  User,
   GraduationCap,
   Award,
   ArrowRight,
@@ -542,14 +541,7 @@ export default function Navbar({ settings }: NavbarProps = {}) {
                   Compare Top Universities
                 </a>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-semibold">
-                  <Link
-                    href="/ignou-admission-status"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
-                  >
-                    <User className="w-3.5 h-3.5 text-sky-600" /> Student Portal
-                  </Link>
+                <div className="grid grid-cols-1 gap-2 text-xs font-semibold">
                   <a
                     href={`tel:${supportPhone.replace(/\s+/g, "")}`}
                     className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"

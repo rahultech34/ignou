@@ -64,6 +64,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ...(blog.tags || []),
   ];
 
+  const explicitCanonical = sanitizeSafeUrl(blog.canonicalUrl);
+  const resolvedCanonical =
+    explicitCanonical ||
+    (blog.isCanonical ? `${siteUrl}/blogs/${blog.slug}` : undefined);
+
   return {
     title:
       blog.metaTitle ||
@@ -72,9 +77,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       blog.metaDescription ||
       blog.excerpt ||
       "Read verified IGNOU admission guides, assignment submission steps, and syllabus updates.",
-    alternates: {
-      canonical: sanitizeSafeUrl(blog.canonicalUrl) || `${siteUrl}/blogs/${blog.slug}`,
-    },
+    ...(resolvedCanonical
+      ? {
+          alternates: {
+            canonical: resolvedCanonical,
+          },
+        }
+      : {}),
     robots:
       blog.status === "draft" ? { index: false, follow: false } : undefined,
     keywords:
