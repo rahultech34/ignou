@@ -118,6 +118,7 @@ export interface Blog {
   metaTitle?: string;
   metaDescription?: string;
   metaKeywords?: string;
+  isCanonical?: boolean;
   canonicalUrl?: string;
   redirectType?: "none" | "301" | "302";
   redirectUrl?: string;

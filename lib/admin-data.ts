@@ -858,6 +858,7 @@ function sanitizeBlog(b: Blog): Blog {
     ...(b.googleFormUrl ? { googleFormUrl: sanitizeSafeUrl(b.googleFormUrl) || "" } : {}),
     ...(b.headerBgImage ? { headerBgImage: sanitizeSafeUrl(b.headerBgImage) || "" } : {}),
     ...(b.headerFgImage ? { headerFgImage: sanitizeSafeUrl(b.headerFgImage) || "" } : {}),
+    ...(typeof b.isCanonical === "boolean" ? { isCanonical: b.isCanonical } : {}),
     ...(b.canonicalUrl ? { canonicalUrl: sanitizeSafeUrl(b.canonicalUrl) || "" } : {}),
     ...(b.redirectUrl
       ? { redirectUrl: sanitizeSafeUrl(b.redirectUrl, { allowHash: false }) || "" }
@@ -1143,6 +1144,7 @@ async function saveArticleToCollection(
     customFormHtml: article.customFormHtml ? sanitizePublicHtml(article.customFormHtml) : "",
     googleFormUrl: article.googleFormUrl ? sanitizeSafeUrl(article.googleFormUrl) || "" : "",
     metaKeywords: article.metaKeywords?.trim() || "",
+    isCanonical: Boolean(article.isCanonical),
     canonicalUrl: article.canonicalUrl ? sanitizeSafeUrl(article.canonicalUrl) || "" : "",
     redirectType:
       article.redirectType === "301" || article.redirectType === "302" ? article.redirectType : "none",

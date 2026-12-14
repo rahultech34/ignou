@@ -98,8 +98,6 @@ export async function isNavbarPageRoute(route: string): Promise<boolean> {
     ? route.toLowerCase()
     : `/${route.toLowerCase()}`;
 
-  if (normalized === "/ignou-admission-status") return true;
-
   const menu = await getDynamicNavigationMenu();
   return [...menu.distanceUg, ...menu.distancePg].some(
     (item) => item.href.toLowerCase() === normalized

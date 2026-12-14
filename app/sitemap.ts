@@ -19,7 +19,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/pg-programs",
     "/blogs",
     "/news",
-    "/ignou-admission-status",
     "/privacy-policy",
     "/terms-conditions",
   ];
